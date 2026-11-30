@@ -1,0 +1,92 @@
+[
+  {
+    "slug": "charizard",
+    "name": "Charizard",
+    "element": "Api",
+    "skill": "Flamethrower",
+    "hp": 103,
+    "speed": 88,
+    "strong": "Daun"
+  },
+  {
+    "slug": "venusaur",
+    "name": "Venusaur",
+    "element": "Daun",
+    "skill": "Petal Blizzard",
+    "hp": 118,
+    "speed": 66,
+    "strong": "Air"
+  },
+  {
+    "slug": "toxapex",
+    "name": "Toxapex",
+    "element": "Racun",
+    "skill": "Venoshock",
+    "hp": 124,
+    "speed": 48,
+    "strong": "Peri"
+  },
+  {
+    "slug": "garchomp",
+    "name": "Garchomp",
+    "element": "Naga",
+    "skill": "Dragon Claw",
+    "hp": 110,
+    "speed": 90,
+    "strong": "Naga"
+  },
+  {
+    "slug": "tyranitar",
+    "name": "Tyranitar",
+    "element": "Batu",
+    "skill": "Stone Edge",
+    "hp": 122,
+    "speed": 55,
+    "strong": "Api"
+  },
+  {
+    "slug": "rotom-wash",
+    "name": "Rotom Wash",
+    "element": "Air",
+    "skill": "Hydro Pump",
+    "hp": 106,
+    "speed": 78,
+    "strong": "Batu"
+  },
+  {
+    "slug": "sylveon",
+    "name": "Sylveon",
+    "element": "Peri",
+    "skill": "Moonblast",
+    "hp": 115,
+    "speed": 63,
+    "strong": "Naga"
+  },
+  {
+    "slug": "infernape",
+    "name": "Infernape",
+    "element": "Api",
+    "skill": "Flare Blitz",
+    "hp": 99,
+    "speed": 97,
+    "strong": "Daun"
+  },
+  {
+    "slug": "incineroar",
+    "name": "Incineroar",
+    "element": "Gelap",
+    "skill": "Darkest Lariat",
+    "hp": 117,
+    "speed": 61,
+    "strong": "Racun"
+  },
+  {
+    "slug": "whimsicott",
+    "name": "Whimsicott",
+    "element": "Daun",
+    "skill": "Leaf Storm",
+    "hp": 96,
+    "speed": 105,
+    "strong": "Air"
+  }
+]
