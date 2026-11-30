@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sprite trainer Kaldera</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5efda;color:#193e36;font:16px/1.5 Georgia,serif}main{max-width:1000px;margin:auto;padding:clamp(18px,5vw,64px)}header,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{border-bottom:2px solid #315c4c;margin-bottom:24px}h1{font-size:clamp(32px,5vw,56px);letter-spacing:-.04em;line-height:1.1;margin:0 0 12px}a{color:#23584b}header a,label,button,select{font:600 14px monospace}label{display:grid;gap:5px}select,button{padding:8px;color:#214639;background:#fff9e5;border:1px solid #8c9c7b}button{cursor:pointer}figure{margin:0;text-align:center}#poses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:28px 0 14px}canvas{width:100%;height:auto;display:block;background:radial-gradient(ellipse at 50% 94%,#a7c294 6%,#dce5bd 45%,#e8eacc 75%);image-rendering:pixelated;border-bottom:2px solid #95a27a}figcaption{font:600 13px monospace;padding-top:6px}p{margin:8px 0}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ae623b}@media(max-width:600px){#poses{grid-template-columns:repeat(2,1fr)}}
+</style><script src="/game-pointer.js"></script></head><body><main><header><h1>Sprite trainer</h1><a href="/">Mainkan →</a></header>
+<nav><label>Karakter<select id="who"></select></label><label>Gerakan<select id="motion"><option value="idle">Diam</option><option value="walk" selected>Berjalan</option><option value="run">Berlari</option><option value="command">Perintah battle</option><option value="throw">Melempar Poké Ball</option><option value="work">Kegiatan sehari-hari</option></select></label><button type="button" id="pause" aria-pressed="false">Jeda</button></nav>
+<section id="poses" aria-label="Arah sprite"></section><p id="place"></p><p role="alert" id="error"></p></main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const directions=[['Depan',0,false],['Belakang',1,false],['Kiri',2,false],['Kanan',2,true],['Kiri atas',4,false],['Kanan atas',4,true],['Kiri bawah',3,false],['Kanan bawah',3,true]];
+const views=directions.map(([label])=>{
+ const figure=document.createElement('figure'),canvas=document.createElement('canvas'),cap=document.createElement('figcaption');
+ canvas.width=80;canvas.height=64;cap.textContent=label;figure.append(canvas,cap);$('poses').append(figure);return canvas.getContext('2d');
+});
+try{
+ const world=await fetch('/world.json').then(r=>r.json()),atlas=new Image(),motion=new Image();
+ atlas.src='/art/kaldera/trainer-detail.png';motion.src='/art/kaldera/motion.webp';await Promise.all([atlas.decode(),motion.decode()]);
+ for(const [id,[name]] of world.trainers.entries())$('who').add(new Option(name,id));
+ const clips={idle:[[0],1000],walk:[[1,2,3,4,5,6,7,8],56],run:[[9,10,11,12,13,14,15,16],42],work:[[9,10],650],command:[[0,6,7,7,8,0],155],throw:[[0,6,6,7,8,0],140]};
+ let paused=false,start=0,held=0;
+ function render(ms){
+  const id=Number($('who').value),clip=$('motion').value,[frames,step]=clips[clip];const n=Math.floor((paused?held:ms-start)/step);
+  const frame=frames[Math.max(0,n)%frames.length],directional=['idle','walk','run'].includes(clip);
+  views.forEach((ctx,dir)=>{
+   if(ctx.canvas.parentElement.hidden)return;
+   ctx.clearRect(0,0,80,64);ctx.imageSmoothingEnabled=false;
+   if(!directional){ctx.drawImage(atlas,frame*80,(id*4+dir)*64,80,64,0,0,80,64);return}
+   const [,row,mirror]=directions[dir];ctx.save();
+   if(mirror){ctx.translate(80,0);ctx.scale(-1,1)}
+   ctx.drawImage(motion,frame*40,(id*5+row)*32,40,32,0,0,80,64);ctx.restore();
+  });
+  requestAnimationFrame(render);
+ }
+ function choose(){
+  const directional=['idle','walk','run'].includes($('motion').value);
+  views.forEach((ctx,i)=>{ctx.canvas.parentElement.hidden=!directional&&i!==2&&i!==3;});
+  $('poses').style.gridTemplateColumns=directional?'':'repeat(2,minmax(0,1fr))';
+  const id=Number($('who').value);const home=world.areas.find(a=>a.type==='home'&&a.owner===id);$('place').textContent=home.name+' · '+home.homeActivity+'. '+(id===0?'Trainer awal.':
+   'Dapat ditemui di '+world.areas.filter(a=>a.patrols.some(p=>p[0]===id)).map(a=>a.name).join(', ')+'.');
+  held=0;start=performance.now();
+ }
+ $('who').onchange=$('motion').onchange=choose;
+ $('pause').onclick=()=>{const now=performance.now();if(!paused)held=now-start;else start=now-held;paused=!paused;$('pause').textContent=paused?'Putar':'Jeda';$('pause').setAttribute('aria-pressed',String(paused))};
+ choose();requestAnimationFrame(render);
+}catch(e){$('error').textContent='Sprite belum termuat. '+e.message}
+</script></body></html>
