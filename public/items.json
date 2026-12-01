@@ -1,0 +1,15 @@
+[
+  {"id":"ball","name":"Poké Ball","price":15,"kind":"ball","effect":"Peluang tangkap dasar."},
+  {"id":"great_ball","name":"Great Ball","price":30,"kind":"ball","effect":"Pengali tangkap ×1,5."},
+  {"id":"ultra_ball","name":"Ultra Ball","price":60,"kind":"ball","effect":"Pengali tangkap ×2."},
+  {"id":"potion","name":"Potion","price":25,"kind":"medicine","effect":"Memulihkan 20 HP."},
+  {"id":"super_potion","name":"Super Potion","price":45,"kind":"medicine","effect":"Memulihkan 60 HP."},
+  {"id":"hyper_potion","name":"Hyper Potion","price":85,"kind":"medicine","effect":"Memulihkan 120 HP."},
+  {"id":"max_potion","name":"Max Potion","price":120,"kind":"medicine","effect":"Memulihkan seluruh HP."},
+  {"id":"full_heal","name":"Full Heal","price":40,"kind":"medicine","effect":"Menyembuhkan kondisi status dan kebingungan."},
+  {"id":"leftovers","name":"Leftovers","price":180,"kind":"held","effect":"Memulihkan 1/16 HP maksimum setiap akhir giliran."},
+  {"id":"sitrusberry","name":"Sitrus Berry","price":70,"kind":"held","effect":"Memulihkan 1/4 HP saat HP tinggal separuh atau kurang."},
+  {"id":"choicescarf","name":"Choice Scarf","price":220,"kind":"held","effect":"Speed ×1,5. Pemegang terkunci pada jurus pertama yang digunakan."},
+  {"id":"lifeorb","name":"Life Orb","price":220,"kind":"held","effect":"Memperkuat serangan sekitar 30% dengan mengorbankan HP."},
+  {"id":"focussash","name":"Focus Sash","price":160,"kind":"held","effect":"Dari HP penuh, pemegang bertahan dengan 1 HP setelah satu pukulan fatal."}
+]
