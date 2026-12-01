@@ -1,0 +1,16 @@
+[
+{"id":1,"home":24,"sleep":[1430,390],"visits":[{"start":1290,"end":1400,"every":2,"offset":0,"area":3,"path":[1,38,25,46,25],"activity":"menyusuri fosil yang baru tersingkap saat gua sepi","circuit":[[38,25],[46,25],[53,19],[54,29],[55,30],[53,36],[52,37],[44,38],[36,31],[36,25]]}]},
+{"id":2,"home":25,"sleep":[1320,370],"visits":[{"start":560,"end":650,"every":2,"offset":0,"area":0,"path":[2,43,36,43,36],"activity":"menabuh pola kendang ringan untuk warga di alun-alun"}]},
+{"id":3,"home":26,"sleep":[1270,340],"visits":[]},
+{"id":4,"home":27,"sleep":[140,550],"visits":[]},
+{"id":5,"home":28,"sleep":[1300,410],"visits":[{"start":740,"end":820,"every":3,"offset":1,"area":0,"path":[5,33,19,40,19],"activity":"membawa benang warna baru ke penjahit kota","workRoute":[[33,19,6],[40,19,10],[50,27],[51,30,15],[43,36,6]]}]},
+{"id":6,"home":29,"sleep":[100,490],"visits":[]},
+{"id":7,"home":30,"sleep":[1230,360],"visits":[]},
+{"id":8,"home":31,"sleep":[1360,440],"visits":[{"start":1020,"end":1100,"every":2,"offset":1,"area":0,"path":[8,33,19,44,19],"activity":"memeriksa lentera sebelum kios-kios tutup","pose":"idle","workRoute":[[33,19,6],[44,19,10],[51,30,15],[43,36,6]]}]},
+{"id":9,"home":32,"sleep":[10,460],"visits":[]},
+{"id":10,"home":33,"sleep":[80,530],"visits":[{"start":880,"end":950,"every":3,"offset":0,"area":0,"path":[10,43,36,43,36],"activity":"berlatih langkah pentas di tepi pancuran"}]},
+{"id":11,"home":34,"sleep":[1310,400],"visits":[]},
+{"id":12,"home":35,"sleep":[30,500],"visits":[{"start":940,"end":1010,"every":2,"offset":1,"area":0,"path":[12,27,27,32,34],"activity":"memilih rute pawai di sekitar pancuran kota","workRoute":[[27,27,6],[32,34,10],[47,32],[51,30,15],[43,36,6]]}]},
+{"id":13,"home":36,"sleep":[125,540],"visits":[{"start":1410,"end":100,"every":2,"offset":0,"area":6,"path":[13,34,22,44,22],"activity":"diam-diam memeriksa segel panas dari grimoirenya di Domain Bara","circuit":[[34,22],[44,22],[39,29],[36,34],[27,36],[17,34],[16,33],[26,27],[30,22]]}]},
+{"id":14,"home":37,"sleep":[210,600],"visits":[{"start":60,"end":180,"every":3,"offset":0,"area":7,"path":[14,30,24,37,24],"activity":"mencari pantulan sihir tua di celah geode","circuit":[[30,24],[37,24],[39,24],[41,31],[42,32],[34,34],[33,35],[25,34],[26,28]]}]}
+]

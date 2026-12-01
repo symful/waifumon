@@ -1,9 +1,75 @@
 import {drawField, clearField, battlePanel,setMegaArt} from './battle.js';
+import {syncClock,clockReading,clockOrigin,clockMinutes} from './world-clock.js';
+import {dailyTrainers,scheduledScene,applyScheduledPoses,placeScheduledActors} from './schedules.js';
+import {loadSleepingAtlas,furnishedPixels} from './sleepers.js';
+import {drawNightLights} from './town-art.js';
 import {speciesPicker,fieldGuide} from './field-guide.js';
 function formFormat(parent){
   const label=node('label','Format pertarungan');
   const select=node('select');select.add(new Option('Singles · 1 lawan 1',1));select.add(new Option('Doubles · 2 lawan 2',2));
   select.value=mode;select.onchange=()=>{mode=Number(select.value);};label.append(select);parent.append(label);
+}
+function tickClock(){
+  if(!state||!scene)return;
+  const reading=clockReading();
+  if($('clock-time').textContent!==reading.text){
+    $('clock-time').textContent=reading.text;
+    $('clock-time').dateTime=reading.text;
+  }
+  if(screen.dataset.phase!==reading.phase){
+    screen.dataset.phase=reading.phase;
+    $('clock-phase').textContent=reading.label;
+  }
+  if(reading.minutes===minute)return;
+  const phaseChanged=phase!==reading.phase;
+  minute=reading.minutes;phase=reading.phase;
+  if(phaseChanged)syncTheme();
+  cast=dailyTrainers(schedules[phase],routines,minute);
+  const next=scheduledScene(world.area(area),schedules,phase,cast,minute);
+  const sameResidents=next.area.residents.length===scene.area.residents.length&&next.area.residents.every((r,i)=>r===scene.area.residents[i]);
+  if(!phaseChanged&&sameResidents&&next.sleeper===scene.sleeper&&next.scheduledTrainers.length===scene.scheduledTrainers.length&&next.scheduledTrainers.every((t,i)=>t===scene.scheduledTrainers[i]))return;
+  const bedroomChanged=next.sleeper!==scene.sleeper;
+  scene=next;
+  if(bedroomChanged)engine.replace_backdrop(furnishedPixels(scene,sleepAtlas));
+  engine.refresh_cast(trainerRoutes(),residentRoutes());
+  applyScheduledPoses(engine,scene);
+  previousNpc=-1;
+  if(menuOpen&&!state.battle&&!state.league&&!fieldOptions&&tab==='field')render();
+}
+async function refreshClock(){
+  if(!state||clockSyncing||document.hidden)return;
+  clockSyncing=true;
+  const revision=clockRevision;
+  try{
+    const value=await api('/api/clock');
+    if(revision===clockRevision){syncClock(value);tickClock();}
+  }catch{/* The last server sample continues to advance while offline. */}
+  finally{clockSyncing=false;}
+}
+setInterval(tickClock,300);
+setInterval(refreshClock,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshClock();});
+async function rest(){
+  if(busy||state.battle||state.league||!mapContext().bed)return;
+  busy=true;mask=0;panel.inert=true;clockRevision++;
+  try{
+    await save();
+    const value=await api('/api/sleep',{origin_ms:clockOrigin()});
+    cue('sleep');
+    await switchScene(screen,'sleep',()=>{
+      clockRevision++;syncClock(value);menuOpen=false;tab='field';tickClock();render();
+      $('start-menu').focus({preventScroll:true});notice('Selamat pagi. Kamu bangun pukul 06:00.');
+    });
+  }catch(e){notice(e.message);}
+  finally{busy=false;panel.inert=false;}
+}
+function trainerRoutes(){
+  const routes=[...scene.patrols];
+  if(scene.area.staff){const [id,sx,sy]=scene.area.staff;routes.push([id,sx,sy,sx,sy]);}
+  return new Uint8Array(routes.flat());
+}
+function residentRoutes(){
+  return new Uint8Array((scene.area.residents||[]).flatMap(r=>r.path));
 }
 function teamPanel(){
   panel.append(node('h2','Tim ekspedisi'),node('p','Pilih dua partner. Pilihan pertama bertarung di Singles, keduanya turun di Doubles.'));

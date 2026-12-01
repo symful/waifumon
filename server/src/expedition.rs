@@ -121,6 +121,32 @@ fn wild_pools() -> &'static Vec<Vec<usize>> {
     })
 }
 
+pub fn at_bed(db: &Connection, uid: i64) -> ResultGame<()> {
+    let p = profile(db, uid)?;
+    if p.battle.is_some() || p.league.is_some() {
+        return bad("Selesaikan duel atau antrean lebih dulu.");
+    }
+    let (id, x, y): (usize, f32, f32) = db
+        .query_row(
+            "SELECT CAST(map_id AS INTEGER),pos_x,pos_y FROM player_saves WHERE user_id=?1",
+            [uid],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .map_err(internal_error)?;
+    if world()
+        .areas
+        .get(id)
+        .and_then(|a| a.bed)
+        .is_some_and(|[cx, cy]| {
+            (x + 8. - (cx * 8 + 4) as f32).abs() <= 10.
+                && (y + 13. - (cy * 8 + 4) as f32).abs() <= 10.
+        })
+    {
+        Ok(())
+    } else {
+        bad("Dekati sisi tempat tidur untuk beristirahat.")
+    }
+}
 fn at_counter(db: &Connection, uid: i64, service: &str) -> ResultGame<()> {
     let (id, x, y): (usize, f32, f32) = db
         .query_row(
