@@ -1,3 +1,4 @@
+ALTER TABLE player_saves ADD COLUMN spotted_count INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE player_saves ADD COLUMN expedition TEXT NOT NULL DEFAULT '{}';
 
 CREATE TABLE battles (

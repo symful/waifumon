@@ -1,0 +1,116 @@
+@font-face{font-family:'Archivo Black';src:url('/art/type/archivo-black.ttf') format('truetype');font-display:swap}
+#entry{
+  position:fixed;inset:0;z-index:1;isolation:isolate;overflow:auto;background:#202052 url('/art/kaldera/title.png') 62% center/cover no-repeat;
+  color:#fff4d8;font-family:Consolas,'Courier New',monospace;
+}
+#entry [hidden]{display:none!important}
+#title-screen{min-height:100%;position:relative;display:grid;align-items:center;justify-items:start;padding:0 7vw 8vh}
+.wordmark{display:grid;justify-items:center;gap:4px;position:relative;margin:0;transform:rotate(-5deg);color:#fff1a4;user-select:none;pointer-events:none}
+.brand-name{font:400 clamp(52px,8.7vw,170px)/1.1 'Archivo Black',Arial,sans-serif;letter-spacing:-.09em;padding-right:.1em;
+  -webkit-text-stroke:clamp(3px,.46vw,8px) #271748;paint-order:stroke fill;color:#ffd373;
+  text-shadow:0 .037em #ff985f,0 .085em #9d405d,.02em .115em #28183f,-.02em .115em #28183f,0 .14em 0 #51367c}
+.brand-sub{display:flex;gap:.65em;align-items:center;padding:.42em 1.2em .45em;margin:.1em 0 0 .75em;
+  color:#ffefbb;background:#282044;border-bottom:3px solid #e38a59;box-shadow:3px 3px 0 #101732;
+  font:700 clamp(12px,1.65vw,29px)/1 Consolas,monospace;text-transform:uppercase;letter-spacing:.27em}
+.brand-sub::before,.brand-sub::after{content:'';display:block;width:.34em;height:.34em;background:#fdaf64;transform:rotate(45deg)}
+.entry-sound{position:absolute;z-index:3;right:1rem;top:1rem;background:#24243d;color:#fff4d8;border:1px solid #eac38a;border-radius:5px;min-width:40px;min-height:36px;cursor:pointer}
+#game .audio-level{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.audio-level output{margin-left:auto}.audio-level input{width:100%;accent-color:#24604c}
+#tabs{flex-wrap:wrap}
+#title-start{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;background:transparent;color:#fff3d1;cursor:pointer}
+#title-start span{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:9px 15px 7px;
+  border-bottom:2px solid #e7ab6f;background:#171934da;font:bold clamp(13px,1.5vw,21px)/1.2 Consolas,monospace;letter-spacing:.08em;
+  animation:startPulse 2.4s ease-in-out infinite}
+#title-start span::before{content:'▸';color:#ffc266;margin-right:.7em}
+#title-start:focus-visible{outline:0}#title-start:focus-visible span{outline:3px solid #ffe2a1;outline-offset:4px}
+@keyframes startPulse{50%{color:#ffd17c}}
+@media(prefers-reduced-motion:no-preference){
+  .wordmark{animation:titleArrival .72s cubic-bezier(.16,.8,.28,1) both}
+  .brand-name{animation:titleHover 4.6s .72s ease-in-out infinite}
+  .brand-sub{animation:ribbonArrival .58s .12s backwards}
+  #account-screen:not([hidden]) .account-card{animation:passportArrival .32s ease-out both}
+}
+@keyframes titleArrival{from{opacity:0;transform:translateY(22px) rotate(-9deg) scale(.92)}to{opacity:1;transform:rotate(-5deg)}}
+@keyframes titleHover{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes ribbonArrival{from{opacity:0;translate:-21px 0}to{opacity:1;translate:0}}
+@keyframes passportArrival{from{opacity:.45;transform:translateY(13px)}to{opacity:1;transform:none}}
+#account-screen{position:relative;display:flex;min-height:100%;align-items:center;padding:74px 8vw 30px;background:linear-gradient(90deg,#1718317d,transparent 70%)}
+#back-title{position:absolute;left:clamp(16px,2.2vw,38px);top:18px;background:#201d3bd9;border:1px solid #ffdf9d99;color:#fff1cd;padding:7px 13px;border-radius:3px;font:700 14px Consolas,monospace}
+.account-card{width:min(390px,100%);background:#fff3cf;color:#292139;border:3px solid #2b223e;outline:2px solid #e6b06e;box-shadow:7px 8px 0 #16163385}
+.account-card header{display:flex;align-items:center;gap:15px;padding:17px 22px;background:#2d2549;color:#fff2bd;border-bottom:4px solid #d49961}
+.account-card header span{display:block;font:700 12px Consolas,monospace;letter-spacing:.12em;color:#ffcf88}
+.account-card h2{font:400 clamp(24px,3.5vw,32px)/1.15 'Archivo Black',Arial,sans-serif;letter-spacing:-.055em;margin:2px 0 0}
+.account-emblem{height:34px;width:34px;flex:none;transform:rotate(-16deg);border:3px solid #ffe1a1;border-radius:50%;position:relative;background:linear-gradient(#f08d5f 44%,#372a4c 45% 55%,#f9dd99 56%)}
+.account-emblem::after{content:'';position:absolute;inset:8px;border:2px solid #302947;border-radius:50%;background:#fff5d9}
+.account-body{padding:20px 23px 24px}
+.account-modes{display:flex;border-bottom:2px solid #bca879;margin-bottom:17px;gap:4px}
+.account-modes button{flex:1;background:#eee2bd;color:#56475a;border:0;border-bottom:3px solid transparent;padding:8px 4px;font:bold 15px Consolas,monospace}
+.account-modes button[aria-pressed=true]{color:#2a2043;background:#ffdea1;border-bottom-color:#a65244}
+#entry #login-form{display:grid;grid-template-columns:1fr;gap:13px}
+#entry #login-form label{font:700 13px/1.35 Consolas,monospace;color:#514151}
+#entry #login-form input{font:16px Consolas,monospace;background:#fffaf0;border:1px solid #a79785;border-bottom:2px solid #887a77;border-radius:2px;padding:9px 10px}
+#entry #login-form input:focus-visible{outline:2px solid #9e5952;outline-offset:1px}
+#entry #login-form #login{justify-self:stretch;text-align:left;display:flex;align-items:center;justify-content:space-between;background:#343050;border:2px solid #2c243f;color:#fff2cf;font:700 16px Consolas,monospace;padding:11px 13px;box-shadow:0 3px #ba895e;border-radius:3px}
+#login::after{content:'▸';color:#ffcb78}
+#entry #login-error{margin:0;color:#962c39;font:700 12px/1.35 Consolas,monospace}
+#entry #login-error:empty{display:none}
+#entry button:focus-visible{outline:3px solid #f18e4f;outline-offset:2px}
+@media(max-width:650px){#entry{background-position:73% center}#title-screen{align-items:start;justify-items:center;padding:21svh 8px 0;background:linear-gradient(#13153160,transparent 51%)}.brand-name{font-size:clamp(52px,13.5vw,85px)}.brand-sub{font-size:clamp(11px,3vw,15px)}#account-screen{justify-content:center;padding:70px 20px 28px;background:#17183177}}
+@media(max-height:470px) and (orientation:landscape){#account-screen{padding:12px 12px 16px 85px}.account-body{padding:9px 15px 13px}.account-card header{padding:7px 14px}.account-modes{margin-bottom:7px}#entry #login-form{gap:5px}#entry #login-form input{padding:5px}.account-card h2{font-size:21px}}
+@media(prefers-reduced-motion:reduce){#title-start span{animation:none}}
+
+#entry{background:#10373a url('/art/keepsakes/stage.webp') center/cover no-repeat;--gold:#eacb88;--ivory:#fff3d9}
+.entry-ensemble{position:absolute;inset:19% 2.5% 9%;display:block;pointer-events:none}
+.entry-ensemble img{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 5px 4px #1d172f55)}
+#title-screen{height:100%;min-height:0;display:flex;align-items:flex-start;justify-content:center;padding:clamp(12px,2vh,28px) 0 0;background:none}
+#title-screen .brand-name{font-size:clamp(40px,min(7.8vw,9dvh),125px)}
+#title-screen .brand-sub{font-size:clamp(10px,1.5dvh,22px)}
+#title-start span{bottom:2.5%;color:#fff3cf;background:#263537ed;border:1px solid #c7a66a;border-radius:20px;box-shadow:0 3px 12px #160d1b77}
+#entry:has(#account-screen:not([hidden])) .entry-ensemble{inset:10% 2% 8% 37%}
+#account-screen{width:36%;min-width:320px;min-height:100%;padding:65px 0 38px clamp(16px,4vw,90px);background:none}
+.account-card{width:100%;max-width:430px;background:linear-gradient(140deg,#fff4d9,#efdfba);border:1px solid #e9c884;outline:4px double #685143;box-shadow:0 12px 35px #15282799;border-radius:13px;overflow:hidden}
+.account-card header{color:#f9e6bb;border-bottom:3px double #c2a06c;background:linear-gradient(125deg,#193b3a,#224b48);padding:20px}
+.account-card header span{color:#e9cb92;text-transform:uppercase;letter-spacing:.19em}
+.account-card h2{font-family:Georgia,serif;font-weight:bold;letter-spacing:-.045em}
+#entry #login-form #login{background:#254e46;border-color:#254237;box-shadow:0 3px #bc9b67}
+#back-title,.entry-sound{background:#183334dc;color:#ffedc8;border:1px solid #c4a472}
+#game #start-menu{width:40px;min-width:38px;display:inline-grid;place-items:center;padding:6px}
+.menu-emblem{position:relative;width:21px;height:21px;border-radius:50%;border:2px solid currentColor;background:linear-gradient(transparent 42%,currentColor 42% 56%,transparent 56%);display:block;transform:rotate(-18deg)}
+.menu-emblem::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:6px;height:6px;border:2px solid currentColor;border-radius:50%;background:#28564e}
+.trainer-sheet{display:grid;grid-template-columns:minmax(100px,1.1fr) minmax(100px,.9fr);gap:15px;margin:12px 0;padding:12px;background:linear-gradient(145deg,#efe2bd,#faf2dc);border:1px solid #bba777;border-radius:6px}
+.trainer-sheet>img{width:100%;height:clamp(145px,33dvh,270px);object-fit:contain}
+.trainer-sheet>div{align-self:center;display:grid;justify-items:start;gap:4px}
+.trainer-sheet small,.gift-card small{color:#57675a;font-size:12px}
+.bond-hearts{font-family:Georgia,serif;color:#a63e55;font-size:22px;letter-spacing:.04em}
+.trainer-stops ol{list-style:none;padding:0;margin:8px 0}
+.trainer-stops li{border-left:3px solid #cec5a9;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;padding:6px 8px}
+.trainer-stops li[aria-current]{border-color:#2b6a5c;background:#e2ead5}
+.trainer-stops time{font:12px/1.6 Consolas,monospace}.trainer-stops small{grid-column:2}
+.gift-rack{display:grid;gap:8px;margin:10px 0}
+.gift-card{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:10px;background:#fff7e3;border:1px solid #cab995;border-radius:6px}
+.gift-card>img{align-self:start;width:64px;height:64px;object-fit:contain}
+.gift-card h3,.trainer-sheet h3{margin:0 0 3px!important}.gift-card p{margin:2px 0 5px!important}
+.gift-card button{display:block;margin-top:6px}.gift-card button:disabled{opacity:.55}
+@media(max-width:850px) and (min-aspect-ratio:4/5){
+ #entry:has(#account-screen:not([hidden])) .entry-ensemble{left:44%;right:1%}
+ #account-screen{width:43%;min-width:245px;padding-left:15px}
+}
+@media(max-aspect-ratio:4/5){
+ #entry{background-position:center}
+ .entry-ensemble{inset:17% 2% 10%}
+ #entry:has(#account-screen:not([hidden])){display:flex;flex-direction:column}
+ #entry:has(#account-screen:not([hidden])) .entry-ensemble{position:relative;inset:auto;width:100%;height:clamp(170px,38svh,390px);margin:34px auto 0;flex-shrink:0}
+ #account-screen{position:static;display:flex;justify-content:center;align-items:flex-start;width:100%;min-width:0;min-height:0;padding:8px 16px 25px}
+ .account-card{max-width:410px}.account-card header{padding:10px 18px}.account-body{padding:12px 17px 17px}
+ #back-title{top:8px;left:12px}.entry-sound{top:8px;right:12px}
+}
+@media(max-height:440px) and (orientation:landscape){
+ #account-screen{padding:7px 0 8px 48px}.account-card header{padding:5px 10px}.account-body{padding:6px 10px}
+ #back-title{font-size:0;padding:5px;left:4px;top:8px}#back-title::after{content:'‹';font-size:20px}
+ #title-screen{padding-top:4px}.entry-ensemble{top:20%;bottom:12%}
+}
+
+
+.dex-field-sprite{display:block;width:80px;height:64px;background-image:url('/art/kaldera/motion.webp');background-repeat:no-repeat;background-size:1360px 7680px;image-rendering:pixelated}
+@media(prefers-reduced-motion:no-preference){.dex-field-sprite{animation:dex-walk 1.12s steps(8,end) infinite}}
+@keyframes dex-walk{from{background-position-x:-80px}to{background-position-x:-720px}}

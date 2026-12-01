@@ -682,9 +682,11 @@ version = "0.1.0"
 dependencies = [
  "argon2",
  "axum",
+ "blake2",
  "rand_core",
  "rusqlite",
  "serde",
+ "serde_json",
  "tokio",
  "tower-http",
 ]
