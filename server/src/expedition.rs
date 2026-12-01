@@ -64,6 +64,63 @@ pub(crate) fn world() -> &'static World {
         serde_json::from_str(include_str!("../../public/world.json")).expect("data wilayah Kaldera")
     })
 }
+type HabitatMap = Vec<Vec<Vec<[usize; 2]>>>;
+fn habitat_map() -> &'static HabitatMap {
+    static MAP: std::sync::OnceLock<HabitatMap> = std::sync::OnceLock::new();
+    MAP.get_or_init(|| {
+        serde_json::from_str(include_str!(concat!(env!("OUT_DIR"), "/habitats.json")))
+            .expect("Atlas habitat")
+    })
+}
+fn in_habitat(area: usize, x: f64, y: f64) -> bool {
+    let col = ((x + 8.) / 8.).floor() as usize;
+    let row = ((y + 13.) / 8.).floor() as usize;
+    habitat_map()
+        .get(area)
+        .and_then(|a| a.get(row))
+        .is_some_and(|r| r.iter().any(|&[a, b]| (a..=b).contains(&col)))
+}
+fn wild_pools() -> &'static Vec<Vec<usize>> {
+    static POOLS: std::sync::OnceLock<Vec<Vec<usize>>> = std::sync::OnceLock::new();
+    POOLS.get_or_init(|| {
+        let affinities = &[
+            (1, "normal flying"),
+            (2, "ground bug"),
+            (3, "rock ghost"),
+            (4, "water poison"),
+            (5, "ice"),
+            (6, "fire steel"),
+            (7, "dragon psychic fairy"),
+            (8, "grass fairy"),
+            (9, "bug grass dark"),
+            (18, "water flying"),
+            (19, "rock fighting dragon"),
+            (20, "ground fire dark"),
+            (21, "water electric"),
+            (22, "normal electric flying"),
+        ];
+        let mut pools: Vec<_> = world().areas.iter().map(|a| a.habitat.clone()).collect();
+        for (id, species) in arena::dex().iter().enumerate() {
+            let candidates: Vec<_> = affinities
+                .iter()
+                .filter(|(area, types)| {
+                    habitat_map()[*area].iter().any(|r| !r.is_empty())
+                        && types
+                            .split_whitespace()
+                            .any(|t| species.types.iter().any(|v| v == t))
+                })
+                .collect();
+            let target = candidates
+                .get(id % candidates.len().max(1))
+                .map_or(2, |v| v.0);
+            if !pools[target].contains(&id) {
+                pools[target].push(id);
+            }
+        }
+        pools
+    })
+}
+
 fn at_counter(db: &Connection, uid: i64, service: &str) -> ResultGame<()> {
     let (id, x, y): (usize, f32, f32) = db
         .query_row(
@@ -187,6 +244,101 @@ fn save(db: &Connection, id: i64, p: &Profile) -> ResultGame<()> {
     .map_err(internal_error)?;
     Ok(())
 }
+fn name(db: &Connection, id: i64) -> ResultGame<String> {
+    db.query_row("SELECT username FROM users WHERE id=?1", [id], |r| r.get(0))
+        .map_err(internal_error)
+}
+fn fight(db: &Connection, id: i64) -> ResultGame<Battle> {
+    parse(
+        db.query_row("SELECT data FROM battles WHERE id=?1", [id], |r| r.get(0))
+            .map_err(internal_error)?,
+    )
+}
+fn player_side(db: &Connection, uid: i64, format: usize) -> ResultGame<Side> {
+    let p = profile(db, uid)?;
+    Ok(Side {
+        uid,
+        name: name(db, uid)?,
+        orders: None,
+        team: p.team.into_iter().take(format).map(Unit::new).collect(),
+    })
+}
+fn start(
+    db: &Connection,
+    kind: &str,
+    sides: [Side; 2],
+    league_id: Option<i64>,
+    area: usize,
+) -> ResultGame<i64> {
+    let mut b = Battle::new(kind, sides, league_id, area);
+    let mut game =
+        crate::simulation::Match::new(b.sides[0].team.len(), kind == "wild", kind != "pvp");
+    if kind == "wild" {
+        let ps = profiles(db, &b)?;
+        b.events = game.start(kind, &b.sides, &ps)?;
+    }
+    b.modern = Some(game);
+    db.execute("INSERT INTO battles(data) VALUES (?1)", [encode(&b)?])
+        .map_err(internal_error)?;
+    let battle_id = db.last_insert_rowid();
+    for uid in b.sides.iter().map(|s| s.uid).filter(|i| *i > 0) {
+        let mut p = profile(db, uid)?;
+        if kind == "wild" {
+            p.discover(b.sides[1].team.iter().map(|u| u.species));
+        }
+        p.battle = Some(battle_id);
+        save(db, uid, &p)?;
+    }
+    Ok(battle_id)
+}
+fn settle(db: &Connection, id: i64, b: &Battle, mut players: [Profile; 2]) -> ResultGame<()> {
+    db.execute(
+        "UPDATE battles SET data=?1 WHERE id=?2",
+        params![encode(b)?, id],
+    )
+    .map_err(internal_error)?;
+    if let Some(w) = b.winner {
+        if b.sides[w].uid > 0 && b.reason != "caught" && b.reason != "escaped" {
+            players[w].wins += 1;
+            players[w].coins += match b.kind.as_str() {
+                "wild" => 20,
+                "trainer" => 45,
+                _ => 60,
+            };
+            if b.kind == "trainer" {
+                if let Some(id) = world()
+                    .trainers
+                    .iter()
+                    .position(|(name, _)| *name == b.sides[1].name)
+                {
+                    if !players[w].unlocked.contains(&(id as u8)) {
+                        players[w].unlocked.push(id as u8);
+                    }
+                    players[w].aruna |= id == 1;
+                }
+            }
+        }
+    }
+    for (s, p) in b.sides.iter().zip(players.iter()) {
+        if s.uid > 0 {
+            save(db, s.uid, p)?;
+        }
+    }
+    if let (Some(_), Some(lid)) = (b.winner, b.league) {
+        advance(db, lid)?;
+    }
+    Ok(())
+}
+fn profiles(db: &Connection, b: &Battle) -> ResultGame<[Profile; 2]> {
+    Ok([
+        profile(db, b.sides[0].uid)?,
+        if b.sides[1].uid > 0 {
+            profile(db, b.sides[1].uid)?
+        } else {
+            Profile::default()
+        },
+    ])
+}
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
 pub enum Command {
@@ -198,6 +350,13 @@ pub enum Command {
     },
     Buy {
         item: String,
+    },
+    Encounter {
+        kind: String,
+        format: usize,
+        #[serde(default)]
+        npc: usize,
+        trainer: Option<usize>,
     },
 }
 fn apply(db: &Connection, uid: i64, cmd: Command) -> ResultGame<()> {
@@ -230,6 +389,81 @@ fn apply(db: &Connection, uid: i64, cmd: Command) -> ResultGame<()> {
             p.coins -= price;
             *p.quantity_mut(&id) += 1;
         }
+        Command::Encounter {
+            kind,
+            format,
+            npc,
+            trainer,
+        } => {
+            if !(1..=2).contains(&format) || !matches!(kind.as_str(), "wild" | "trainer") {
+                return bad("Format duel tidak tersedia.");
+            }
+            let (area, x, y): (usize, f64, f64) = db
+                .query_row(
+                    "SELECT CAST(map_id AS INTEGER),pos_x,pos_y FROM player_saves WHERE user_id=?1",
+                    [uid],
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                )
+                .map_err(internal_error)?;
+            let place = world()
+                .areas
+                .get(area)
+                .ok_or_else(|| api_error(StatusCode::BAD_REQUEST, "Lokasi tidak dikenal."))?;
+            if kind == "wild" && !in_habitat(area, x, y) {
+                return bad("Masuki rumput tinggi atau medan liar untuk mencari Pokémon.");
+            }
+            let mut trainer_team = [0; 2];
+            let mut opponent = "Pokémon liar";
+            let pool: &[usize] = if kind == "wild" {
+                &wild_pools()[area]
+            } else {
+                let id = match trainer {
+                    Some(id) => id,
+                    None => {
+                        let at = world_time::Clock::sample(db, uid)?.fractional_minute();
+                        journeys()
+                            .actors
+                            .iter()
+                            .filter(|a| {
+                                a.trainer.is_some()
+                                    && actor_position(a, at).is_some_and(|pos| pos.0 == area)
+                            })
+                            .nth(npc)
+                            .and_then(|a| a.trainer)
+                            .ok_or_else(|| {
+                                api_error(StatusCode::BAD_REQUEST, "Trainer sudah berangkat.")
+                            })?
+                    }
+                };
+                trainer_in_reach(db, uid, id, true)?;
+                let (name, partner) = &world().trainers[id];
+                opponent = name;
+                trainer_team[0] = *partner;
+                trainer_team[1] = place
+                    .habitat
+                    .iter()
+                    .copied()
+                    .find(|i| i != partner)
+                    .unwrap_or((partner + 1) % arena::dex().len());
+                &trainer_team
+            };
+            let offset = if kind == "wild" {
+                arena::roll(pool.len() as u32) as usize
+            } else {
+                0
+            };
+            let team = (0..format)
+                .map(|i| Unit::new(pool[(offset + i) % pool.len()]))
+                .collect();
+            let cpu = Side {
+                uid: 0,
+                name: opponent.into(),
+                team,
+                orders: None,
+            };
+            start(db, &kind, [player_side(db, uid, format)?, cpu], None, area)?;
+            return Ok(());
+        }
     }
     save(db, uid, &p)
 }
@@ -240,3 +474,23 @@ fn view(db: &Connection, uid: i64) -> ResultGame<Value> {
     Ok(data)
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn every_collectible_lives_in_encounter_terrain() {
+        let mut found = vec![false; arena::dex().len()];
+        for (area, species) in wild_pools().iter().enumerate() {
+            if !habitat_map()[area].iter().any(|row| !row.is_empty()) {
+                continue;
+            }
+            for &id in species {
+                found[id] = true;
+            }
+        }
+        assert!(found.iter().all(|v| *v));
+        assert!(!in_habitat(17, 32., 32.));
+        assert!(!in_habitat(0, 268., 255.));
+        assert!(in_habitat(2, 116., 47.));
+    }
+}
