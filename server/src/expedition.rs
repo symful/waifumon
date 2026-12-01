@@ -42,6 +42,52 @@ pub fn bad<T>(msg: &str) -> ResultGame<T> {
     Err(api_error(StatusCode::BAD_REQUEST, msg))
 }
 
+#[derive(Deserialize)]
+pub(crate) struct World {
+    pub areas: Vec<Area>,
+    trainers: Vec<(String, usize)>,
+}
+#[derive(Deserialize)]
+pub(crate) struct Area {
+    name: String,
+    #[serde(rename = "type")]
+    kind: String,
+    pub size: [usize; 2],
+    pub spawn: [usize; 2],
+    counter: Option<[usize; 2]>,
+    habitat: Vec<usize>,
+    bed: Option<[usize; 2]>,
+}
+pub(crate) fn world() -> &'static World {
+    static WORLD: std::sync::OnceLock<World> = std::sync::OnceLock::new();
+    WORLD.get_or_init(|| {
+        serde_json::from_str(include_str!("../../public/world.json")).expect("data wilayah Kaldera")
+    })
+}
+fn at_counter(db: &Connection, uid: i64, service: &str) -> ResultGame<()> {
+    let (id, x, y): (usize, f32, f32) = db
+        .query_row(
+            "SELECT CAST(map_id AS INTEGER),pos_x,pos_y FROM player_saves WHERE user_id=?1",
+            [uid],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .map_err(internal_error)?;
+    let at_desk = world()
+        .areas
+        .get(id)
+        .filter(|area| area.kind == service)
+        .and_then(|area| area.counter)
+        .is_some_and(|[col, row]| {
+            (x + 8. - (col * 8 + 4) as f32).abs() <= 12.
+                && (y + 13. - (row * 8 + 4) as f32).abs() <= 12.
+        });
+    if at_desk {
+        Ok(())
+    } else {
+        bad("Dekati konter di dalam gedung untuk memakai layanan ini.")
+    }
+}
+
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(default)]
 pub struct Profile {
@@ -54,6 +100,9 @@ pub struct Profile {
     pub owned: Vec<usize>,
     pub team: Vec<usize>,
     pub wins: u32,
+    pub aruna: bool,
+    pub unlocked: Vec<u8>,
+    pub avatar: u8,
     pub titles: Vec<String>,
     pub battle: Option<i64>,
     pub league: Option<i64>,
@@ -70,6 +119,9 @@ impl Default for Profile {
             owned: vec![0, 1],
             team: vec![0, 1],
             wins: 0,
+            aruna: false,
+            unlocked: vec![0],
+            avatar: 0,
             titles: vec![],
             battle: None,
             league: None,
@@ -121,6 +173,9 @@ fn profile(db: &Connection, id: i64) -> ResultGame<Profile> {
         )
         .map_err(internal_error)?,
     )?;
+    if p.aruna && !p.unlocked.contains(&1) {
+        p.unlocked.push(1);
+    }
     p.discover(p.owned.clone());
     Ok(p)
 }
@@ -135,6 +190,9 @@ fn save(db: &Connection, id: i64, p: &Profile) -> ResultGame<()> {
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
 pub enum Command {
+    Equip {
+        avatar: u8,
+    },
     Team {
         members: Vec<usize>,
     },
@@ -153,6 +211,13 @@ fn apply(db: &Connection, uid: i64, cmd: Command) -> ResultGame<()> {
                 return bad("Pilih dua Pokémon berbeda dari koleksi.");
             }
             p.team = members;
+        }
+        Command::Equip { avatar } => {
+            at_counter(db, uid, "boutique")?;
+            if usize::from(avatar) >= world().trainers.len() || !p.unlocked.contains(&avatar) {
+                return bad("Menangkan duel melawan trainer ini untuk membuka karakternya.");
+            }
+            p.avatar = avatar;
         }
         Command::Buy { item: id } => {
             at_counter(db, uid, "shop")?;
