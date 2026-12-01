@@ -155,4 +155,130 @@ impl Battle {
         self.sides[side].orders = Some(orders);
         Ok(())
     }
+    pub fn cpu(&mut self) {
+        let targets: Vec<_> = self.sides[0]
+            .team
+            .iter()
+            .enumerate()
+            .filter(|(_, u)| u.hp > 0)
+            .map(|(i, _)| i)
+            .collect();
+        self.sides[1].orders = Some(
+            self.sides[1]
+                .team
+                .iter()
+                .enumerate()
+                .filter(|(_, u)| u.hp > 0)
+                .map(|(i, u)| Order {
+                    actor: i,
+                    target: targets[roll(targets.len() as u32) as usize],
+                    action: if u.energy > 0 && roll(2) == 1 {
+                        Move::Skill
+                    } else {
+                        Move::Attack
+                    },
+                })
+                .collect(),
+        );
+    }
+    pub fn resolve(&mut self, profiles: &mut [Profile; 2]) {
+        let mut sequence = Vec::new();
+        for (side, team) in self.sides.iter_mut().enumerate() {
+            for o in team.orders.take().unwrap_or_default() {
+                let priority = match o.action {
+                    Move::Run => 300,
+                    Move::Potion | Move::Ball => 200,
+                    _ => 0,
+                };
+                let speed = legacy_dex()[team.team[o.actor].species].speed;
+                sequence.push((priority + speed, roll(10000), side, o));
+            }
+        }
+        sequence.sort_by_key(|(speed, tie, _, _)| std::cmp::Reverse((*speed, *tie)));
+        self.events.clear();
+        for (_, _, s, o) in sequence {
+            if self.winner.is_some() || self.sides[s].team[o.actor].hp <= 0 {
+                continue;
+            }
+            let t = if o.action == Move::Potion { s } else { 1 - s };
+            let target = if self.sides[t].team[o.target].hp > 0 {
+                o.target
+            } else if let Some(i) = self.sides[t].team.iter().position(|u| u.hp > 0) {
+                i
+            } else {
+                continue;
+            };
+            let a = &legacy_dex()[self.sides[s].team[o.actor].species];
+            let b = &legacy_dex()[self.sides[t].team[target].species];
+            let (effect, text) = match o.action {
+                Move::Run => {
+                    if roll(100) < 80 {
+                        self.winner = Some(1 - s);
+                        self.reason = "escaped".into();
+                        ("run", "Berhasil kabur.".into())
+                    } else {
+                        ("run", "Jalan keluar tertutup!".into())
+                    }
+                }
+                Move::Potion => {
+                    profiles[s].potions -= 1;
+                    let u = &mut self.sides[t].team[target];
+                    let heal = (b.hp - u.hp).min(42);
+                    u.hp += heal;
+                    ("heal", format!("{} pulih {} HP.", b.name, heal))
+                }
+                Move::Ball => {
+                    profiles[s].balls -= 1;
+                    let hp = self.sides[t].team[target].hp;
+                    if hp * 3 <= b.hp || roll(100) < (30 + 50 * (b.hp - hp) / b.hp) as u32 {
+                        let id = self.sides[t].team[target].species;
+                        if !profiles[s].owned.contains(&id) {
+                            profiles[s].owned.push(id);
+                        }
+                        self.winner = Some(s);
+                        self.reason = "caught".into();
+                        ("ball", format!("{} tertangkap!", b.name))
+                    } else {
+                        ("ball", format!("{} keluar dari Poké Ball.", b.name))
+                    }
+                }
+                Move::Skill | Move::Attack => {
+                    let u = &mut self.sides[s].team[o.actor];
+                    let (power, label, fx) = if o.action == Move::Skill {
+                        u.energy -= 1;
+                        (
+                            if a.strong == b.element { 46 } else { 32 },
+                            a.skill.as_str(),
+                            a.skill.as_str(),
+                        )
+                    } else {
+                        u.energy = (u.energy + 1).min(2);
+                        (21, "Serang", "hit")
+                    };
+                    let damage = power + roll(5) as i32;
+                    let enemy = &mut self.sides[t].team[target];
+                    enemy.hp = (enemy.hp - damage).max(0);
+                    (
+                        fx,
+                        format!("{} → {} · {} (−{} HP)", a.name, b.name, label, damage),
+                    )
+                }
+            };
+            self.events.push(Event {
+                side: s,
+                actor: o.actor,
+                target_side: t,
+                target,
+                effect: effect.into(),
+                audio: None,
+                text,
+            });
+            if self.sides[1 - s].team.iter().all(|u| u.hp == 0) {
+                self.winner = Some(s);
+                self.reason = "win".into();
+            }
+        }
+        self.turn += 1;
+        self.deadline = now() + 180;
+    }
 }
