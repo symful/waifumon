@@ -119,3 +119,46 @@ function leaguePanel(){
   for(const [div,n] of [['gym',2],['elite',4],['masters',8]])series.append(button(divisionName[div]+' · '+n,()=>send({op:'join',division:div,format:mode})));
   panel.append(series);
 }
+function moveFrame(){
+  if(state.battle){readout('hud','Arena · pertarungan bergilir');readout('coords','');return;}
+  placeScheduledActors(engine,scene,clockMinutes());
+  if(wildSign&&performance.now()>=wildSign.until)forgetSign();
+  if(menuOpen||busy||enteringBattle||state.league){
+    engine.update_ambient();
+    if(state.league){readout('hud','Lobi turnamen');readout('coords','');}
+    return;
+  }
+  const x=engine.get_pos_x(),y=engine.get_pos_y();
+  engine.set_input(tab==='field' && !busy?(mask|(running?16:0)):0);engine.update();
+  const {tile,npc,resident,slot,exit,service,bed}=mapContext();
+  if(npc>=0&&previousNpc!==npc)spotted++;
+  previousNpc=npc;
+  const moved=Math.hypot(engine.get_pos_x()-x,engine.get_pos_y()-y);
+  if(moved>.03&&(mask&15))countStride(moved,surfaceFor(scene.area.type,tile),running);
+  if(outward(exit,mask)){travel(exit,true);return;}
+  if(wildSign&&Math.hypot(x+8-wildSign.x,y+13-wildSign.y)>90)forgetSign();
+  const trace=traces[scene.area.type];
+  const inHabitat=scene.area.habitat.length&&encounterTile(scene.area.type,tile);
+  if(wildSign&&inHabitat&&moved>0&&performance.now()>wildSign.ready&&Math.hypot(x+8-wildSign.x,y+13-wildSign.y)<9){
+    send({op:'encounter',kind:'wild',format:mode});return;
+  }
+  if(!wildSign && inHabitat && moved>0){
+    walked+=moved;
+    if(walked>=nextEncounter){
+      walked=0;nextEncounter=160+Math.random()*180;
+      const dx=engine.get_pos_x()-x,dy=engine.get_pos_y()-y;
+      for(const [ox,oy] of [[dx/moved*14,dy/moved*14],[10,0],[-10,0],[0,10],[0,0]]){
+        const sx=engine.get_pos_x()+ox,sy=engine.get_pos_y()+oy;
+        if(!engine.can_stand(sx,sy))continue;
+        wildSign={x:sx+8,y:sy+13,ready:performance.now()+650,until:performance.now()+10000};
+        engine.mark_wild(wildSign.x,wildSign.y);cue('wild-sign');notice(trace?.[1]||'Rumput di dekatmu bergoyang…');break;
+      }
+    }
+  }
+  readout('coords',Math.round(x)+', '+Math.round(y));
+  const opponent=npc<0?'':world.data.trainers[scene.patrols[npc][0]][0];
+  if(slot>=0)engine.draw_actor_alert(slot);
+  readout('interact',(exit?'Ke '+areaName(exit.to):service?'Gunakan konter':bed?'Tempat tidur':npc>=0?'Bicara · '+opponent:resident?'Bicara · '+resident.name:nearSign()?'Periksa tanda !':'Jelajah')+' · E');
+  readout('hud',exit?exit.label+' · '+areaName(exit.to):service?scene.area.clerk.name+' · '+areaName(area):npc>=0?opponent+' · '+scene.area.activities[npc]:resident?resident.name:nearSign()?'Ada Pokémon di sekitar sini':
+    ['Tanah','Dinding','Es · momentum','Arus →','Jalan','Konter','Tangga naik','Tangga turun','Rumput tinggi','Jembatan','Air','Tebing','Padang','Kebun','Lantai hutan','Pelataran','Pasir','Batu gunung','Tanah merah','Batu gua'][tile]||'Jalur gua');
+}
