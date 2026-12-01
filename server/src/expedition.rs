@@ -215,6 +215,24 @@ impl Profile {
         }
     }
 }
+#[derive(Serialize, Deserialize)]
+struct League {
+    division: String,
+    format: usize,
+    code: String,
+    entrants: Vec<i64>,
+    rounds: Vec<Vec<i64>>,
+    champion: Option<i64>,
+}
+impl League {
+    fn capacity(&self) -> usize {
+        match self.division.as_str() {
+            "elite" => 4,
+            "masters" => 8,
+            _ => 2,
+        }
+    }
+}
 fn parse<T: DeserializeOwned>(s: String) -> ResultGame<T> {
     serde_json::from_str(&s).map_err(internal_error)
 }
@@ -254,6 +272,20 @@ fn fight(db: &Connection, id: i64) -> ResultGame<Battle> {
             .map_err(internal_error)?,
     )
 }
+fn league(db: &Connection, id: i64) -> ResultGame<League> {
+    parse(
+        db.query_row("SELECT data FROM leagues WHERE id=?1", [id], |r| r.get(0))
+            .map_err(internal_error)?,
+    )
+}
+fn save_league(db: &Connection, id: i64, l: &League, phase: &str) -> ResultGame<()> {
+    db.execute(
+        "UPDATE leagues SET data=?1,phase=?2 WHERE id=?3",
+        params![encode(l)?, phase, id],
+    )
+    .map_err(internal_error)?;
+    Ok(())
+}
 fn player_side(db: &Connection, uid: i64, format: usize) -> ResultGame<Side> {
     let p = profile(db, uid)?;
     Ok(Side {
@@ -290,6 +322,44 @@ fn start(
         save(db, uid, &p)?;
     }
     Ok(battle_id)
+}
+fn round(db: &Connection, id: i64, l: &mut League, players: &[i64]) -> ResultGame<()> {
+    let mut matches = Vec::new();
+    for pair in players.chunks_exact(2) {
+        matches.push(start(
+            db,
+            "pvp",
+            [
+                player_side(db, pair[0], l.format)?,
+                player_side(db, pair[1], l.format)?,
+            ],
+            Some(id),
+            17, // All league rounds take place in Balai Liga.
+        )?);
+    }
+    l.rounds.push(matches);
+    save_league(db, id, l, "playing")
+}
+fn advance(db: &Connection, id: i64) -> ResultGame<()> {
+    let mut l = league(db, id)?;
+    let mut winners = Vec::new();
+    for &bid in l.rounds.last().expect("ronde aktif") {
+        let b = fight(db, bid)?;
+        let Some(w) = b.winner else { return Ok(()) };
+        winners.push(b.sides[w].uid);
+    }
+    if winners.len() > 1 {
+        return round(db, id, &mut l, &winners);
+    }
+    let champ = winners[0];
+    l.champion = Some(champ);
+    if l.division != "duel" {
+        let mut p = profile(db, champ)?;
+        p.coins += 50 * l.capacity() as u32;
+        p.titles.push(l.division.clone());
+        save(db, champ, &p)?;
+    }
+    save_league(db, id, &l, "done")
 }
 fn settle(db: &Connection, id: i64, b: &Battle, mut players: [Profile; 2]) -> ResultGame<()> {
     db.execute(
@@ -339,6 +409,64 @@ fn profiles(db: &Connection, b: &Battle) -> ResultGame<[Profile; 2]> {
         },
     ])
 }
+fn join(
+    db: &Connection,
+    uid: i64,
+    p: &mut Profile,
+    division: String,
+    format: usize,
+    code: Option<String>,
+) -> ResultGame<()> {
+    if !matches!(division.as_str(), "duel" | "gym" | "elite" | "masters") {
+        return bad("Divisi tidak tersedia.");
+    }
+    let found = if let Some(code) = code {
+        let id = db
+            .query_row(
+                "SELECT id FROM leagues WHERE invite=?1 AND phase='open' AND division='duel'",
+                [code.trim().to_uppercase()],
+                |r| r.get(0),
+            )
+            .optional()
+            .map_err(internal_error)?;
+        if id.is_none() {
+            return bad("Kode duel tidak ditemukan atau sudah digunakan.");
+        }
+        id
+    } else if division != "duel" {
+        db.query_row("SELECT id FROM leagues WHERE division=?1 AND format=?2 AND phase='open' ORDER BY id LIMIT 1",params![division,format],|r|r.get(0)).optional().map_err(internal_error)?
+    } else {
+        None
+    };
+    let (id, mut l) = if let Some(id) = found {
+        (id, league(db, id)?)
+    } else {
+        let code = format!("{:08X}", OsRng.next_u32());
+        let l = League {
+            division: division.clone(),
+            format,
+            code: code.clone(),
+            entrants: vec![],
+            rounds: vec![],
+            champion: None,
+        };
+        db.execute(
+            "INSERT INTO leagues(division,format,invite,data) VALUES (?1,?2,?3,?4)",
+            params![division, format, code, encode(&l)?],
+        )
+        .map_err(internal_error)?;
+        (db.last_insert_rowid(), l)
+    };
+    l.entrants.push(uid);
+    p.league = Some(id);
+    save(db, uid, p)?;
+    if l.entrants.len() == l.capacity() {
+        let entrants = l.entrants.clone();
+        round(db, id, &mut l, &entrants)
+    } else {
+        save_league(db, id, &l, "open")
+    }
+}
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
 pub enum Command {
@@ -358,10 +486,37 @@ pub enum Command {
         npc: usize,
         trainer: Option<usize>,
     },
+    Join {
+        division: String,
+        format: usize,
+        code: Option<String>,
+    },
+    Leave,
 }
 fn apply(db: &Connection, uid: i64, cmd: Command) -> ResultGame<()> {
     let mut p = profile(db, uid)?;
     match cmd {
+        Command::Leave => {
+            let Some(id) = p.league else {
+                return bad("Kamu belum terdaftar.");
+            };
+            let mut l = league(db, id)?;
+            if !l.rounds.is_empty() {
+                return bad("Kompetisi sudah dimulai.");
+            }
+            l.entrants.retain(|&i| i != uid);
+            p.league = None;
+            save_league(
+                db,
+                id,
+                &l,
+                if l.entrants.is_empty() {
+                    "closed"
+                } else {
+                    "open"
+                },
+            )?;
+        }
         Command::Team { members } => {
             if members.len() != 2
                 || members[0] == members[1]
@@ -464,6 +619,17 @@ fn apply(db: &Connection, uid: i64, cmd: Command) -> ResultGame<()> {
             start(db, &kind, [player_side(db, uid, format)?, cpu], None, area)?;
             return Ok(());
         }
+        Command::Join {
+            division,
+            format,
+            code,
+        } => {
+            if !(1..=2).contains(&format) {
+                return bad("Format duel tidak tersedia.");
+            }
+            at_counter(db, uid, "hall")?;
+            return join(db, uid, &mut p, division, format, code);
+        }
     }
     save(db, uid, &p)
 }
@@ -471,6 +637,24 @@ fn apply(db: &Connection, uid: i64, cmd: Command) -> ResultGame<()> {
 fn view(db: &Connection, uid: i64) -> ResultGame<Value> {
     let p = profile(db, uid)?;
     let mut data = json!({"profile":p});
+    if let Some(id) = p.league {
+        let l = league(db, id)?;
+        let names = l
+            .entrants
+            .iter()
+            .map(|i| name(db, *i))
+            .collect::<ResultGame<Vec<_>>>()?;
+        let mut bracket = Vec::new();
+        for round in &l.rounds {
+            let mut games = Vec::new();
+            for &fid in round {
+                let b = fight(db, fid)?;
+                games.push(json!({"players":[b.sides[0].name,b.sides[1].name],"winner":b.winner}));
+            }
+            bracket.push(games);
+        }
+        data["league"] = json!({"division":l.division,"code":l.code,"players":names,"rounds":bracket,"capacity":l.capacity(),"format":l.format,"champion":l.champion.map(|i|name(db,i)).transpose()?});
+    }
     Ok(data)
 }
 

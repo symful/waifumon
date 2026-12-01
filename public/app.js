@@ -27,3 +27,29 @@ function teamPanel(){
   panel.append(node('p','Trainer aktif · '+world.data.trainers[state.profile.avatar][0]));
   if(state.profile.titles.length)panel.append(node('p','Gelar liga · '+state.profile.titles.map(t=>divisionName[t]).join(', ')));
 }
+function bracket(l){
+  panel.append(node('h2',divisionName[l.division]),node('p',l.players.length+'/'+l.capacity+' trainer · '+(l.format===2?'Doubles':'Singles')));
+  if(!l.rounds.length){
+    if(l.division==='duel'){panel.append(node('p','Bagikan kode ini kepada lawan.'),node('code',l.code));}
+    panel.append(node('p','Peserta · '+l.players.join(', ')),button('Tinggalkan antrean',()=>send({op:'leave'})));
+  }else{
+    for(const [index,round] of l.rounds.entries()){
+      panel.append(node('h3','Ronde '+(index+1)));
+      for(const match of round) panel.append(node('p',match.players.join(' vs ')+(match.winner===null?' · berlangsung':' · '+match.players[match.winner]+' menang')));
+    }
+    if(l.champion)panel.append(node('h3','Juara · '+l.champion));
+    else panel.append(node('p','Ronde berikutnya dimulai saat semua duel selesai.'));
+  }
+}
+function leaguePanel(){
+  panel.append(node('h2','Liga multiplayer'),node('p','Tantang teman dengan kode atau daftar ke turnamen. Braket dimulai saat seluruh kursi terisi.'));
+  formFormat(panel);
+  const privateRow=node('div',undefined,'actions');
+  privateRow.append(button('Buat duel privat',()=>send({op:'join',division:'duel',format:mode}),true));panel.append(privateRow);
+  const label=node('label','Kode lawan');const code=node('input');code.placeholder='8 karakter';code.maxLength=8;label.append(code);panel.append(label);
+  const row=node('div',undefined,'actions');row.append(button('Gabung duel',()=>send({op:'join',division:'duel',format:mode,code:code.value.trim()})));panel.append(row);
+  panel.append(node('h3','Master Series'));
+  const series=node('div',undefined,'actions');
+  for(const [div,n] of [['gym',2],['elite',4],['masters',8]])series.append(button(divisionName[div]+' · '+n,()=>send({op:'join',division:div,format:mode})));
+  panel.append(series);
+}
