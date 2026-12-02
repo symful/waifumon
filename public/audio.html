@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17292b"><title>Ruang dengar · WaifuMon: Rival Kaldera</title>
+<link rel="stylesheet" href="/audio-review.css">
+</head><body>
+<header><a class="brand" href="/">WaifuMon <span>Rival Kaldera</span></a><a href="/">Kembali ke game</a></header>
+<main>
+  <h1>Ruang dengar Kaldera</h1>
+  <section class="desk" aria-label="Pemutar dan koleksi audio">
+    <article class="deck" aria-labelledby="track-name">
+      <div class="cover"><img id="cover" src="/art/kaldera/title.png" alt=""></div>
+      <div class="deck-body">
+        <p id="kind" class="eyebrow">OST</p><h2 id="track-name">Memuat audio…</h2><p id="context"></p>
+        <div id="takes" hidden></div>
+        <audio id="player" controls preload="metadata" aria-label="Pemutar pratinjau"></audio>
+        <div class="player-options"><label><input type="checkbox" id="loop"> Ulangi</label><a id="download" download>Unduh audio</a></div>
+        <p id="play-error" role="status"></p>
+        <label class="note-label" for="note">Catatan review <span>tersimpan di browser ini</span></label>
+        <textarea id="note" rows="2" maxlength="2000" placeholder="Apa yang ingin kamu pertahankan atau ubah?"></textarea>
+      </div>
+    </article>
+    <section class="library" aria-label="Koleksi audio">
+      <nav id="groups" aria-label="Kategori audio"><button data-group="music" aria-pressed="true">OST</button><button data-group="sfx">Efek suara</button><button data-group="moves">Jurus</button></nav>
+      <label class="search"><span>Cari</span><input id="search" type="search" placeholder="Nama, lokasi, atau tipe" autocomplete="off"></label>
+      <div class="list-head"><h2 id="list-title">Daftar OST</h2><span id="count"></span></div>
+      <div id="tracks" aria-label="Daftar audio"></div>
+    </section>
+  </section>
+</main>
+<script type="module" src="/audio-review.js"></script>
+</body></html>

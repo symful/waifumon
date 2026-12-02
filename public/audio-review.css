@@ -1,0 +1,37 @@
+@font-face{font-family:Archivo;src:url('/art/type/archivo-black.ttf') format('truetype');font-display:swap}
+:root{color-scheme:dark;--ink:#f1eddb;--muted:#afc1b7;--line:#41524d;--mint:#b4e1b4;--deep:#18282a}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(138deg,#1e3737 0%,var(--deep) 43%,#172327 100%);min-height:100vh;color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+header,main{max-width:1120px;margin:auto;padding:0 28px}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:22px;padding-bottom:19px;border-bottom:1px solid var(--line)}
+a{color:var(--mint);text-underline-offset:4px}
+.brand{font:20px Archivo,sans-serif;line-height:1.1;text-decoration:none;color:#f7d794;letter-spacing:-.065em}
+.brand span{display:block;font:600 10px/1.8 Consolas,monospace;letter-spacing:.18em;color:var(--ink);text-transform:uppercase}
+h1{font:clamp(30px,4vw,52px)/1.1 Archivo,sans-serif;letter-spacing:-.055em;margin:30px 0 22px}
+h2,p{margin:0}
+.desk{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(300px,1.1fr);gap:22px;align-items:start;padding-bottom:30px}
+.deck,.library{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#1e2e2e}
+.cover{aspect-ratio:2.55;background:#304645;overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.deck-body,.library{padding:19px 21px}.deck-body{border-top:3px solid #d3b475}
+.eyebrow,.list-head span,.row-type,.length{font:12px/1.4 Consolas,monospace;letter-spacing:.06em;color:var(--mint)}
+.eyebrow{text-transform:uppercase;margin-bottom:4px}
+#track-name{font:clamp(21px,2.6vw,31px)/1.1 Archivo,sans-serif;letter-spacing:-.035em}
+#context{margin:6px 0 17px;color:var(--muted)}
+#player{display:block;width:100%;height:42px}.player-options,.note-label{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.player-options{margin:8px 0 18px;font-size:14px}.player-options input{accent-color:var(--mint)}
+.note-label{flex-wrap:wrap;font-weight:600}.note-label span{font-size:12px;font-weight:400;color:var(--muted)}
+textarea,.search input{background:#172626;color:var(--ink);border:1px solid #50645d;border-radius:5px;font:inherit}
+textarea{margin-top:6px;padding:9px 11px;width:100%;resize:vertical;font-size:14px}textarea::placeholder,input::placeholder{color:#a4b6ad}
+button{font:inherit;cursor:pointer}.library nav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:16px}
+.library nav button,#takes button{border:1px solid #566861;border-radius:5px;background:transparent;color:var(--ink);padding:6px 12px}
+.library nav button[aria-pressed=true],#takes button[aria-pressed=true]{background:var(--mint);color:#162722;border-color:var(--mint);font-weight:650}
+#takes:not([hidden]){display:flex;gap:6px;margin-bottom:10px}#takes button{font-size:13px}
+.search{display:flex;gap:10px;align-items:center}.search span{font-size:14px;color:var(--muted)}.search input{width:100%;min-width:0;padding:8px 11px}
+.list-head{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px}.list-head h2{font:700 18px/1.3 system-ui,sans-serif}
+#tracks{max-height:min(53vh,480px);overflow:auto;scrollbar-color:#527166 #21322f;border-top:1px solid var(--line)}
+#tracks>button{display:grid;grid-template-columns:26px minmax(0,1fr) auto;width:100%;align-items:center;gap:9px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:10px 9px;color:var(--ink)}
+#tracks>button:hover{background:#2b403c}#tracks>button[aria-current=true]{background:#324c44;box-shadow:inset 3px 0 var(--mint)}
+.listen{color:#afd1b7;font-size:13px;text-align:center}.row-name{display:block;font-weight:625}.row-type{display:block;font:13px system-ui,sans-serif;letter-spacing:0;color:var(--muted)}.length{color:#c6cec0}
+#tracks>p,#play-error:not(:empty){padding:10px;color:#e5c99a}
+:focus-visible{outline:2px solid #f5cd7f;outline-offset:-2px}
+@media(max-width:720px){header,main{padding-left:16px;padding-right:16px}.desk{grid-template-columns:1fr;gap:14px}h1{margin:18px 0}.cover{aspect-ratio:4}.deck-body,.library{padding:14px}.library nav{margin-bottom:10px}#tracks{max-height:52vh}}

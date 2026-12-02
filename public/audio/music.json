@@ -1,0 +1,98 @@
+[
+  {
+    "id": "title",
+    "name": "Surat dari Kaldera",
+    "context": "Layar judul dan paspor trainer",
+    "duration": 39.184,
+    "src": "/audio/music/title.ogg",
+    "bpm": 98
+  },
+  {
+    "id": "city",
+    "name": "Lonceng Alun-Alun",
+    "context": "Pusat kota, pasar, dan permukiman",
+    "duration": 34.595,
+    "src": "/audio/music/city.ogg",
+    "bpm": 111
+  },
+  {
+    "id": "city-night",
+    "name": "Lampu di Serambi",
+    "context": "Jalan dan pelabuhan setelah malam tiba",
+    "duration": 36.0,
+    "src": "/audio/music/city-night.ogg",
+    "bpm": 80
+  },
+  {
+    "id": "coast",
+    "name": "Perahu Kertas",
+    "context": "Pantai, pelabuhan, dan tepi kanal",
+    "duration": 30.0,
+    "src": "/audio/music/coast.ogg",
+    "bpm": 96
+  },
+  {
+    "id": "forest",
+    "name": "Jejak di Bawah Daun",
+    "context": "Hutan, kebun, rute dan air terjun",
+    "duration": 27.692,
+    "src": "/audio/music/forest.ogg",
+    "bpm": 104
+  },
+  {
+    "id": "highland",
+    "name": "Sisi Timur Punggung Angin",
+    "context": "Gunung, dataran tinggi dan tanah gersang",
+    "duration": 40.0,
+    "src": "/audio/music/highland.ogg",
+    "bpm": 96
+  },
+  {
+    "id": "interior",
+    "name": "Cangkir di Ambang Jendela",
+    "context": "Rumah, butik, kios dan kantor pos",
+    "duration": 34.699,
+    "src": "/audio/music/interior.ogg",
+    "bpm": 83
+  },
+  {
+    "id": "league",
+    "name": "Teras Para Penantang",
+    "context": "Distrik Liga, Balai Liga, dan antrean",
+    "duration": 33.103,
+    "src": "/audio/music/league.ogg",
+    "bpm": 116
+  },
+  {
+    "id": "cave",
+    "name": "Suara di Balik Batu",
+    "context": "Teras akar, galeri fosil dan sungai bawah tanah",
+    "duration": 53.333,
+    "src": "/audio/music/cave.ogg",
+    "bpm": 72
+  },
+  {
+    "id": "ice",
+    "name": "Embun yang Membeku",
+    "context": "Domain Es di Gua Prisma",
+    "duration": 37.403,
+    "src": "/audio/music/ice.ogg",
+    "bpm": 77
+  },
+  {
+    "id": "ember",
+    "name": "Napas Tungku",
+    "context": "Domain Bara di bawah Kaldera",
+    "duration": 53.333,
+    "src": "/audio/music/ember.ogg",
+    "bpm": 90
+  },
+  {
+    "id": "crystal",
+    "name": "Pembiasan Ketujuh",
+    "context": "Kubah Prisma di lantai terdalam",
+    "duration": 33.103,
+    "src": "/audio/music/crystal.ogg",
+    "bpm": 87
+  }
+]

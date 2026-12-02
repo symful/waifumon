@@ -1,0 +1,152 @@
+[
+  {
+    "id": "start",
+    "name": "Gerbang Kaldera",
+    "context": "Memulai permainan dari layar judul",
+    "duration": 0.847,
+    "src": "/audio/sfx/start.wav"
+  },
+  {
+    "id": "menu-open",
+    "name": "Buka menu",
+    "context": "Membuka menu permainan atau peta",
+    "duration": 0.139,
+    "src": "/audio/sfx/menu-open.wav"
+  },
+  {
+    "id": "menu-close",
+    "name": "Tutup menu",
+    "context": "Kembali ke lapangan",
+    "duration": 0.11,
+    "src": "/audio/sfx/menu-close.wav"
+  },
+  {
+    "id": "select",
+    "name": "Pilih",
+    "context": "Memilih tab atau perintah",
+    "duration": 0.039,
+    "src": "/audio/sfx/select.wav"
+  },
+  {
+    "id": "door",
+    "name": "Daun pintu",
+    "context": "Keluar atau masuk bangunan",
+    "duration": 0.36,
+    "src": "/audio/sfx/door.wav"
+  },
+  {
+    "id": "stairs",
+    "name": "Tangga batu",
+    "context": "Berpindah lantai di Gua Prisma",
+    "duration": 0.39,
+    "src": "/audio/sfx/stairs.wav"
+  },
+  {
+    "id": "teleport",
+    "name": "Pindah lokasi",
+    "context": "Teleport dari peta atau antar lantai",
+    "duration": 0.479,
+    "src": "/audio/sfx/teleport.wav"
+  },
+  {
+    "id": "sleep",
+    "name": "Menutup hari",
+    "context": "Beristirahat di tempat tidur",
+    "duration": 1.337,
+    "src": "/audio/sfx/sleep.wav"
+  },
+  {
+    "id": "dialogue",
+    "name": "Sapaan warga",
+    "context": "Memulai percakapan",
+    "duration": 0.194,
+    "src": "/audio/sfx/dialogue.wav"
+  },
+  {
+    "id": "shop",
+    "name": "Keping di konter",
+    "context": "Membeli barang di kios",
+    "duration": 0.37,
+    "src": "/audio/sfx/shop.wav"
+  },
+  {
+    "id": "outfit",
+    "name": "Ganti pakaian",
+    "context": "Berganti karakter di butik",
+    "duration": 0.592,
+    "src": "/audio/sfx/outfit.wav"
+  },
+  {
+    "id": "save",
+    "name": "Catatan tersimpan",
+    "context": "Menyimpan progres",
+    "duration": 0.43,
+    "src": "/audio/sfx/save.wav"
+  },
+  {
+    "id": "step-grass",
+    "name": "Langkah di rumput",
+    "context": "Gesekan bilah rumput dan pijakan lunak",
+    "duration": 0.143,
+    "src": "/audio/sfx/step-grass.wav",
+    "variants": [
+      "/audio/sfx/step-grass-2.wav",
+      "/audio/sfx/step-grass-3.wav"
+    ]
+  },
+  {
+    "id": "step-stone",
+    "name": "Langkah di batu",
+    "context": "Sentuhan sol di jalan batu dan dasar gua",
+    "duration": 0.112,
+    "src": "/audio/sfx/step-stone.wav",
+    "variants": [
+      "/audio/sfx/step-stone-2.wav",
+      "/audio/sfx/step-stone-3.wav"
+    ]
+  },
+  {
+    "id": "step-wood",
+    "name": "Langkah di kayu",
+    "context": "Resonansi papan lantai dan jembatan",
+    "duration": 0.138,
+    "src": "/audio/sfx/step-wood.wav",
+    "variants": [
+      "/audio/sfx/step-wood-2.wav",
+      "/audio/sfx/step-wood-3.wav"
+    ]
+  },
+  {
+    "id": "step-sand",
+    "name": "Langkah di pasir",
+    "context": "Dorongan telapak dan gesekan butiran",
+    "duration": 0.168,
+    "src": "/audio/sfx/step-sand.wav",
+    "variants": [
+      "/audio/sfx/step-sand-2.wav",
+      "/audio/sfx/step-sand-3.wav"
+    ]
+  },
+  {
+    "id": "step-ice",
+    "name": "Langkah di es",
+    "context": "Geseran pendek sol di atas es",
+    "duration": 0.161,
+    "src": "/audio/sfx/step-ice.wav",
+    "variants": [
+      "/audio/sfx/step-ice-2.wav",
+      "/audio/sfx/step-ice-3.wav"
+    ]
+  },
+  {
+    "id": "step-earth",
+    "name": "Langkah di tanah",
+    "context": "Pijakan pada jalur tanah kering",
+    "duration": 0.134,
+    "src": "/audio/sfx/step-earth.wav",
+    "variants": [
+      "/audio/sfx/step-earth-2.wav",
+      "/audio/sfx/step-earth-3.wav"
+    ]
+  }
+]
