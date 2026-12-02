@@ -110,6 +110,36 @@ function submit(b,sideIndex,orders,meta,allowCpu){
   return bags;
 }
 
+function applyBag(b,bag){
+  const {o,mon,recipient}=bag;
+  const item=o.action;
+  b.add('bag',mon,recipient,item);
+  if(item in medicine){
+    // Bag medicine restores HP directly, like an in-game trainer item.
+    const healed=recipient.heal(Math.min(medicine[item],recipient.maxhp-recipient.hp));
+    if(healed)b.add('-heal',recipient,recipient.getHealth,'[from] item: '+item.replaceAll('_',' '));
+  }else if(item==='full_heal'){
+    recipient.cureStatus();
+    recipient.removeVolatile('confusion');
+  }
+}
+function run(req){
+  if(req.op==='start')return start(req);
+  const state=req.state;
+  check(state?.version===1&&Array.isArray(state.ids),'Sesi battle tidak dikenal.');
+  const b=Battle.fromJSON(structuredClone(state.battle));
+  check(!b.ended&&b.requestState==='move','Giliran ini telah selesai.');
+  if(req.op==='validate'){
+    submit(b,req.side,req.orders,state,false);
+    return {ok:true};
+  }
+  check(req.op==='turn'&&Array.isArray(req.orders)&&req.orders.length===2,'Permintaan battle tidak dikenal.');
+  const bags=req.orders.flatMap((orders,i)=>submit(b,i,orders,state,state.kind!=='pvp'&&i===1));
+  for(const bag of bags)applyBag(b,bag);
+  b.commitChoices();
+  return project(b,state);
+}
+
 function eventLog(lines){
   const events=[];
   const parse=id=>{
@@ -181,4 +211,18 @@ function project(b,meta){
   b.log=[];b.inputLog=[];b.sentLogPos=0;b.lastMoveLine=-1;
   const state={version:1,kind:meta.kind,ids:meta.ids,battle:b.toJSON()};
   return {state,teams,events,winner,draw:b.ended&&winner===null,turn:b.turn};
+}
+
+module.exports={run,eventLog};
+if(require.main===module){
+  const answer=line=>{
+    try{return run(JSON.parse(line));}catch(e){return {error:e.message};}
+  };
+  if(process.argv.includes('--stream')){
+    const rl=require('node:readline').createInterface({input:process.stdin,crlfDelay:Infinity});
+    rl.on('line',line=>process.stdout.write(JSON.stringify(answer(line))+'\n'));
+  }else{
+    const input=require('node:fs').readFileSync(0,'utf8').replace(/^\uFEFF/,'');
+    process.stdout.write(JSON.stringify(answer(input))+'\n');
+  }
 }
