@@ -1,0 +1,13 @@
+{
+  "name": "rival-kaldera-battle",
+  "private": true,
+  "version": "1.0.0",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "catalog": "node catalog.cjs",
+    "test": "node --test ../../tests/simulator.test.mjs"
+  },
+  "dependencies": {
+    "pokemon-showdown": "0.11.11"
+  }
+}
