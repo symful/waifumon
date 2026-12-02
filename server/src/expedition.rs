@@ -703,4 +703,34 @@ mod tests {
         assert!(!in_habitat(0, 268., 255.));
         assert!(in_habitat(2, 116., 47.));
     }
+    #[test]
+    fn old_sightings_are_personal_and_do_not_replace_ownership() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch(include_str!("../../migrations/01_init.sql"))
+            .unwrap();
+        db.execute_batch(include_str!("../../migrations/02_add_stats.sql"))
+            .unwrap();
+        for id in [1, 2, 3] {
+            db.execute(
+                "INSERT INTO users(id,username,password_hash) VALUES(?1,?1,'')",
+                [id],
+            )
+            .unwrap();
+            db.execute("INSERT INTO player_saves(user_id,expedition) VALUES(?1,'{\"owned\":[0,1],\"coins\":77}')",[id]).unwrap();
+        }
+        for (uid, opponent) in [(1, 3), (1, 5), (2, 6)] {
+            let entry = json!({"sides":[{"uid":uid,"team":[{"species":1}]},{"uid":0,"team":[{"species":opponent}]}]});
+            db.execute("INSERT INTO battles(data) VALUES(?1)", [entry.to_string()])
+                .unwrap();
+        }
+        db.execute_batch(include_str!("../../migrations/03_seen.sql"))
+            .unwrap();
+        for (id, expected) in [(1, vec![0, 1, 3, 5]), (2, vec![0, 1, 6]), (3, vec![0, 1])] {
+            let mut p = profile(&db, id).ok().unwrap();
+            p.seen.sort();
+            assert_eq!(p.seen, expected);
+            assert_eq!(p.owned, [0, 1]);
+            assert_eq!(p.coins, 77);
+        }
+    }
 }
