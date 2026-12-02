@@ -679,6 +679,9 @@ fn apply(db: &Connection, uid: i64, cmd: Command) -> ResultGame<()> {
             if !p.owned.contains(&species) {
                 return bad("Pokémon belum dimiliki.");
             }
+            if let Some(locked) = &builds()[species].required_item {
+                return bad(&format!("Bentuk ini memakai {locked}."));
+            }
             if p.held.get(&species) == next.as_ref() {
                 return Ok(());
             }

@@ -24,6 +24,7 @@ function start(req){
       const held=row.item||build.requiredItem;
       const item=held?champions.items.get(held):null;
       check(!item||item.exists,'Held item tidak tersedia.');
+      check(!build.requiredItem||item?.name===build.requiredItem,'Wujud ini harus memegang '+build.requiredItem+'.');
       return {species:battleForm(build.species),ability:build.ability,moves:build.moves.map(m=>m.id),item:item?.name||'',
         level:50,nature:'Serious',evs:{hp:0,atk:0,def:0,spa:0,spd:0,spe:0}};
     });
