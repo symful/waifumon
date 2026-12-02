@@ -435,6 +435,50 @@ fn profiles(db: &Connection, b: &Battle) -> ResultGame<[Profile; 2]> {
         },
     ])
 }
+fn finish_turn(
+    db: &Connection,
+    uid: i64,
+    p: &Profile,
+    id: i64,
+    turn: u32,
+    orders: Option<Vec<serde_json::Value>>,
+) -> ResultGame<()> {
+    if p.battle != Some(id) {
+        return bad("Duel ini sudah berakhir.");
+    }
+    let mut b = fight(db, id)?;
+    if b.turn != turn || b.winner.is_some() || b.reason == "draw" {
+        return bad("Giliran sudah berubah.");
+    }
+    let side = usize::from(b.sides[1].uid == uid);
+    let mut ps = profiles(db, &b)?;
+    if let Some(commands) = orders {
+        if let Some(mut game) = b.modern.take() {
+            let orders = serde_json::from_value(Value::Array(commands))
+                .map_err(|_| api_error(StatusCode::BAD_REQUEST, "Perintah battle tidak valid."))?;
+            game.submit(side, orders, &ps[side], &b.kind)?;
+            if b.kind != "pvp" || game.orders.iter().all(Option::is_some) {
+                game.step(&mut ps, &mut b)?;
+            }
+            b.modern = Some(game);
+        } else {
+            let orders: Vec<Order> = serde_json::from_value(Value::Array(commands))
+                .map_err(|_| api_error(StatusCode::BAD_REQUEST, "Perintah tidak tersedia."))?;
+            b.submit(side, orders, &ps[side])?;
+            if b.kind != "pvp" {
+                b.cpu();
+            }
+            if b.sides.iter().all(|s| s.orders.is_some()) {
+                b.resolve(&mut ps);
+            }
+        }
+    } else {
+        b.winner = Some(1 - side);
+        b.reason = "forfeit".into();
+        b.events.clear();
+    }
+    settle(db, id, &b, ps)
+}
 fn join(
     db: &Connection,
     uid: i64,
@@ -496,6 +540,14 @@ fn join(
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
 pub enum Command {
+    Lead {
+        id: i64,
+        members: Vec<usize>,
+    },
+    Hold {
+        species: usize,
+        item: Option<String>,
+    },
     Equip {
         avatar: u8,
     },
@@ -518,10 +570,75 @@ pub enum Command {
         code: Option<String>,
     },
     Leave,
+    Turn {
+        id: i64,
+        turn: u32,
+        orders: Vec<Value>,
+    },
+    Forfeit {
+        id: i64,
+        turn: u32,
+    },
+    Continue,
 }
 fn apply(db: &Connection, uid: i64, cmd: Command) -> ResultGame<()> {
     let mut p = profile(db, uid)?;
     match cmd {
+        Command::Lead { id, members } => {
+            if p.battle != Some(id) {
+                return bad("Duel ini tidak aktif.");
+            }
+            let mut b = fight(db, id)?;
+            if b.winner.is_some() {
+                return bad("Duel sudah selesai.");
+            }
+            let side = usize::from(b.sides[1].uid == uid);
+            let Some(mut game) = b.modern.take() else {
+                return bad("Duel sudah dimulai.");
+            };
+            if game.state.is_some() || game.ready[side] {
+                return bad("Pilihan pembuka sudah terkunci.");
+            }
+            if members.len() != game.size
+                || members.iter().any(|i| !p.owned.contains(i))
+                || members.windows(2).any(|m| m[0] == m[1])
+            {
+                return bad("Pilih partner pembuka yang berbeda dari koleksi.");
+            }
+            b.sides[side].team = members.into_iter().map(Unit::new).collect();
+            game.ready[side] = true;
+            let mut ps = profiles(db, &b)?;
+            if game.ready.iter().all(|v| *v) {
+                b.events = game.start(&b.kind, &b.sides, &ps)?;
+                b.reason.clear();
+                b.deadline = arena::now() + 180;
+                for (s, prof) in ps.iter_mut().enumerate() {
+                    prof.discover(b.sides[1 - s].team.iter().map(|u| u.species));
+                }
+            }
+            b.modern = Some(game);
+            return settle(db, id, &b, ps);
+        }
+        Command::Turn { id, turn, orders } => {
+            return finish_turn(db, uid, &p, id, turn, Some(orders))
+        }
+        Command::Forfeit { id, turn } => return finish_turn(db, uid, &p, id, turn, None),
+        Command::Continue => {
+            if let Some(id) = p.battle {
+                let b = fight(db, id)?;
+                if b.winner.is_none() && b.reason != "draw" {
+                    return bad("Duel masih berlangsung.");
+                }
+                if let Some(lid) = p.league {
+                    if b.winner.is_none_or(|w| b.sides[w].uid != uid)
+                        || league(db, lid)?.champion.is_some()
+                    {
+                        p.league = None;
+                    }
+                }
+                p.battle = None;
+            }
+        }
         Command::Leave => {
             let Some(id) = p.league else {
                 return bad("Kamu belum terdaftar.");
@@ -543,6 +660,9 @@ fn apply(db: &Connection, uid: i64, cmd: Command) -> ResultGame<()> {
                 },
             )?;
         }
+        _ if p.battle.is_some() || p.league.is_some() => {
+            return bad("Selesaikan duel atau keluar dari antrean dulu.")
+        }
         Command::Team { members } => {
             if members.len() != 2
                 || members[0] == members[1]
@@ -551,6 +671,29 @@ fn apply(db: &Connection, uid: i64, cmd: Command) -> ResultGame<()> {
                 return bad("Pilih dua Pokémon berbeda dari koleksi.");
             }
             p.team = members;
+        }
+        Command::Hold {
+            species,
+            item: next,
+        } => {
+            if !p.owned.contains(&species) {
+                return bad("Pokémon belum dimiliki.");
+            }
+            if p.held.get(&species) == next.as_ref() {
+                return Ok(());
+            }
+            if let Some(id) = &next {
+                if !item(id).is_some_and(|i| i.kind == "held") {
+                    return bad("Item tidak dapat dipegang.");
+                }
+                p.take_item(id)?;
+            }
+            if let Some(previous) = p.held.remove(&species) {
+                *p.quantity_mut(&previous) += 1;
+            }
+            if let Some(id) = next {
+                p.held.insert(species, id);
+            }
         }
         Command::Equip { avatar } => {
             at_counter(db, uid, "boutique")?;
@@ -680,6 +823,63 @@ fn view(db: &Connection, uid: i64) -> ResultGame<Value> {
             bracket.push(games);
         }
         data["league"] = json!({"division":l.division,"code":l.code,"players":names,"rounds":bracket,"capacity":l.capacity(),"format":l.format,"champion":l.champion.map(|i|name(db,i)).transpose()?});
+    }
+    if let Some(id) = p.battle {
+        let b = fight(db, id)?;
+        let s = usize::from(b.sides[1].uid == uid);
+        let mut looks = [Value::Null,Value::Null];
+        let mut labels = [b.sides[0].name.clone(),b.sides[1].name.clone()];
+        let mut avatars = [None; 2];
+        for (index, side) in b.sides.iter().enumerate() {
+            avatars[index] = if side.uid > 0 {
+                let passport=voyage::read(db,side.uid)?;
+                let avatar=profile(db,side.uid)?.avatar;
+                if avatar==0 {looks[index]=passport["look"].clone();}
+                if b.kind!="pvp" {labels[index]=passport["nickname"].as_str().unwrap_or(&side.name).into();}
+                Some(avatar)
+            } else if b.kind == "trainer" {
+                world()
+                    .trainers
+                    .iter()
+                    .position(|(name, _)| name == &side.name)
+                    .map(|n| n as u8)
+            } else {
+                None
+            };
+        }
+        data["battle"] = json!({"id":id,"kind":b.kind,"area":b.area,"turn":b.turn,"side":s,"waiting":b.sides[s].orders.is_some(),
+            "names":labels,"looks":looks,"teams":[b.sides[0].team,b.sides[1].team],"avatars":avatars,
+            "winner":b.winner,"reason":b.reason,"events":b.events,"deadline":b.deadline});
+        if b.modern.is_none() {
+            data["battle"]["legacy"] = json!(arena::legacy_dex());
+        }
+        if let Some(mut game) = b.modern {
+            let v = &mut data["battle"];
+            v["modern"] = json!(true);
+            v["format"] = json!(game.size);
+            v["preview"] = json!(game.state.is_none());
+            v["waiting"] = json!(if game.state.is_none() {
+                game.ready[s]
+            } else {
+                game.orders[s].is_some()
+            });
+            // The other player's chosen leads remain hidden until both players lock in.
+            if game.state.is_none() {
+                v["teams"] = json!([[], []]);
+            } else {
+                for u in &mut game.teams[1 - s] {
+                    if let Some(fields) = u.as_object_mut() {
+                        fields.retain(|k, _| {
+                            matches!(
+                                k.as_str(),
+                                "species" | "hp" | "maxhp" | "status" | "form" | "types"
+                            )
+                        });
+                    }
+                }
+                v["teams"] = json!(game.teams);
+            }
+        }
     }
     Ok(data)
 }
