@@ -164,6 +164,31 @@ function mapPanel(){
   }
   panel.append(grid,node('p','Utara Hutan Rimbun · Gua Prisma, lantai 1–6.'),node('p','Kampung Tenun · Butik Pita / Pasar Bunga · Kios Kenanga / Distrik Liga · Balai Liga.'));
 }
+function audioPanel(){
+  panel.append(node('h2','Audio Kaldera'));
+  for(const [id,label] of [['music','Musik'],['sfx','Efek suara'],['steps','Volume langkah']]){
+    const row=node('label',label,'audio-level'),out=node('output'),slider=node('input');
+    slider.type='range';slider.min=0;slider.max=100;slider.value=Math.round(levels[id]*100);
+    slider.setAttribute('aria-label',label);out.value=slider.value+'%';
+    slider.oninput=()=>{out.value=slider.value+'%';setLevels({[id]:Number(slider.value)/100});};
+    if(id==='sfx')slider.onchange=()=>cue('select');
+    if(id==='steps')slider.onchange=()=>footsteps(surfaceFor(scene.area.type,engine.terrain()),running);
+    row.append(out,slider);panel.append(row);
+  }
+  const link=node('a','Buka ruang dengar');link.href='/audio.html';link.target='_blank';link.rel='noopener';
+  panel.append(link);
+}
+function updateMuteButtons(){
+  for(const control of document.querySelectorAll('[data-sound-toggle]')){
+    control.textContent=levels.muted?'♪̸':'♫';
+    const label=levels.muted?'Aktifkan audio':'Senyapkan audio';
+    control.setAttribute('aria-label',label);control.title=label;control.setAttribute('aria-pressed',String(levels.muted));
+  }
+}
+document.addEventListener('kaldera-volume',updateMuteButtons);updateMuteButtons();
+for(const control of document.querySelectorAll('[data-sound-toggle]')){
+  control.onclick=()=>{setLevels({muted:!levels.muted});if(!levels.muted)cue('select');};
+}
 function teamPanel(){
   panel.append(node('h2','Tim ekspedisi'),node('p','Pilih dua partner. Pilihan pertama bertarung di Singles, keduanya turun di Doubles.'));
   const summary=node('p');panel.append(summary);
