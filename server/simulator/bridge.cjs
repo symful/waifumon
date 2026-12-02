@@ -33,6 +33,83 @@ function start(req){
   return project(b,{kind,ids:teams.map(t=>t.map(u=>u.species))});
 }
 
+function canAct(unit){return unit?.hp>0&&!unit.volatiles.commanding;}
+function choicesFor(b,mon,target){
+  const result=[];
+  for(const side of b.sides)for(const [index,unit] of side.active.entries()){
+    if(unit?.hp>0&&!unit.volatiles.commanding&&b.validTarget(unit,mon,target))result.push({target_side:side.n,target:index});
+  }
+  return result;
+}
+function cpuOrders(b,side){
+  const orders=[];
+  for(const [actor,mon] of side.active.entries()){
+    if(!canAct(mon))continue;
+    const request=mon.getMoveRequestData();
+    const possible=[];
+    request.moves.forEach((move,slot)=>{
+      if(move.disabled||move.pp===0)return;
+      const target=move.target||b.dex.moves.get(move.id).target;
+      let options=b.actions.targetTypeChoices(target)?choicesFor(b,mon,target):[];
+      const foes=options.filter(o=>o.target_side!==side.n);
+      if(foes.length)options=foes;
+      if(!options.length&&b.actions.targetTypeChoices(target)&&side.active.length>1)return;
+      const aim=options.length?b.sample(options):{};
+      const order={actor,action:'move',slot,...aim};
+      possible.push(order);
+      if(b.dex.moves.get(move.id).category!=='Status')possible.push(order);
+    });
+    if(possible.length){
+      const order=b.sample(possible);
+      if(request.canMegaEvo&&orders.every(o=>!o.gimmick))order.gimmick='mega';
+      orders.push(order);
+    }else{
+      orders.push({actor,action:'auto'});
+    }
+  }
+  return orders;
+}
+function submit(b,sideIndex,orders,meta,allowCpu){
+  const side=b.sides[sideIndex];
+  check(side,'Pihak pemesan salah.');
+  const cpu=orders==null&&allowCpu;
+  if(cpu)orders=cpuOrders(b,side);
+  check(Array.isArray(orders)&&orders.length===side.active.filter(canAct).length,'Pilih satu aksi untuk setiap Pokémon aktif.');
+  const sorted=[...orders].sort((a,c)=>a.actor-c.actor);
+  const bags=[];
+  for(const o of sorted){
+    check(Number.isInteger(o.actor)&&o.actor===side.getChoiceIndex(),'Pelaku aksi tidak tersedia.');
+    const mon=side.active[o.actor];
+    if(o.action==='auto'&&cpu){check(side.chooseMove(),side.choice.error);continue;}
+    if(items.has(o.action)){
+      check(meta.kind==='wild','Tas hanya dapat dipakai saat bertemu Pokémon liar.');
+      const recipient=(o.action==='ball'||o.action==='run'?b.sides[1-sideIndex]:side).active[o.target];
+      check(recipient?.hp>0,'Target item tidak tersedia.');
+      if(o.action in medicine)check(recipient.hp<recipient.maxhp,'HP target masih penuh.');
+      if(o.action==='full_heal')check(recipient.status||recipient.volatiles.confusion,'Target tidak memiliki gangguan status.');
+      side.choice.actions.push({choice:'pass',pokemon:mon});
+      bags.push({o,mon,recipient});
+      continue;
+    }
+    check(o.action==='move'&&Number.isInteger(o.slot)&&o.slot>=0,'Pilih jurus yang tersedia.');
+    const request=mon.getMoveRequestData();
+    const move=request.moves[o.slot];
+    check(move&&!move.disabled&&move.pp!==0,'PP habis atau jurus sedang terkunci.');
+    check(!o.gimmick||o.gimmick==='mega'&&request.canMegaEvo,'Mega Evolution tidak tersedia.');
+    const target=move.target||b.dex.moves.get(move.id).target;
+    let loc=0;
+    if(b.actions.targetTypeChoices(target)){
+      const aimSide=o.target_side??(1-sideIndex);
+      const aim=b.sides[aimSide]?.active[o.target??0];
+      if(aim?.hp>0&&!aim.volatiles.commanding&&b.validTarget(aim,mon,target))loc=mon.getLocOf(aim);
+      else check(side.active.length===1&&!choicesFor(b,mon,target).length,'Target jurus tidak dapat dipilih.');
+    }
+    check(side.chooseMove(o.slot+1,loc,o.gimmick||''),side.choice.error||'Jurus tidak tersedia.');
+  }
+  check(side.isChoiceDone(),'Perintah giliran belum lengkap.');
+  return bags;
+}
+
 function eventLog(lines){
   const events=[];
   const parse=id=>{
