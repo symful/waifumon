@@ -887,6 +887,67 @@ fn view(db: &Connection, uid: i64) -> ResultGame<Value> {
     Ok(data)
 }
 
+fn expire(db: &Connection, id: i64) -> ResultGame<()> {
+    let mut b = fight(db, id)?;
+    if b.kind == "pvp" && b.winner.is_none() && arena::now() > b.deadline {
+        // Jika keduanya diam, pemain unggulan awal memenangi tie-break.
+        let second_ready = b.modern.as_ref().map_or(b.sides[1].orders.is_some(), |g| {
+            if g.state.is_none() {
+                g.ready[1]
+            } else {
+                g.orders[1].is_some()
+            }
+        });
+        b.winner = Some(usize::from(second_ready));
+        b.reason = "timeout".into();
+        b.events.clear();
+        let ps = profiles(db, &b)?;
+        settle(db, id, &b, ps)?;
+    }
+    Ok(())
+}
+pub async fn status(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+) -> ResultGame<Json<Value>> {
+    let uid = current_user(&state, &headers)?;
+    let mut conn = lock(&state.db)?;
+    let tx = conn.transaction().map_err(internal_error)?;
+    let p = profile(&tx, uid)?;
+    // Status dari peserta lain juga membuka ronde berikutnya setelah lawannya terputus.
+    if let Some(id) = p.league {
+        let l = league(&tx, id)?;
+        if l.champion.is_none() {
+            if let Some(round) = l.rounds.last() {
+                for bid in round {
+                    expire(&tx, *bid)?;
+                }
+            }
+        }
+    }
+    let result = view(&tx, uid)?;
+    tx.commit().map_err(internal_error)?;
+    Ok(Json(result))
+}
+pub async fn command(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(cmd): Json<Command>,
+) -> ResultGame<Json<Value>> {
+    let uid = current_user(&state, &headers)?;
+    let mut conn = lock(&state.db)?;
+    let tx = conn.transaction().map_err(internal_error)?;
+    if let Some(id) = profile(&tx, uid)?.battle {
+        expire(&tx, id)?;
+    }
+    tx.commit().map_err(internal_error)?;
+    let tx = conn.transaction().map_err(internal_error)?;
+    apply(&tx, uid, cmd)?;
+    let result = view(&tx, uid)?;
+    tx.commit().map_err(internal_error)?;
+    Ok(Json(result))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
