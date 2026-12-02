@@ -1,9 +1,41 @@
 import {drawField, clearField, battlePanel,setMegaArt} from './battle.js';
+import {accountEndpoint,lockAccount,setRegistration} from './entry.js';
+import {fieldKeyboard} from './field-input.js';
 import {syncClock,clockReading,clockOrigin,clockMinutes} from './world-clock.js';
 import {dailyTrainers,scheduledScene,applyScheduledPoses,placeScheduledActors} from './schedules.js';
 import {loadSleepingAtlas,furnishedPixels} from './sleepers.js';
 import {drawNightLights} from './town-art.js';
 import {speciesPicker,fieldGuide} from './field-guide.js';
+import {switchScene} from './transitions.js';
+function node(tag,text,cls){
+  const el=document.createElement(tag);
+  if(text!==undefined)el.textContent=text;
+  if(cls)el.className=cls;
+  return el;
+}
+function readout(id,value){
+  const el=$(id);
+  if(el.textContent!==value)el.textContent=value;
+}
+function button(text,fn,primary=false){
+  const b=node('button',text,primary?'primary':'');b.type='button';b.addEventListener('click',fn);return b;
+}
+function notice(msg){
+  clearTimeout(noticeTimer);$('notice').textContent=msg;
+  noticeTimer=setTimeout(()=>{$('notice').textContent='';},6000);
+}
+async function api(path,body){
+  const r=await fetch(path,body===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){
+    const msg=(await r.json().catch(()=>({}))).error||'Permintaan gagal.';
+    if(r.status===401 && engine){sessionStorage.setItem('session-message',msg);location.reload();}
+    throw new Error(msg);
+  }
+  return r.headers.get('content-type')?.includes('json')?r.json():r.text();
+}
+async function save(id=area,x=engine.get_pos_x(),y=engine.get_pos_y()){
+  await api('/api/save',{pos_x:x,pos_y:y,area:id,spotted_count:spotted});
+}
 function formFormat(parent){
   const label=node('label','Format pertarungan');
   const select=node('select');select.add(new Option('Singles · 1 lawan 1',1));select.add(new Option('Doubles · 2 lawan 2',2));
@@ -70,6 +102,67 @@ function trainerRoutes(){
 }
 function residentRoutes(){
   return new Uint8Array((scene.area.residents||[]).flatMap(r=>r.path));
+}
+function loadArea(id,x,y){
+  resetStride();
+  scene=scheduledScene(world.area(id),schedules,phase,cast,minute);area=id;
+  screen.dataset.outside=String(Boolean(scene.area.grid));wildSign=null;
+  engine.configure_scene(scene.cols,scene.rows,scene.tiles,furnishedPixels(scene,sleepAtlas),trainerRoutes());
+  engine.set_residents(residentRoutes());applyScheduledPoses(engine,scene);
+  engine.set_scenery_depth(scene.depth||new Uint16Array());
+  if(!engine.can_stand(x,y))[x,y]=playerAt(scene.spawn);
+  engine.load_area(id,x,y);
+  resizeCamera();
+}
+async function travel(exit,walking=false){
+  if(!exit||busy||state.battle||state.league)return;
+  const fromMap=menuOpen&&tab==='map';
+  const [x,y]=playerAt(exit.arrival);
+  busy=true;panel.inert=true;
+  if(!walking)mask=0;
+  try{
+    await save(exit.to,x,y);
+    const arrive=()=>{
+      cue(travelCue(scene.area.type,world.data.areas[exit.to].type,fromMap));
+      loadArea(exit.to,x,y);
+      menuOpen=false;tab='field';
+      previousNpc=-1;walked=0;nextEncounter=120;render();
+    };
+    if(fromMap)await switchScene(screen,'travel',arrive);else arrive();
+    if(fromMap){
+      notice('Tiba di '+areaName(area)+'.');
+      $('start-menu').focus({preventScroll:true});
+    }
+  }catch(e){mask=0;notice(e.message);}
+  finally{busy=false;panel.inert=false;}
+}
+function atlasPortrait(id){
+  const icon=node('span',undefined,'trainer-portrait');
+  icon.style.backgroundPosition='0px -'+(id*4*32*2)+'px';
+  icon.setAttribute('aria-hidden','true');return icon;
+}
+function wardrobe(){
+  panel.append(node('h2','Butik Pita'),node('p','Pilih trainer untuk berganti. Menang dalam duel melawan seorang trainer akan membuka tampilannya.'));
+  const list=node('div',undefined,'wardrobe');
+  world.data.trainers.forEach(([name],id)=>{
+    const active=id===state.profile.avatar,owned=state.profile.unlocked.includes(id);
+    const location=trainerLocation(id);
+    const b=button('',()=>send({op:'equip',avatar:id}));
+    const text=node('span',name);text.append(node('small',active?'Dipakai':owned?'Gunakan':('Kalahkan di '+(location?.name||'Gua Prisma'))));
+    b.disabled=active||!owned;b.classList.toggle('selected',active);b.append(atlasPortrait(id),text);list.append(b);
+  });panel.append(list);
+}
+function mapPanel(){
+  panel.append(node('h2','Peta Kepulauan Kaldera'),node('p','Pilih kawasan untuk teleport ke sana.'));
+  const grid=node('div',undefined,'region-map');grid.setAttribute('aria-label','Denah kawasan, utara berada di atas');
+  for(const [id,a] of world.data.areas.entries()){
+    if(!a.grid)continue;
+    const here=id===(scene.area.parent??area)||(id===9&&scene.area.type==='cave');
+    const cell=button(a.name,()=>travel({to:id,arrival:a.spawn}));
+    cell.style.gridColumn=a.grid[0]+2;cell.style.gridRow=a.grid[1]+1;
+    if(here)cell.setAttribute('aria-current','location');grid.append(cell);
+  }
+  panel.append(grid,node('p','Utara Hutan Rimbun · Gua Prisma, lantai 1–6.'),node('p','Kampung Tenun · Butik Pita / Pasar Bunga · Kios Kenanga / Distrik Liga · Balai Liga.'));
 }
 function teamPanel(){
   panel.append(node('h2','Tim ekspedisi'),node('p','Pilih dua partner. Pilihan pertama bertarung di Singles, keduanya turun di Doubles.'));
@@ -161,4 +254,29 @@ function moveFrame(){
   readout('interact',(exit?'Ke '+areaName(exit.to):service?'Gunakan konter':bed?'Tempat tidur':npc>=0?'Bicara · '+opponent:resident?'Bicara · '+resident.name:nearSign()?'Periksa tanda !':'Jelajah')+' · E');
   readout('hud',exit?exit.label+' · '+areaName(exit.to):service?scene.area.clerk.name+' · '+areaName(area):npc>=0?opponent+' · '+scene.area.activities[npc]:resident?resident.name:nearSign()?'Ada Pokémon di sekitar sini':
     ['Tanah','Dinding','Es · momentum','Arus →','Jalan','Konter','Tangga naik','Tangga turun','Rumput tinggi','Jembatan','Air','Tebing','Padang','Kebun','Lantai hutan','Pelataran','Pasir','Batu gunung','Tanah merah','Batu gua'][tile]||'Jalur gua');
+}
+function resizeCamera(){
+  const width=screen.clientWidth,height=screen.clientHeight;
+  if(!engine||!scene||!width||!height)return;
+  // Show 30 tiles along the shorter edge, with a bounded framebuffer on ultrawide screens.
+  let scale=Math.min(240/Math.min(width,height),640/Math.max(width,height));
+  if(scene.area.grid)scale=Math.min(scale,scene.width/width,scene.height/height);
+  const viewWidth=Math.max(1,Math.round(width*scale)),viewHeight=Math.max(1,Math.round(height*scale));
+  if(canvas.width===viewWidth&&canvas.height===viewHeight)return;
+  engine.set_viewport(viewWidth,viewHeight);canvas.width=viewWidth;canvas.height=viewHeight;
+}
+new ResizeObserver(resizeCamera).observe(screen);
+let frameImage;
+function toggleMenu(open,nextTab='field',sound){
+  if(state.battle||state.league)return;
+  cue(sound===undefined?(open?(menuOpen?'select':'menu-open'):'menu-close'):sound);
+  fieldOptions=null;keyboardSequence?.reset();
+  menuOpen=open;tab=open?nextTab:'field';mask=0;render();
+  if(open)menu.querySelector('[data-tab="'+tab+'"]')?.focus({preventScroll:true});
+  else $('start-menu').focus({preventScroll:true});
+}
+function toggleRun(){
+  running=!running;
+  $('run-mode').setAttribute('aria-pressed',String(running));
+  notice(running?'Berada di Mode Lari':'Berada di Mode Jalan');
 }
