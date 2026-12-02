@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Perbandingan peta · WaifuMon: Rival Kaldera</title>
+<style>
+*{box-sizing:border-box}body{background:#f8f2df;color:#203e35;font:16px/1.5 system-ui,sans-serif;margin:0}main{max-width:1620px;margin:auto;padding:clamp(16px,3vw,48px)}header,nav,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font:700 clamp(28px,4vw,60px)/1.04 Georgia;margin:0 0 18px;letter-spacing:-.04em}h2{font:700 24px Georgia;margin:8px 0}nav{justify-content:flex-start}button,a{font:600 15px system-ui;color:#205c49}button{background:transparent;border:1px solid #819789;padding:8px 16px;border-radius:5px;cursor:pointer}button[aria-pressed=true]{color:#fff3d7;background:#265646}.plates{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,30px);margin-top:20px}figure{margin:0;min-width:0}figure img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:block}.picture{display:block;background:#d6d9bf;aspect-ratio:16/9}figcaption{font-size:14px;color:#54685c;margin:6px 0}p{margin:6px 0;font-size:14px}@media(max-width:730px){.plates{grid-template-columns:1fr}h1{margin-bottom:8px}}
+</style><script src="/game-pointer.js"></script></head><body><main><header><h1>Desa & arena Kaldera</h1><nav aria-label="Adegan"><button id="village">Eksplorasi desa</button><button id="battle">Arena battle</button></nav></header>
+<p><a href="/peta.html">Lihat atlas dunia yang bisa dijelajahi →</a></p>
+<div class="plates"><figure><div class="row"><h2>Codex</h2><a href="./?visual=codex">Mainkan dengan arena ini →</a></div><a id="left-zoom" class="picture"><img id="left" alt=""></a><figcaption id="left-note"></figcaption></figure>
+<figure><div class="row"><h2>ForgeGUI</h2><a href="./?visual=forge">Mainkan dengan arena ini →</a></div><a id="right-zoom" class="picture"><img id="right" alt=""></a><figcaption id="right-note"></figcaption></figure></div></main>
+<script>
+function show(){
+  const arena=location.hash==='#arena';
+  document.getElementById('village').setAttribute('aria-pressed',String(!arena));
+  document.getElementById('battle').setAttribute('aria-pressed',String(arena));
+  for(const [side,file,label,note] of [
+    ['left',arena?'art/kaldera.png':'art/desa-frame.png','Codex',arena?'Latar arena yang digunakan di game awal.':'Cuplikan framebuffer peta yang digunakan di game awal.'],
+    ['right',arena?'art/forge/arena.png':'art/forge/desa.png','ForgeGUI',arena?'Dataran rumput dekat dan jauh di depan danau vulkanik.':'Konsep desa ForgeGUI awal. Dunia yang diperluas tersedia di Atlas Kaldera.']
+  ]){
+    const img=document.getElementById(side);img.src=file;img.alt=(arena?'Arena':'Peta desa')+' versi '+label;
+    document.getElementById(side+'-zoom').href=file;document.getElementById(side+'-note').textContent=note;
+  }
+}
+document.getElementById('village').onclick=()=>location.hash='desa';document.getElementById('battle').onclick=()=>location.hash='arena';window.onhashchange=show;show();
+</script></body></html>
