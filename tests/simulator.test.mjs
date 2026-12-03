@@ -94,3 +94,43 @@ test('Kecepatan, prioritas, dan semua nilai damage tanpa kritik cocok dengan Nin
   assert.deepEqual(rolls(b,[[move(0,1),move(1,2,1)],[move(0,2),move(1,3)]],'Earthquake',0),b.earthquakeOnToxapexAfterIntimidate);
 });
 
+test('Barang tas menghabiskan giliran, diperiksa server dan berlaku sebelum jurus lawan',()=>{
+  const initial=start([mon('toxapex')],[mon('rotomwash')],'wild');
+  const sim=Battle.fromJSON(initial.state.battle);
+  sim.p1.active[0].hp=35;
+  initial.state.battle=sim.toJSON();
+  const bag=[{actor:0,action:'potion',target:0}];
+  const copy=persist(initial.state);
+  assert.deepEqual(valid(initial,0,bag),{ok:true});
+  assert.deepEqual(persist(initial.state),copy);
+  const after=step(initial,bag,[move(0,3)]);
+  assert.equal(after.teams[0][0].hp,55);
+  assert.equal(after.teams[0][0].moves[0].pp,initial.teams[0][0].moves[0].pp);
+  assert.ok(after.events[0].text.includes('potion'));
+  assert.ok(after.events.some(e=>e.effect==='Protect'));
+  const thrown=step(after,[{actor:0,action:'ball',target:0}],[move(0,0)]);
+  assert.ok(thrown.events[0].text.includes('lolos'));
+  assert.ok(thrown.events.some(e=>e.effect==='Hydro Pump'));
+  assert.throws(()=>valid(start([mon('toxapex')],[mon('rotomwash')],'pvp'),0,bag));
+  assert.throws(()=>valid(start([mon('toxapex')],[mon('rotomwash')],'wild'),0,bag));
+});
+
+test('Held item, Mega, validasi target dan pilihan PvP tetap benar setelah muat ulang',()=>{
+  const duel=start([mon('charizard','charizarditex'),mon('venusaur')],[mon('toxapex'),mon('infernape')],'pvp');
+  assert.equal(duel.teams[0][0].canMegaEvo,'Charizard-Mega-X');
+  const left=[move(0,0,0,{gimmick:'mega'}),move(1,0)];
+  const right=[move(0,2),move(1,0)];
+  assert.throws(()=>valid(duel,0,[move(0,0,0,{target_side:0}),move(1,0)]));
+  assert.throws(()=>valid(duel,0,[move(0,19),move(1,0)]));
+  assert.deepEqual(valid(duel,0,left),{ok:true});
+  const live=step(duel,left,right);
+  const restored=step(persist(duel),left,right);
+  assert.deepEqual(persist(restored),persist(live));
+  assert.equal(live.teams[0][0].form,'Charizard-Mega-X');
+  assert.equal(live.teams[0][0].ability,'Tough Claws');
+  assert.ok(stones.every(s=>s.price===350&&s.kind==='held'&&champions.items.get(s.id).megaStone));
+  const fast=start([mon('sylveon','choicescarf')],[mon('toxapex')]);
+  const locked=step(fast,[move(0,0)],[move(0,2)]);
+  assert.ok(locked.teams[0][0].moves[1].disabled);
+});
+
