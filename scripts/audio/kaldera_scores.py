@@ -72,4 +72,40 @@ SCORES = [
           "minor", 3, "vibra", "celesta", "glass", "prism", "1 3 6 4 1 7 6 5",
           "1 5 . 8 - . | 3 . 7 . 5 - | . 6 3 1 - . | 4 . 6 8 - . | "
           "8 . 10 5 . 8 | 7 . 5 2 - . | 6 8 . 3 - 2 | 5 - . . . ."),
+    Score("battle-meadow", "Langkah Menantang", "Battle liar di rute, kebun, dan Hutan Rimbun", 148, 62,
+          "dorian", 4, "pulse", "marimba", "pluck", "breaks", "1 4 7 1 3 4 2 5",
+          "1 3 5 . 6 5 . 3 | 4 . 2 4 6 - 5 4 | 7 5 . 2 4 2 7 . | 8 - 5 3 2 . 1 . | "
+          "3 5 7 - 9 7 5 . | 6 4 8 6 4 . 2 4 | 2 . 4 6 8 6 . 4 | 5 2 5 - 7 . 5 ."),
+    Score("battle-coast", "Ombak Silang", "Battle di pesisir, kanal, pelabuhan, dan telaga", 138, 64,
+          "mixolydian", 3, "panpipe", "pulse", "guitar", "surge", "1 7 4 5 6 4 7 5",
+          "5 3 1 3 . 5 | 7 . 5 4 2 - | 4 6 8 . 6 4 | 5 - 2 4 3 . | "
+          "6 8 9 8 . 6 | 4 . 6 8 9 8 | 7 - 5 4 2 . | 5 . 7 5 3 2"),
+    Score("battle-highland", "Di Atas Garis Awan", "Battle di gunung, dataran dan Tanah Bara", 130, 59,
+          "minor", 5, "horn", "mandolin", "string", "climb", "1 6 4 5 3 7 4 5",
+          "1 - 3 5 . 6 5 . 3 . | 6 . 3 1 3 . 5 3 - . | 4 - 1 4 . 6 . 8 6 . | 5 2 5 . 7 . 5 - . . | "
+          "3 5 7 . 9 7 . 5 3 . | 7 . 5 2 . 4 2 . 7 . | 8 . 6 4 - 2 4 . 6 . | 5 - 2 5 - . 7 5 . ."),
+    Score("battle-cave", "Denting dari Lorong Barat", "Battle di Teras Akar, Galeri Fosil dan Sungai Bawah Tanah", 134, 57,
+          "phrygian", 4, "clay", "pulse", "metal", "quarry", "1 2 1 7 4 2 6 5",
+          ". 1 1 2 - . 5 3 | 2 . 4 2 . 1 2 . | . 1 3 5 - 3 . 1 | 7 . 4 2 . 4 2 . | "
+          "4 1 . 4 6 . 8 6 | 2 - 4 3 2 . 1 . | 6 3 . 1 3 5 . 6 | 5 . 2 1 . . 0 2"),
+    Score("battle-ice", "Retak di Bawah Kaki", "Battle di Domain Es", 150, 64,
+          "minor", 3, "celesta", "pulse", "glass", "shards", "1 6 3 7 4 1 6 5",
+          "8 . 5 3 5 . | 6 3 . 1 3 6 | 7 . 5 3 . 9 | 7 5 4 2 - . | "
+          "4 6 . 8 6 4 | 8 5 3 . 2 3 | 6 . 8 6 . 3 | 5 7 5 2 . ."),
+    Score("battle-ember", "Arena Basal", "Battle di Domain Bara", 153, 55,
+          "phrygian", 4, "shawm", "horn", "metal", "hammer", "1 2 4 1 6 2 4 5",
+          "1 1 . 5 3 2 . 1 | 2 4 . 2 1 - 2 . | 4 . 4 6 5 4 2 . | 1 3 5 - 3 . 1 . | "
+          "6 6 3 . 5 6 . 5 | 2 . 4 6 4 2 1 . | 8 6 . 4 6 . 5 2 | 5 2 1 . 5 2 1 ."),
+    Score("battle-crystal", "Spektrum Terbelah", "Battle di Kubah Prisma", 143, 61,
+          "dorian", 4, "vibra", "pulse", "glass", "refraction", "1 2 7 4 3 6 2 5",
+          "1 . 5 8 . 5 3 . | 2 6 . 9 . 6 4 . | 7 . 2 5 7 . 5 2 | 4 8 . 6 4 . 2 . | "
+          "3 7 . 10 7 5 . 3 | 6 . 8 6 3 1 . 3 | 2 4 . 6 9 . 6 4 | 5 . 7 5 . 2 5 ."),
+    Score("battle-trainer", "Janji Seorang Rival", "Tantangan trainer, alun-alun, dan duel di rumah", 149, 60,
+          "minor", 4, "pulse", "horn", "string", "rival", "1 6 3 7 4 1 2 5",
+          "5 - . 1 3 . 5 8 | 6 . 3 1 3 6 8 . | 7 - 5 3 . 7 9 . | 5 4 2 . 7 - . 5 | "
+          "4 6 8 . 6 4 2 4 | 8 . 5 3 1 3 5 . | 2 4 6 8 . 6 4 . | 7 . 5 2 5 - . ."),
+    Score("battle-league", "Delapan Kursi", "Duel liga, PvP, dan ronde turnamen", 155, 62,
+          "minor", 4, "brass", "pulse", "string", "final", "1 4 6 5 3 7 4 5",
+          "1 - 5 8 . 7 5 3 | 4 - 1 4 6 . 8 . | 6 8 10 - 8 6 3 . | 5 - . 2 5 7 5 . | "
+          "3 5 7 . 9 - 7 5 | 7 . 4 2 4 5 7 . | 8 6 4 . 6 8 9 8 | 7 5 . 2 5 - - ."),
 ]

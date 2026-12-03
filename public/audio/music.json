@@ -94,5 +94,77 @@
     "duration": 33.103,
     "src": "/audio/music/crystal.ogg",
     "bpm": 87
+  },
+  {
+    "id": "battle-meadow",
+    "name": "Langkah Menantang",
+    "context": "Battle liar di rute, kebun, dan Hutan Rimbun",
+    "duration": 25.946,
+    "src": "/audio/music/battle-meadow.ogg",
+    "bpm": 148
+  },
+  {
+    "id": "battle-coast",
+    "name": "Ombak Silang",
+    "context": "Battle di pesisir, kanal, pelabuhan, dan telaga",
+    "duration": 20.87,
+    "src": "/audio/music/battle-coast.ogg",
+    "bpm": 138
+  },
+  {
+    "id": "battle-highland",
+    "name": "Di Atas Garis Awan",
+    "context": "Battle di gunung, dataran dan Tanah Bara",
+    "duration": 36.923,
+    "src": "/audio/music/battle-highland.ogg",
+    "bpm": 130
+  },
+  {
+    "id": "battle-cave",
+    "name": "Denting dari Lorong Barat",
+    "context": "Battle di Teras Akar, Galeri Fosil dan Sungai Bawah Tanah",
+    "duration": 28.657,
+    "src": "/audio/music/battle-cave.ogg",
+    "bpm": 134
+  },
+  {
+    "id": "battle-ice",
+    "name": "Retak di Bawah Kaki",
+    "context": "Battle di Domain Es",
+    "duration": 19.2,
+    "src": "/audio/music/battle-ice.ogg",
+    "bpm": 150
+  },
+  {
+    "id": "battle-ember",
+    "name": "Arena Basal",
+    "context": "Battle di Domain Bara",
+    "duration": 25.098,
+    "src": "/audio/music/battle-ember.ogg",
+    "bpm": 153
+  },
+  {
+    "id": "battle-crystal",
+    "name": "Spektrum Terbelah",
+    "context": "Battle di Kubah Prisma",
+    "duration": 26.853,
+    "src": "/audio/music/battle-crystal.ogg",
+    "bpm": 143
+  },
+  {
+    "id": "battle-trainer",
+    "name": "Janji Seorang Rival",
+    "context": "Tantangan trainer, alun-alun, dan duel di rumah",
+    "duration": 25.772,
+    "src": "/audio/music/battle-trainer.ogg",
+    "bpm": 149
+  },
+  {
+    "id": "battle-league",
+    "name": "Delapan Kursi",
+    "context": "Duel liga, PvP, dan ronde turnamen",
+    "duration": 24.774,
+    "src": "/audio/music/battle-league.ogg",
+    "bpm": 155
   }
 ]
