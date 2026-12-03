@@ -10,6 +10,10 @@ export const levels=readLevels();
 let context,musicBus,effectsBus,stepBus,current,desired='title',sequence=0,voiceGeneration=0;
 let step=0,stridePhase=0,lastFootfall=-Infinity;
 const buffers=new Map(),loading=new Map(),voices=new Map();
+const moveIds=new Set(['struggle']);
+export function indexMoves(builds){
+  for(const row of builds)for(const m of row.moves)moveIds.add(m.id);
+}
 function applyLevels(){
   if(context){
     musicBus.gain.setTargetAtTime(levels.muted?0:levels.music,context.currentTime,.025);
@@ -104,6 +108,7 @@ export function playTheme(id){
 function stopVoices(group){
   for(const [source,scope] of voices)if(!group||scope===group){try{source.stop();}catch{}}
 }
+export const stopBattleSounds=()=>stopVoices('battle');
 async function sample(url,{volume=1,rate=1,scope='field',valid,expiry=1300}={}){
   if(!context||document.hidden||levels.muted||!levels.sfx)return;
   const start=performance.now(),generation=voiceGeneration;
@@ -137,3 +142,11 @@ export function countStride(distance,surface,running){
   footsteps(surface,running);
 }
 export function resetStride(){stridePhase=0;lastFootfall=-Infinity;}
+export function moveSound(name,options){
+  const id=name.toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(id.startsWith('hiddenpower'))return sample('/audio/moves/hiddenpower.wav',options);
+  if(moveIds.has(id))return sample('/audio/moves/'+id+'.wav',options);
+  // A called move outside the equipped catalog can still make a short, reproducible accent.
+  const seed=Array.from(id).reduce((n,ch)=>(Math.imul(n,31)+ch.charCodeAt(0))>>>0,7);
+  return cue('hit',{...options,volume:.65,rate:.72+(seed%90)/100});
+}

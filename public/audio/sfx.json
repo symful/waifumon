@@ -84,6 +84,90 @@
     "src": "/audio/sfx/save.wav"
   },
   {
+    "id": "wild-sign",
+    "name": "Semak berdesir",
+    "context": "Tanda kehadiran Pokémon liar",
+    "duration": 0.166,
+    "src": "/audio/sfx/wild-sign.wav"
+  },
+  {
+    "id": "encounter",
+    "name": "Tantangan datang",
+    "context": "Memasuki pertarungan",
+    "duration": 0.442,
+    "src": "/audio/sfx/encounter.wav"
+  },
+  {
+    "id": "throw",
+    "name": "Lempar Poké Ball",
+    "context": "Bola melesat dan mengenai sasaran",
+    "duration": 0.255,
+    "src": "/audio/sfx/throw.wav"
+  },
+  {
+    "id": "catch",
+    "name": "Tertangkap",
+    "context": "Pengunci bola menutup dan tangkapan berhasil",
+    "duration": 0.935,
+    "src": "/audio/sfx/catch.wav"
+  },
+  {
+    "id": "break-free",
+    "name": "Bola terbuka",
+    "context": "Pokémon liar lolos dari bola",
+    "duration": 0.285,
+    "src": "/audio/sfx/break-free.wav"
+  },
+  {
+    "id": "potion",
+    "name": "Tetes pemulih",
+    "context": "Obat memulihkan Pokémon",
+    "duration": 0.632,
+    "src": "/audio/sfx/potion.wav"
+  },
+  {
+    "id": "hit",
+    "name": "Pukulan masuk",
+    "context": "Pokémon terkena serangan",
+    "duration": 0.124,
+    "src": "/audio/sfx/hit.wav"
+  },
+  {
+    "id": "faint",
+    "name": "Tenaga habis",
+    "context": "Pokémon tumbang",
+    "duration": 0.418,
+    "src": "/audio/sfx/faint.wav"
+  },
+  {
+    "id": "mega",
+    "name": "Resonansi Mega",
+    "context": "Pokémon berubah ke bentuk Mega",
+    "duration": 1.042,
+    "src": "/audio/sfx/mega.wav"
+  },
+  {
+    "id": "victory",
+    "name": "Salam kemenangan",
+    "context": "Menang dalam battle",
+    "duration": 1.037,
+    "src": "/audio/sfx/victory.wav"
+  },
+  {
+    "id": "defeat",
+    "name": "Akhir duel",
+    "context": "Kalah dalam battle",
+    "duration": 1.097,
+    "src": "/audio/sfx/defeat.wav"
+  },
+  {
+    "id": "escape",
+    "name": "Langkah menjauh",
+    "context": "Berhasil kabur dari pertarungan",
+    "duration": 0.191,
+    "src": "/audio/sfx/escape.wav"
+  },
+  {
     "id": "step-grass",
     "name": "Langkah di rumput",
     "context": "Gesekan bilah rumput dan pijakan lunak",

@@ -1,0 +1,1856 @@
+[
+  {
+    "id": "acrobatics",
+    "name": "Acrobatics",
+    "type": "Flying",
+    "category": "Physical",
+    "context": "Terbang · Fisik",
+    "duration": 0.58,
+    "src": "/audio/moves/acrobatics.wav"
+  },
+  {
+    "id": "aerialace",
+    "name": "Aerial Ace",
+    "type": "Flying",
+    "category": "Physical",
+    "context": "Terbang · Fisik",
+    "duration": 0.39,
+    "src": "/audio/moves/aerialace.wav"
+  },
+  {
+    "id": "aircutter",
+    "name": "Air Cutter",
+    "type": "Flying",
+    "category": "Special",
+    "context": "Terbang · Spesial",
+    "duration": 0.48,
+    "src": "/audio/moves/aircutter.wav"
+  },
+  {
+    "id": "airslash",
+    "name": "Air Slash",
+    "type": "Flying",
+    "category": "Special",
+    "context": "Terbang · Spesial",
+    "duration": 0.59,
+    "src": "/audio/moves/airslash.wav"
+  },
+  {
+    "id": "alluringvoice",
+    "name": "Alluring Voice",
+    "type": "Fairy",
+    "category": "Special",
+    "context": "Peri · Spesial",
+    "duration": 0.81,
+    "src": "/audio/moves/alluringvoice.wav"
+  },
+  {
+    "id": "ancientpower",
+    "name": "Ancient Power",
+    "type": "Rock",
+    "category": "Special",
+    "context": "Batu · Spesial",
+    "duration": 0.76,
+    "src": "/audio/moves/ancientpower.wav"
+  },
+  {
+    "id": "appleacid",
+    "name": "Apple Acid",
+    "type": "Grass",
+    "category": "Special",
+    "context": "Daun · Spesial",
+    "duration": 0.64,
+    "src": "/audio/moves/appleacid.wav"
+  },
+  {
+    "id": "aquajet",
+    "name": "Aqua Jet",
+    "type": "Water",
+    "category": "Physical",
+    "context": "Air · Fisik",
+    "duration": 0.4,
+    "src": "/audio/moves/aquajet.wav"
+  },
+  {
+    "id": "aquatail",
+    "name": "Aqua Tail",
+    "type": "Water",
+    "category": "Physical",
+    "context": "Air · Fisik",
+    "duration": 0.54,
+    "src": "/audio/moves/aquatail.wav"
+  },
+  {
+    "id": "armorcannon",
+    "name": "Armor Cannon",
+    "type": "Fire",
+    "category": "Special",
+    "context": "Api · Spesial",
+    "duration": 0.72,
+    "src": "/audio/moves/armorcannon.wav"
+  },
+  {
+    "id": "assurance",
+    "name": "Assurance",
+    "type": "Dark",
+    "category": "Physical",
+    "context": "Gelap · Fisik",
+    "duration": 0.37,
+    "src": "/audio/moves/assurance.wav"
+  },
+  {
+    "id": "astralbarrage",
+    "name": "Astral Barrage",
+    "type": "Ghost",
+    "category": "Special",
+    "context": "Hantu · Spesial",
+    "duration": 0.85,
+    "src": "/audio/moves/astralbarrage.wav"
+  },
+  {
+    "id": "attackorder",
+    "name": "Attack Order",
+    "type": "Bug",
+    "category": "Physical",
+    "context": "Serangga · Fisik",
+    "duration": 0.69,
+    "src": "/audio/moves/attackorder.wav"
+  },
+  {
+    "id": "aurasphere",
+    "name": "Aura Sphere",
+    "type": "Fighting",
+    "category": "Special",
+    "context": "Petarung · Spesial",
+    "duration": 0.65,
+    "src": "/audio/moves/aurasphere.wav"
+  },
+  {
+    "id": "aurawheel",
+    "name": "Aura Wheel",
+    "type": "Electric",
+    "category": "Physical",
+    "context": "Listrik · Fisik",
+    "duration": 0.62,
+    "src": "/audio/moves/aurawheel.wav"
+  },
+  {
+    "id": "axekick",
+    "name": "Axe Kick",
+    "type": "Fighting",
+    "category": "Physical",
+    "context": "Petarung · Fisik",
+    "duration": 0.63,
+    "src": "/audio/moves/axekick.wav"
+  },
+  {
+    "id": "beakblast",
+    "name": "Beak Blast",
+    "type": "Flying",
+    "category": "Physical",
+    "context": "Terbang · Fisik",
+    "duration": 0.69,
+    "src": "/audio/moves/beakblast.wav"
+  },
+  {
+    "id": "bide",
+    "name": "Bide",
+    "type": "Normal",
+    "category": "Physical",
+    "context": "Normal · Fisik",
+    "duration": 0.73,
+    "src": "/audio/moves/bide.wav"
+  },
+  {
+    "id": "bleakwindstorm",
+    "name": "Bleakwind Storm",
+    "type": "Flying",
+    "category": "Special",
+    "context": "Terbang · Spesial",
+    "duration": 0.85,
+    "src": "/audio/moves/bleakwindstorm.wav"
+  },
+  {
+    "id": "blizzard",
+    "name": "Blizzard",
+    "type": "Ice",
+    "category": "Special",
+    "context": "Es · Spesial",
+    "duration": 0.93,
+    "src": "/audio/moves/blizzard.wav"
+  },
+  {
+    "id": "bloodmoon",
+    "name": "Blood Moon",
+    "type": "Normal",
+    "category": "Special",
+    "context": "Normal · Spesial",
+    "duration": 0.86,
+    "src": "/audio/moves/bloodmoon.wav"
+  },
+  {
+    "id": "bodypress",
+    "name": "Body Press",
+    "type": "Fighting",
+    "category": "Physical",
+    "context": "Petarung · Fisik",
+    "duration": 0.73,
+    "src": "/audio/moves/bodypress.wav"
+  },
+  {
+    "id": "bodyslam",
+    "name": "Body Slam",
+    "type": "Normal",
+    "category": "Physical",
+    "context": "Normal · Fisik",
+    "duration": 0.61,
+    "src": "/audio/moves/bodyslam.wav"
+  },
+  {
+    "id": "boomburst",
+    "name": "Boomburst",
+    "type": "Normal",
+    "category": "Special",
+    "context": "Normal · Spesial",
+    "duration": 0.79,
+    "src": "/audio/moves/boomburst.wav"
+  },
+  {
+    "id": "bravebird",
+    "name": "Brave Bird",
+    "type": "Flying",
+    "category": "Physical",
+    "context": "Terbang · Fisik",
+    "duration": 0.66,
+    "src": "/audio/moves/bravebird.wav"
+  },
+  {
+    "id": "bugbuzz",
+    "name": "Bug Buzz",
+    "type": "Bug",
+    "category": "Special",
+    "context": "Serangga · Spesial",
+    "duration": 0.77,
+    "src": "/audio/moves/bugbuzz.wav"
+  },
+  {
+    "id": "bulkup",
+    "name": "Bulk Up",
+    "type": "Fighting",
+    "category": "Status",
+    "context": "Petarung · Status",
+    "duration": 0.64,
+    "src": "/audio/moves/bulkup.wav"
+  },
+  {
+    "id": "bulletpunch",
+    "name": "Bullet Punch",
+    "type": "Steel",
+    "category": "Physical",
+    "context": "Baja · Fisik",
+    "duration": 0.3,
+    "src": "/audio/moves/bulletpunch.wav"
+  },
+  {
+    "id": "calmmind",
+    "name": "Calm Mind",
+    "type": "Psychic",
+    "category": "Status",
+    "context": "Psikis · Status",
+    "duration": 0.83,
+    "src": "/audio/moves/calmmind.wav"
+  },
+  {
+    "id": "chatter",
+    "name": "Chatter",
+    "type": "Flying",
+    "category": "Special",
+    "context": "Terbang · Spesial",
+    "duration": 0.59,
+    "src": "/audio/moves/chatter.wav"
+  },
+  {
+    "id": "chloroblast",
+    "name": "Chloroblast",
+    "type": "Grass",
+    "category": "Special",
+    "context": "Daun · Spesial",
+    "duration": 0.79,
+    "src": "/audio/moves/chloroblast.wav"
+  },
+  {
+    "id": "closecombat",
+    "name": "Close Combat",
+    "type": "Fighting",
+    "category": "Physical",
+    "context": "Petarung · Fisik",
+    "duration": 0.64,
+    "src": "/audio/moves/closecombat.wav"
+  },
+  {
+    "id": "counter",
+    "name": "Counter",
+    "type": "Fighting",
+    "category": "Physical",
+    "context": "Petarung · Fisik",
+    "duration": 0.52,
+    "src": "/audio/moves/counter.wav"
+  },
+  {
+    "id": "crabhammer",
+    "name": "Crabhammer",
+    "type": "Water",
+    "category": "Physical",
+    "context": "Air · Fisik",
+    "duration": 0.64,
+    "src": "/audio/moves/crabhammer.wav"
+  },
+  {
+    "id": "crosspoison",
+    "name": "Cross Poison",
+    "type": "Poison",
+    "category": "Physical",
+    "context": "Racun · Fisik",
+    "duration": 0.49,
+    "src": "/audio/moves/crosspoison.wav"
+  },
+  {
+    "id": "crunch",
+    "name": "Crunch",
+    "type": "Dark",
+    "category": "Physical",
+    "context": "Gelap · Fisik",
+    "duration": 0.51,
+    "src": "/audio/moves/crunch.wav"
+  },
+  {
+    "id": "darkpulse",
+    "name": "Dark Pulse",
+    "type": "Dark",
+    "category": "Special",
+    "context": "Gelap · Spesial",
+    "duration": 0.69,
+    "src": "/audio/moves/darkpulse.wav"
+  },
+  {
+    "id": "darkestlariat",
+    "name": "Darkest Lariat",
+    "type": "Dark",
+    "category": "Physical",
+    "context": "Gelap · Fisik",
+    "duration": 0.67,
+    "src": "/audio/moves/darkestlariat.wav"
+  },
+  {
+    "id": "dazzlinggleam",
+    "name": "Dazzling Gleam",
+    "type": "Fairy",
+    "category": "Special",
+    "context": "Peri · Spesial",
+    "duration": 0.73,
+    "src": "/audio/moves/dazzlinggleam.wav"
+  },
+  {
+    "id": "destinybond",
+    "name": "Destiny Bond",
+    "type": "Ghost",
+    "category": "Status",
+    "context": "Hantu · Status",
+    "duration": 0.81,
+    "src": "/audio/moves/destinybond.wav"
+  },
+  {
+    "id": "diamondstorm",
+    "name": "Diamond Storm",
+    "type": "Rock",
+    "category": "Physical",
+    "context": "Batu · Fisik",
+    "duration": 0.85,
+    "src": "/audio/moves/diamondstorm.wav"
+  },
+  {
+    "id": "direclaw",
+    "name": "Dire Claw",
+    "type": "Poison",
+    "category": "Physical",
+    "context": "Racun · Fisik",
+    "duration": 0.45,
+    "src": "/audio/moves/direclaw.wav"
+  },
+  {
+    "id": "doubleshock",
+    "name": "Double Shock",
+    "type": "Electric",
+    "category": "Physical",
+    "context": "Listrik · Fisik",
+    "duration": 0.58,
+    "src": "/audio/moves/doubleshock.wav"
+  },
+  {
+    "id": "doubleedge",
+    "name": "Double-Edge",
+    "type": "Normal",
+    "category": "Physical",
+    "context": "Normal · Fisik",
+    "duration": 0.63,
+    "src": "/audio/moves/doubleedge.wav"
+  },
+  {
+    "id": "dracometeor",
+    "name": "Draco Meteor",
+    "type": "Dragon",
+    "category": "Special",
+    "context": "Naga · Spesial",
+    "duration": 0.92,
+    "src": "/audio/moves/dracometeor.wav"
+  },
+  {
+    "id": "dragonascent",
+    "name": "Dragon Ascent",
+    "type": "Flying",
+    "category": "Physical",
+    "context": "Terbang · Fisik",
+    "duration": 0.81,
+    "src": "/audio/moves/dragonascent.wav"
+  },
+  {
+    "id": "dragonclaw",
+    "name": "Dragon Claw",
+    "type": "Dragon",
+    "category": "Physical",
+    "context": "Naga · Fisik",
+    "duration": 0.48,
+    "src": "/audio/moves/dragonclaw.wav"
+  },
+  {
+    "id": "dragonenergy",
+    "name": "Dragon Energy",
+    "type": "Dragon",
+    "category": "Special",
+    "context": "Naga · Spesial",
+    "duration": 0.84,
+    "src": "/audio/moves/dragonenergy.wav"
+  },
+  {
+    "id": "dragonpulse",
+    "name": "Dragon Pulse",
+    "type": "Dragon",
+    "category": "Special",
+    "context": "Naga · Spesial",
+    "duration": 0.69,
+    "src": "/audio/moves/dragonpulse.wav"
+  },
+  {
+    "id": "drillpeck",
+    "name": "Drill Peck",
+    "type": "Flying",
+    "category": "Physical",
+    "context": "Terbang · Fisik",
+    "duration": 0.57,
+    "src": "/audio/moves/drillpeck.wav"
+  },
+  {
+    "id": "dualwingbeat",
+    "name": "Dual Wingbeat",
+    "type": "Flying",
+    "category": "Physical",
+    "context": "Terbang · Fisik",
+    "duration": 0.58,
+    "src": "/audio/moves/dualwingbeat.wav"
+  },
+  {
+    "id": "dynamaxcannon",
+    "name": "Dynamax Cannon",
+    "type": "Dragon",
+    "category": "Special",
+    "context": "Naga · Spesial",
+    "duration": 0.81,
+    "src": "/audio/moves/dynamaxcannon.wav"
+  },
+  {
+    "id": "earthpower",
+    "name": "Earth Power",
+    "type": "Ground",
+    "category": "Special",
+    "context": "Tanah · Spesial",
+    "duration": 0.79,
+    "src": "/audio/moves/earthpower.wav"
+  },
+  {
+    "id": "earthquake",
+    "name": "Earthquake",
+    "type": "Ground",
+    "category": "Physical",
+    "context": "Tanah · Fisik",
+    "duration": 0.97,
+    "src": "/audio/moves/earthquake.wav"
+  },
+  {
+    "id": "electrodrift",
+    "name": "Electro Drift",
+    "type": "Electric",
+    "category": "Special",
+    "context": "Listrik · Spesial",
+    "duration": 0.71,
+    "src": "/audio/moves/electrodrift.wav"
+  },
+  {
+    "id": "encore",
+    "name": "Encore",
+    "type": "Normal",
+    "category": "Status",
+    "context": "Normal · Status",
+    "duration": 0.6,
+    "src": "/audio/moves/encore.wav"
+  },
+  {
+    "id": "energyball",
+    "name": "Energy Ball",
+    "type": "Grass",
+    "category": "Special",
+    "context": "Daun · Spesial",
+    "duration": 0.63,
+    "src": "/audio/moves/energyball.wav"
+  },
+  {
+    "id": "eruption",
+    "name": "Eruption",
+    "type": "Fire",
+    "category": "Special",
+    "context": "Api · Spesial",
+    "duration": 0.87,
+    "src": "/audio/moves/eruption.wav"
+  },
+  {
+    "id": "extremespeed",
+    "name": "Extreme Speed",
+    "type": "Normal",
+    "category": "Physical",
+    "context": "Normal · Fisik",
+    "duration": 0.43,
+    "src": "/audio/moves/extremespeed.wav"
+  },
+  {
+    "id": "facade",
+    "name": "Facade",
+    "type": "Normal",
+    "category": "Physical",
+    "context": "Normal · Fisik",
+    "duration": 0.46,
+    "src": "/audio/moves/facade.wav"
+  },
+  {
+    "id": "fakeout",
+    "name": "Fake Out",
+    "type": "Normal",
+    "category": "Physical",
+    "context": "Normal · Fisik",
+    "duration": 0.27,
+    "src": "/audio/moves/fakeout.wav"
+  },
+  {
+    "id": "fierywrath",
+    "name": "Fiery Wrath",
+    "type": "Dark",
+    "category": "Special",
+    "context": "Gelap · Spesial",
+    "duration": 0.76,
+    "src": "/audio/moves/fierywrath.wav"
+  },
+  {
+    "id": "firstimpression",
+    "name": "First Impression",
+    "type": "Bug",
+    "category": "Physical",
+    "context": "Serangga · Fisik",
+    "duration": 0.28,
+    "src": "/audio/moves/firstimpression.wav"
+  },
+  {
+    "id": "flamethrower",
+    "name": "Flamethrower",
+    "type": "Fire",
+    "category": "Special",
+    "context": "Api · Spesial",
+    "duration": 0.76,
+    "src": "/audio/moves/flamethrower.wav"
+  },
+  {
+    "id": "flareblitz",
+    "name": "Flare Blitz",
+    "type": "Fire",
+    "category": "Physical",
+    "context": "Api · Fisik",
+    "duration": 0.63,
+    "src": "/audio/moves/flareblitz.wav"
+  },
+  {
+    "id": "flashcannon",
+    "name": "Flash Cannon",
+    "type": "Steel",
+    "category": "Special",
+    "context": "Baja · Spesial",
+    "duration": 0.72,
+    "src": "/audio/moves/flashcannon.wav"
+  },
+  {
+    "id": "fleurcannon",
+    "name": "Fleur Cannon",
+    "type": "Fairy",
+    "category": "Special",
+    "context": "Peri · Spesial",
+    "duration": 0.83,
+    "src": "/audio/moves/fleurcannon.wav"
+  },
+  {
+    "id": "fly",
+    "name": "Fly",
+    "type": "Flying",
+    "category": "Physical",
+    "context": "Terbang · Fisik",
+    "duration": 0.77,
+    "src": "/audio/moves/fly.wav"
+  },
+  {
+    "id": "followme",
+    "name": "Follow Me",
+    "type": "Normal",
+    "category": "Status",
+    "context": "Normal · Status",
+    "duration": 0.54,
+    "src": "/audio/moves/followme.wav"
+  },
+  {
+    "id": "foulplay",
+    "name": "Foul Play",
+    "type": "Dark",
+    "category": "Physical",
+    "context": "Gelap · Fisik",
+    "duration": 0.46,
+    "src": "/audio/moves/foulplay.wav"
+  },
+  {
+    "id": "freezingglare",
+    "name": "Freezing Glare",
+    "type": "Psychic",
+    "category": "Special",
+    "context": "Psikis · Spesial",
+    "duration": 0.66,
+    "src": "/audio/moves/freezingglare.wav"
+  },
+  {
+    "id": "fusionbolt",
+    "name": "Fusion Bolt",
+    "type": "Electric",
+    "category": "Physical",
+    "context": "Listrik · Fisik",
+    "duration": 0.72,
+    "src": "/audio/moves/fusionbolt.wav"
+  },
+  {
+    "id": "fusionflare",
+    "name": "Fusion Flare",
+    "type": "Fire",
+    "category": "Special",
+    "context": "Api · Spesial",
+    "duration": 0.74,
+    "src": "/audio/moves/fusionflare.wav"
+  },
+  {
+    "id": "gigadrain",
+    "name": "Giga Drain",
+    "type": "Grass",
+    "category": "Special",
+    "context": "Daun · Spesial",
+    "duration": 0.76,
+    "src": "/audio/moves/gigadrain.wav"
+  },
+  {
+    "id": "gigatonhammer",
+    "name": "Gigaton Hammer",
+    "type": "Steel",
+    "category": "Physical",
+    "context": "Baja · Fisik",
+    "duration": 0.9,
+    "src": "/audio/moves/gigatonhammer.wav"
+  },
+  {
+    "id": "glaciallance",
+    "name": "Glacial Lance",
+    "type": "Ice",
+    "category": "Physical",
+    "context": "Es · Fisik",
+    "duration": 0.67,
+    "src": "/audio/moves/glaciallance.wav"
+  },
+  {
+    "id": "glaiverush",
+    "name": "Glaive Rush",
+    "type": "Dragon",
+    "category": "Physical",
+    "context": "Naga · Fisik",
+    "duration": 0.7,
+    "src": "/audio/moves/glaiverush.wav"
+  },
+  {
+    "id": "gravapple",
+    "name": "Grav Apple",
+    "type": "Grass",
+    "category": "Physical",
+    "context": "Daun · Fisik",
+    "duration": 0.62,
+    "src": "/audio/moves/gravapple.wav"
+  },
+  {
+    "id": "gunkshot",
+    "name": "Gunk Shot",
+    "type": "Poison",
+    "category": "Physical",
+    "context": "Racun · Fisik",
+    "duration": 0.66,
+    "src": "/audio/moves/gunkshot.wav"
+  },
+  {
+    "id": "hammerarm",
+    "name": "Hammer Arm",
+    "type": "Fighting",
+    "category": "Physical",
+    "context": "Petarung · Fisik",
+    "duration": 0.66,
+    "src": "/audio/moves/hammerarm.wav"
+  },
+  {
+    "id": "headcharge",
+    "name": "Head Charge",
+    "type": "Normal",
+    "category": "Physical",
+    "context": "Normal · Fisik",
+    "duration": 0.59,
+    "src": "/audio/moves/headcharge.wav"
+  },
+  {
+    "id": "headsmash",
+    "name": "Head Smash",
+    "type": "Rock",
+    "category": "Physical",
+    "context": "Batu · Fisik",
+    "duration": 0.72,
+    "src": "/audio/moves/headsmash.wav"
+  },
+  {
+    "id": "heatwave",
+    "name": "Heat Wave",
+    "type": "Fire",
+    "category": "Special",
+    "context": "Api · Spesial",
+    "duration": 0.87,
+    "src": "/audio/moves/heatwave.wav"
+  },
+  {
+    "id": "hiddenpower",
+    "name": "Hidden Power",
+    "type": "Normal",
+    "category": "Special",
+    "context": "Normal · Spesial",
+    "duration": 0.6,
+    "src": "/audio/moves/hiddenpower.wav"
+  },
+  {
+    "id": "highhorsepower",
+    "name": "High Horsepower",
+    "type": "Ground",
+    "category": "Physical",
+    "context": "Tanah · Fisik",
+    "duration": 0.7,
+    "src": "/audio/moves/highhorsepower.wav"
+  },
+  {
+    "id": "highjumpkick",
+    "name": "High Jump Kick",
+    "type": "Fighting",
+    "category": "Physical",
+    "context": "Petarung · Fisik",
+    "duration": 0.69,
+    "src": "/audio/moves/highjumpkick.wav"
+  },
+  {
+    "id": "hurricane",
+    "name": "Hurricane",
+    "type": "Flying",
+    "category": "Special",
+    "context": "Terbang · Spesial",
+    "duration": 0.93,
+    "src": "/audio/moves/hurricane.wav"
+  },
+  {
+    "id": "hydropump",
+    "name": "Hydro Pump",
+    "type": "Water",
+    "category": "Special",
+    "context": "Air · Spesial",
+    "duration": 0.77,
+    "src": "/audio/moves/hydropump.wav"
+  },
+  {
+    "id": "hypervoice",
+    "name": "Hyper Voice",
+    "type": "Normal",
+    "category": "Special",
+    "context": "Normal · Spesial",
+    "duration": 0.8,
+    "src": "/audio/moves/hypervoice.wav"
+  },
+  {
+    "id": "hyperspacefury",
+    "name": "Hyperspace Fury",
+    "type": "Dark",
+    "category": "Physical",
+    "context": "Gelap · Fisik",
+    "duration": 0.74,
+    "src": "/audio/moves/hyperspacefury.wav"
+  },
+  {
+    "id": "icebeam",
+    "name": "Ice Beam",
+    "type": "Ice",
+    "category": "Special",
+    "context": "Es · Spesial",
+    "duration": 0.69,
+    "src": "/audio/moves/icebeam.wav"
+  },
+  {
+    "id": "icehammer",
+    "name": "Ice Hammer",
+    "type": "Ice",
+    "category": "Physical",
+    "context": "Es · Fisik",
+    "duration": 0.61,
+    "src": "/audio/moves/icehammer.wav"
+  },
+  {
+    "id": "iceshard",
+    "name": "Ice Shard",
+    "type": "Ice",
+    "category": "Physical",
+    "context": "Es · Fisik",
+    "duration": 0.37,
+    "src": "/audio/moves/iceshard.wav"
+  },
+  {
+    "id": "icespinner",
+    "name": "Ice Spinner",
+    "type": "Ice",
+    "category": "Physical",
+    "context": "Es · Fisik",
+    "duration": 0.67,
+    "src": "/audio/moves/icespinner.wav"
+  },
+  {
+    "id": "iciclecrash",
+    "name": "Icicle Crash",
+    "type": "Ice",
+    "category": "Physical",
+    "context": "Es · Fisik",
+    "duration": 0.74,
+    "src": "/audio/moves/iciclecrash.wav"
+  },
+  {
+    "id": "iciclespear",
+    "name": "Icicle Spear",
+    "type": "Ice",
+    "category": "Physical",
+    "context": "Es · Fisik",
+    "duration": 0.57,
+    "src": "/audio/moves/iciclespear.wav"
+  },
+  {
+    "id": "ironhead",
+    "name": "Iron Head",
+    "type": "Steel",
+    "category": "Physical",
+    "context": "Baja · Fisik",
+    "duration": 0.49,
+    "src": "/audio/moves/ironhead.wav"
+  },
+  {
+    "id": "irontail",
+    "name": "Iron Tail",
+    "type": "Steel",
+    "category": "Physical",
+    "context": "Baja · Fisik",
+    "duration": 0.56,
+    "src": "/audio/moves/irontail.wav"
+  },
+  {
+    "id": "ivycudgel",
+    "name": "Ivy Cudgel",
+    "type": "Grass",
+    "category": "Physical",
+    "context": "Daun · Fisik",
+    "duration": 0.59,
+    "src": "/audio/moves/ivycudgel.wav"
+  },
+  {
+    "id": "jetpunch",
+    "name": "Jet Punch",
+    "type": "Water",
+    "category": "Physical",
+    "context": "Air · Fisik",
+    "duration": 0.39,
+    "src": "/audio/moves/jetpunch.wav"
+  },
+  {
+    "id": "jumpkick",
+    "name": "Jump Kick",
+    "type": "Fighting",
+    "category": "Physical",
+    "context": "Petarung · Fisik",
+    "duration": 0.51,
+    "src": "/audio/moves/jumpkick.wav"
+  },
+  {
+    "id": "leafblade",
+    "name": "Leaf Blade",
+    "type": "Grass",
+    "category": "Physical",
+    "context": "Daun · Fisik",
+    "duration": 0.42,
+    "src": "/audio/moves/leafblade.wav"
+  },
+  {
+    "id": "leafstorm",
+    "name": "Leaf Storm",
+    "type": "Grass",
+    "category": "Special",
+    "context": "Daun · Spesial",
+    "duration": 0.77,
+    "src": "/audio/moves/leafstorm.wav"
+  },
+  {
+    "id": "leechlife",
+    "name": "Leech Life",
+    "type": "Bug",
+    "category": "Physical",
+    "context": "Serangga · Fisik",
+    "duration": 0.71,
+    "src": "/audio/moves/leechlife.wav"
+  },
+  {
+    "id": "liquidation",
+    "name": "Liquidation",
+    "type": "Water",
+    "category": "Physical",
+    "context": "Air · Fisik",
+    "duration": 0.58,
+    "src": "/audio/moves/liquidation.wav"
+  },
+  {
+    "id": "lunge",
+    "name": "Lunge",
+    "type": "Bug",
+    "category": "Physical",
+    "context": "Serangga · Fisik",
+    "duration": 0.41,
+    "src": "/audio/moves/lunge.wav"
+  },
+  {
+    "id": "lusterpurge",
+    "name": "Luster Purge",
+    "type": "Psychic",
+    "category": "Special",
+    "context": "Psikis · Spesial",
+    "duration": 0.7,
+    "src": "/audio/moves/lusterpurge.wav"
+  },
+  {
+    "id": "machpunch",
+    "name": "Mach Punch",
+    "type": "Fighting",
+    "category": "Physical",
+    "context": "Petarung · Fisik",
+    "duration": 0.29,
+    "src": "/audio/moves/machpunch.wav"
+  },
+  {
+    "id": "makeitrain",
+    "name": "Make It Rain",
+    "type": "Steel",
+    "category": "Special",
+    "context": "Baja · Spesial",
+    "duration": 0.86,
+    "src": "/audio/moves/makeitrain.wav"
+  },
+  {
+    "id": "malignantchain",
+    "name": "Malignant Chain",
+    "type": "Poison",
+    "category": "Special",
+    "context": "Racun · Spesial",
+    "duration": 0.85,
+    "src": "/audio/moves/malignantchain.wav"
+  },
+  {
+    "id": "megakick",
+    "name": "Mega Kick",
+    "type": "Normal",
+    "category": "Physical",
+    "context": "Normal · Fisik",
+    "duration": 0.6,
+    "src": "/audio/moves/megakick.wav"
+  },
+  {
+    "id": "megahorn",
+    "name": "Megahorn",
+    "type": "Bug",
+    "category": "Physical",
+    "context": "Serangga · Fisik",
+    "duration": 0.63,
+    "src": "/audio/moves/megahorn.wav"
+  },
+  {
+    "id": "meteormash",
+    "name": "Meteor Mash",
+    "type": "Steel",
+    "category": "Physical",
+    "context": "Baja · Fisik",
+    "duration": 0.62,
+    "src": "/audio/moves/meteormash.wav"
+  },
+  {
+    "id": "mightycleave",
+    "name": "Mighty Cleave",
+    "type": "Rock",
+    "category": "Physical",
+    "context": "Batu · Fisik",
+    "duration": 0.63,
+    "src": "/audio/moves/mightycleave.wav"
+  },
+  {
+    "id": "mindblown",
+    "name": "Mind Blown",
+    "type": "Fire",
+    "category": "Special",
+    "context": "Api · Spesial",
+    "duration": 0.8,
+    "src": "/audio/moves/mindblown.wav"
+  },
+  {
+    "id": "mirrorcoat",
+    "name": "Mirror Coat",
+    "type": "Psychic",
+    "category": "Special",
+    "context": "Psikis · Spesial",
+    "duration": 0.75,
+    "src": "/audio/moves/mirrorcoat.wav"
+  },
+  {
+    "id": "mistball",
+    "name": "Mist Ball",
+    "type": "Psychic",
+    "category": "Special",
+    "context": "Psikis · Spesial",
+    "duration": 0.67,
+    "src": "/audio/moves/mistball.wav"
+  },
+  {
+    "id": "moonblast",
+    "name": "Moonblast",
+    "type": "Fairy",
+    "category": "Special",
+    "context": "Peri · Spesial",
+    "duration": 0.73,
+    "src": "/audio/moves/moonblast.wav"
+  },
+  {
+    "id": "moongeistbeam",
+    "name": "Moongeist Beam",
+    "type": "Ghost",
+    "category": "Special",
+    "context": "Hantu · Spesial",
+    "duration": 0.85,
+    "src": "/audio/moves/moongeistbeam.wav"
+  },
+  {
+    "id": "mountaingale",
+    "name": "Mountain Gale",
+    "type": "Ice",
+    "category": "Physical",
+    "context": "Es · Fisik",
+    "duration": 0.76,
+    "src": "/audio/moves/mountaingale.wav"
+  },
+  {
+    "id": "nastyplot",
+    "name": "Nasty Plot",
+    "type": "Dark",
+    "category": "Status",
+    "context": "Gelap · Status",
+    "duration": 0.65,
+    "src": "/audio/moves/nastyplot.wav"
+  },
+  {
+    "id": "nightdaze",
+    "name": "Night Daze",
+    "type": "Dark",
+    "category": "Special",
+    "context": "Gelap · Spesial",
+    "duration": 0.7,
+    "src": "/audio/moves/nightdaze.wav"
+  },
+  {
+    "id": "oblivionwing",
+    "name": "Oblivion Wing",
+    "type": "Flying",
+    "category": "Special",
+    "context": "Terbang · Spesial",
+    "duration": 0.83,
+    "src": "/audio/moves/oblivionwing.wav"
+  },
+  {
+    "id": "outrage",
+    "name": "Outrage",
+    "type": "Dragon",
+    "category": "Physical",
+    "context": "Naga · Fisik",
+    "duration": 0.75,
+    "src": "/audio/moves/outrage.wav"
+  },
+  {
+    "id": "overheat",
+    "name": "Overheat",
+    "type": "Fire",
+    "category": "Special",
+    "context": "Api · Spesial",
+    "duration": 0.9,
+    "src": "/audio/moves/overheat.wav"
+  },
+  {
+    "id": "petalblizzard",
+    "name": "Petal Blizzard",
+    "type": "Grass",
+    "category": "Physical",
+    "context": "Daun · Fisik",
+    "duration": 0.74,
+    "src": "/audio/moves/petalblizzard.wav"
+  },
+  {
+    "id": "petaldance",
+    "name": "Petal Dance",
+    "type": "Grass",
+    "category": "Special",
+    "context": "Daun · Spesial",
+    "duration": 0.83,
+    "src": "/audio/moves/petaldance.wav"
+  },
+  {
+    "id": "photongeyser",
+    "name": "Photon Geyser",
+    "type": "Psychic",
+    "category": "Special",
+    "context": "Psikis · Spesial",
+    "duration": 0.84,
+    "src": "/audio/moves/photongeyser.wav"
+  },
+  {
+    "id": "plasmafists",
+    "name": "Plasma Fists",
+    "type": "Electric",
+    "category": "Physical",
+    "context": "Listrik · Fisik",
+    "duration": 0.52,
+    "src": "/audio/moves/plasmafists.wav"
+  },
+  {
+    "id": "playrough",
+    "name": "Play Rough",
+    "type": "Fairy",
+    "category": "Physical",
+    "context": "Peri · Fisik",
+    "duration": 0.55,
+    "src": "/audio/moves/playrough.wav"
+  },
+  {
+    "id": "poisonjab",
+    "name": "Poison Jab",
+    "type": "Poison",
+    "category": "Physical",
+    "context": "Racun · Fisik",
+    "duration": 0.39,
+    "src": "/audio/moves/poisonjab.wav"
+  },
+  {
+    "id": "pollenpuff",
+    "name": "Pollen Puff",
+    "type": "Bug",
+    "category": "Special",
+    "context": "Serangga · Spesial",
+    "duration": 0.55,
+    "src": "/audio/moves/pollenpuff.wav"
+  },
+  {
+    "id": "powergem",
+    "name": "Power Gem",
+    "type": "Rock",
+    "category": "Special",
+    "context": "Batu · Spesial",
+    "duration": 0.6,
+    "src": "/audio/moves/powergem.wav"
+  },
+  {
+    "id": "powerwhip",
+    "name": "Power Whip",
+    "type": "Grass",
+    "category": "Physical",
+    "context": "Daun · Fisik",
+    "duration": 0.48,
+    "src": "/audio/moves/powerwhip.wav"
+  },
+  {
+    "id": "protect",
+    "name": "Protect",
+    "type": "Normal",
+    "category": "Status",
+    "context": "Normal · Status",
+    "duration": 0.68,
+    "src": "/audio/moves/protect.wav"
+  },
+  {
+    "id": "psyblade",
+    "name": "Psyblade",
+    "type": "Psychic",
+    "category": "Physical",
+    "context": "Psikis · Fisik",
+    "duration": 0.64,
+    "src": "/audio/moves/psyblade.wav"
+  },
+  {
+    "id": "psychic",
+    "name": "Psychic",
+    "type": "Psychic",
+    "category": "Special",
+    "context": "Psikis · Spesial",
+    "duration": 0.75,
+    "src": "/audio/moves/psychic.wav"
+  },
+  {
+    "id": "psychicfangs",
+    "name": "Psychic Fangs",
+    "type": "Psychic",
+    "category": "Physical",
+    "context": "Psikis · Fisik",
+    "duration": 0.52,
+    "src": "/audio/moves/psychicfangs.wav"
+  },
+  {
+    "id": "psystrike",
+    "name": "Psystrike",
+    "type": "Psychic",
+    "category": "Special",
+    "context": "Psikis · Spesial",
+    "duration": 0.76,
+    "src": "/audio/moves/psystrike.wav"
+  },
+  {
+    "id": "quickattack",
+    "name": "Quick Attack",
+    "type": "Normal",
+    "category": "Physical",
+    "context": "Normal · Fisik",
+    "duration": 0.26,
+    "src": "/audio/moves/quickattack.wav"
+  },
+  {
+    "id": "quiverdance",
+    "name": "Quiver Dance",
+    "type": "Bug",
+    "category": "Status",
+    "context": "Serangga · Status",
+    "duration": 0.66,
+    "src": "/audio/moves/quiverdance.wav"
+  },
+  {
+    "id": "ragepowder",
+    "name": "Rage Powder",
+    "type": "Bug",
+    "category": "Status",
+    "context": "Serangga · Status",
+    "duration": 0.66,
+    "src": "/audio/moves/ragepowder.wav"
+  },
+  {
+    "id": "recover",
+    "name": "Recover",
+    "type": "Normal",
+    "category": "Status",
+    "context": "Normal · Status",
+    "duration": 0.86,
+    "src": "/audio/moves/recover.wav"
+  },
+  {
+    "id": "revelationdance",
+    "name": "Revelation Dance",
+    "type": "Normal",
+    "category": "Special",
+    "context": "Normal · Spesial",
+    "duration": 0.82,
+    "src": "/audio/moves/revelationdance.wav"
+  },
+  {
+    "id": "rockslide",
+    "name": "Rock Slide",
+    "type": "Rock",
+    "category": "Physical",
+    "context": "Batu · Fisik",
+    "duration": 0.84,
+    "src": "/audio/moves/rockslide.wav"
+  },
+  {
+    "id": "rocktomb",
+    "name": "Rock Tomb",
+    "type": "Rock",
+    "category": "Physical",
+    "context": "Batu · Fisik",
+    "duration": 0.7,
+    "src": "/audio/moves/rocktomb.wav"
+  },
+  {
+    "id": "roost",
+    "name": "Roost",
+    "type": "Flying",
+    "category": "Status",
+    "context": "Terbang · Status",
+    "duration": 0.79,
+    "src": "/audio/moves/roost.wav"
+  },
+  {
+    "id": "round",
+    "name": "Round",
+    "type": "Normal",
+    "category": "Special",
+    "context": "Normal · Spesial",
+    "duration": 0.58,
+    "src": "/audio/moves/round.wav"
+  },
+  {
+    "id": "sacredsword",
+    "name": "Sacred Sword",
+    "type": "Fighting",
+    "category": "Physical",
+    "context": "Petarung · Fisik",
+    "duration": 0.57,
+    "src": "/audio/moves/sacredsword.wav"
+  },
+  {
+    "id": "secretsword",
+    "name": "Secret Sword",
+    "type": "Fighting",
+    "category": "Special",
+    "context": "Petarung · Spesial",
+    "duration": 0.5,
+    "src": "/audio/moves/secretsword.wav"
+  },
+  {
+    "id": "seedbomb",
+    "name": "Seed Bomb",
+    "type": "Grass",
+    "category": "Physical",
+    "context": "Daun · Fisik",
+    "duration": 0.52,
+    "src": "/audio/moves/seedbomb.wav"
+  },
+  {
+    "id": "shadowball",
+    "name": "Shadow Ball",
+    "type": "Ghost",
+    "category": "Special",
+    "context": "Hantu · Spesial",
+    "duration": 0.74,
+    "src": "/audio/moves/shadowball.wav"
+  },
+  {
+    "id": "shadowbone",
+    "name": "Shadow Bone",
+    "type": "Ghost",
+    "category": "Physical",
+    "context": "Hantu · Fisik",
+    "duration": 0.55,
+    "src": "/audio/moves/shadowbone.wav"
+  },
+  {
+    "id": "shadowclaw",
+    "name": "Shadow Claw",
+    "type": "Ghost",
+    "category": "Physical",
+    "context": "Hantu · Fisik",
+    "duration": 0.53,
+    "src": "/audio/moves/shadowclaw.wav"
+  },
+  {
+    "id": "shadowpunch",
+    "name": "Shadow Punch",
+    "type": "Ghost",
+    "category": "Physical",
+    "context": "Hantu · Fisik",
+    "duration": 0.41,
+    "src": "/audio/moves/shadowpunch.wav"
+  },
+  {
+    "id": "shadowsneak",
+    "name": "Shadow Sneak",
+    "type": "Ghost",
+    "category": "Physical",
+    "context": "Hantu · Fisik",
+    "duration": 0.3,
+    "src": "/audio/moves/shadowsneak.wav"
+  },
+  {
+    "id": "signalbeam",
+    "name": "Signal Beam",
+    "type": "Bug",
+    "category": "Special",
+    "context": "Serangga · Spesial",
+    "duration": 0.55,
+    "src": "/audio/moves/signalbeam.wav"
+  },
+  {
+    "id": "skittersmack",
+    "name": "Skitter Smack",
+    "type": "Bug",
+    "category": "Physical",
+    "context": "Serangga · Fisik",
+    "duration": 0.47,
+    "src": "/audio/moves/skittersmack.wav"
+  },
+  {
+    "id": "sleeppowder",
+    "name": "Sleep Powder",
+    "type": "Grass",
+    "category": "Status",
+    "context": "Daun · Status",
+    "duration": 0.96,
+    "src": "/audio/moves/sleeppowder.wav"
+  },
+  {
+    "id": "sludgebomb",
+    "name": "Sludge Bomb",
+    "type": "Poison",
+    "category": "Special",
+    "context": "Racun · Spesial",
+    "duration": 0.69,
+    "src": "/audio/moves/sludgebomb.wav"
+  },
+  {
+    "id": "sludgewave",
+    "name": "Sludge Wave",
+    "type": "Poison",
+    "category": "Special",
+    "context": "Racun · Spesial",
+    "duration": 0.8,
+    "src": "/audio/moves/sludgewave.wav"
+  },
+  {
+    "id": "smartstrike",
+    "name": "Smart Strike",
+    "type": "Steel",
+    "category": "Physical",
+    "context": "Baja · Fisik",
+    "duration": 0.46,
+    "src": "/audio/moves/smartstrike.wav"
+  },
+  {
+    "id": "spacialrend",
+    "name": "Spacial Rend",
+    "type": "Dragon",
+    "category": "Special",
+    "context": "Naga · Spesial",
+    "duration": 0.7,
+    "src": "/audio/moves/spacialrend.wav"
+  },
+  {
+    "id": "spectralthief",
+    "name": "Spectral Thief",
+    "type": "Ghost",
+    "category": "Physical",
+    "context": "Hantu · Fisik",
+    "duration": 0.71,
+    "src": "/audio/moves/spectralthief.wav"
+  },
+  {
+    "id": "spinout",
+    "name": "Spin Out",
+    "type": "Steel",
+    "category": "Physical",
+    "context": "Baja · Fisik",
+    "duration": 0.73,
+    "src": "/audio/moves/spinout.wav"
+  },
+  {
+    "id": "spiritshackle",
+    "name": "Spirit Shackle",
+    "type": "Ghost",
+    "category": "Physical",
+    "context": "Hantu · Fisik",
+    "duration": 0.65,
+    "src": "/audio/moves/spiritshackle.wav"
+  },
+  {
+    "id": "spore",
+    "name": "Spore",
+    "type": "Grass",
+    "category": "Status",
+    "context": "Daun · Status",
+    "duration": 0.79,
+    "src": "/audio/moves/spore.wav"
+  },
+  {
+    "id": "steameruption",
+    "name": "Steam Eruption",
+    "type": "Water",
+    "category": "Special",
+    "context": "Air · Spesial",
+    "duration": 0.83,
+    "src": "/audio/moves/steameruption.wav"
+  },
+  {
+    "id": "steelroller",
+    "name": "Steel Roller",
+    "type": "Steel",
+    "category": "Physical",
+    "context": "Baja · Fisik",
+    "duration": 0.68,
+    "src": "/audio/moves/steelroller.wav"
+  },
+  {
+    "id": "stompingtantrum",
+    "name": "Stomping Tantrum",
+    "type": "Ground",
+    "category": "Physical",
+    "context": "Tanah · Fisik",
+    "duration": 0.69,
+    "src": "/audio/moves/stompingtantrum.wav"
+  },
+  {
+    "id": "stoneedge",
+    "name": "Stone Edge",
+    "type": "Rock",
+    "category": "Physical",
+    "context": "Batu · Fisik",
+    "duration": 0.64,
+    "src": "/audio/moves/stoneedge.wav"
+  },
+  {
+    "id": "strength",
+    "name": "Strength",
+    "type": "Normal",
+    "category": "Physical",
+    "context": "Normal · Fisik",
+    "duration": 0.55,
+    "src": "/audio/moves/strength.wav"
+  },
+  {
+    "id": "struggle",
+    "name": "Struggle",
+    "type": "Normal",
+    "category": "Physical",
+    "context": "Normal · Fisik",
+    "duration": 0.47,
+    "src": "/audio/moves/struggle.wav"
+  },
+  {
+    "id": "suckerpunch",
+    "name": "Sucker Punch",
+    "type": "Dark",
+    "category": "Physical",
+    "context": "Gelap · Fisik",
+    "duration": 0.31,
+    "src": "/audio/moves/suckerpunch.wav"
+  },
+  {
+    "id": "sunsteelstrike",
+    "name": "Sunsteel Strike",
+    "type": "Steel",
+    "category": "Physical",
+    "context": "Baja · Fisik",
+    "duration": 0.75,
+    "src": "/audio/moves/sunsteelstrike.wav"
+  },
+  {
+    "id": "supercellslam",
+    "name": "Supercell Slam",
+    "type": "Electric",
+    "category": "Physical",
+    "context": "Listrik · Fisik",
+    "duration": 0.75,
+    "src": "/audio/moves/supercellslam.wav"
+  },
+  {
+    "id": "superpower",
+    "name": "Superpower",
+    "type": "Fighting",
+    "category": "Physical",
+    "context": "Petarung · Fisik",
+    "duration": 0.75,
+    "src": "/audio/moves/superpower.wav"
+  },
+  {
+    "id": "surf",
+    "name": "Surf",
+    "type": "Water",
+    "category": "Special",
+    "context": "Air · Spesial",
+    "duration": 0.85,
+    "src": "/audio/moves/surf.wav"
+  },
+  {
+    "id": "swordsdance",
+    "name": "Swords Dance",
+    "type": "Normal",
+    "category": "Status",
+    "context": "Normal · Status",
+    "duration": 0.72,
+    "src": "/audio/moves/swordsdance.wav"
+  },
+  {
+    "id": "tachyoncutter",
+    "name": "Tachyon Cutter",
+    "type": "Steel",
+    "category": "Special",
+    "context": "Baja · Spesial",
+    "duration": 0.63,
+    "src": "/audio/moves/tachyoncutter.wav"
+  },
+  {
+    "id": "tailwind",
+    "name": "Tailwind",
+    "type": "Flying",
+    "category": "Status",
+    "context": "Terbang · Status",
+    "duration": 0.77,
+    "src": "/audio/moves/tailwind.wav"
+  },
+  {
+    "id": "technoblast",
+    "name": "Techno Blast",
+    "type": "Normal",
+    "category": "Special",
+    "context": "Normal · Spesial",
+    "duration": 0.71,
+    "src": "/audio/moves/technoblast.wav"
+  },
+  {
+    "id": "terablast",
+    "name": "Tera Blast",
+    "type": "Normal",
+    "category": "Special",
+    "context": "Normal · Spesial",
+    "duration": 0.69,
+    "src": "/audio/moves/terablast.wav"
+  },
+  {
+    "id": "thrash",
+    "name": "Thrash",
+    "type": "Normal",
+    "category": "Physical",
+    "context": "Normal · Fisik",
+    "duration": 0.69,
+    "src": "/audio/moves/thrash.wav"
+  },
+  {
+    "id": "throatchop",
+    "name": "Throat Chop",
+    "type": "Dark",
+    "category": "Physical",
+    "context": "Gelap · Fisik",
+    "duration": 0.32,
+    "src": "/audio/moves/throatchop.wav"
+  },
+  {
+    "id": "thunderwave",
+    "name": "Thunder Wave",
+    "type": "Electric",
+    "category": "Status",
+    "context": "Listrik · Status",
+    "duration": 0.66,
+    "src": "/audio/moves/thunderwave.wav"
+  },
+  {
+    "id": "thunderbolt",
+    "name": "Thunderbolt",
+    "type": "Electric",
+    "category": "Special",
+    "context": "Listrik · Spesial",
+    "duration": 0.59,
+    "src": "/audio/moves/thunderbolt.wav"
+  },
+  {
+    "id": "thunderclap",
+    "name": "Thunderclap",
+    "type": "Electric",
+    "category": "Special",
+    "context": "Listrik · Spesial",
+    "duration": 0.38,
+    "src": "/audio/moves/thunderclap.wav"
+  },
+  {
+    "id": "toxic",
+    "name": "Toxic",
+    "type": "Poison",
+    "category": "Status",
+    "context": "Racun · Status",
+    "duration": 0.72,
+    "src": "/audio/moves/toxic.wav"
+  },
+  {
+    "id": "transform",
+    "name": "Transform",
+    "type": "Normal",
+    "category": "Status",
+    "context": "Normal · Status",
+    "duration": 0.75,
+    "src": "/audio/moves/transform.wav"
+  },
+  {
+    "id": "triattack",
+    "name": "Tri Attack",
+    "type": "Normal",
+    "category": "Special",
+    "context": "Normal · Spesial",
+    "duration": 0.7,
+    "src": "/audio/moves/triattack.wav"
+  },
+  {
+    "id": "tripledive",
+    "name": "Triple Dive",
+    "type": "Water",
+    "category": "Physical",
+    "context": "Air · Fisik",
+    "duration": 0.74,
+    "src": "/audio/moves/tripledive.wav"
+  },
+  {
+    "id": "upperhand",
+    "name": "Upper Hand",
+    "type": "Fighting",
+    "category": "Physical",
+    "context": "Petarung · Fisik",
+    "duration": 0.34,
+    "src": "/audio/moves/upperhand.wav"
+  },
+  {
+    "id": "uproar",
+    "name": "Uproar",
+    "type": "Normal",
+    "category": "Special",
+    "context": "Normal · Spesial",
+    "duration": 0.7,
+    "src": "/audio/moves/uproar.wav"
+  },
+  {
+    "id": "vacuumwave",
+    "name": "Vacuum Wave",
+    "type": "Fighting",
+    "category": "Special",
+    "context": "Petarung · Spesial",
+    "duration": 0.53,
+    "src": "/audio/moves/vacuumwave.wav"
+  },
+  {
+    "id": "venoshock",
+    "name": "Venoshock",
+    "type": "Poison",
+    "category": "Special",
+    "context": "Racun · Spesial",
+    "duration": 0.55,
+    "src": "/audio/moves/venoshock.wav"
+  },
+  {
+    "id": "volttackle",
+    "name": "Volt Tackle",
+    "type": "Electric",
+    "category": "Physical",
+    "context": "Listrik · Fisik",
+    "duration": 0.56,
+    "src": "/audio/moves/volttackle.wav"
+  },
+  {
+    "id": "watershuriken",
+    "name": "Water Shuriken",
+    "type": "Water",
+    "category": "Special",
+    "context": "Air · Spesial",
+    "duration": 0.54,
+    "src": "/audio/moves/watershuriken.wav"
+  },
+  {
+    "id": "waterspout",
+    "name": "Water Spout",
+    "type": "Water",
+    "category": "Special",
+    "context": "Air · Spesial",
+    "duration": 0.82,
+    "src": "/audio/moves/waterspout.wav"
+  },
+  {
+    "id": "wavecrash",
+    "name": "Wave Crash",
+    "type": "Water",
+    "category": "Physical",
+    "context": "Air · Fisik",
+    "duration": 0.66,
+    "src": "/audio/moves/wavecrash.wav"
+  },
+  {
+    "id": "wideguard",
+    "name": "Wide Guard",
+    "type": "Rock",
+    "category": "Status",
+    "context": "Batu · Status",
+    "duration": 0.77,
+    "src": "/audio/moves/wideguard.wav"
+  },
+  {
+    "id": "wildcharge",
+    "name": "Wild Charge",
+    "type": "Electric",
+    "category": "Physical",
+    "context": "Listrik · Fisik",
+    "duration": 0.62,
+    "src": "/audio/moves/wildcharge.wav"
+  },
+  {
+    "id": "willowisp",
+    "name": "Will-O-Wisp",
+    "type": "Fire",
+    "category": "Status",
+    "context": "Api · Status",
+    "duration": 0.79,
+    "src": "/audio/moves/willowisp.wav"
+  },
+  {
+    "id": "woodhammer",
+    "name": "Wood Hammer",
+    "type": "Grass",
+    "category": "Physical",
+    "context": "Daun · Fisik",
+    "duration": 0.65,
+    "src": "/audio/moves/woodhammer.wav"
+  },
+  {
+    "id": "xscissor",
+    "name": "X-Scissor",
+    "type": "Bug",
+    "category": "Physical",
+    "context": "Serangga · Fisik",
+    "duration": 0.49,
+    "src": "/audio/moves/xscissor.wav"
+  },
+  {
+    "id": "zenheadbutt",
+    "name": "Zen Headbutt",
+    "type": "Psychic",
+    "category": "Physical",
+    "context": "Psikis · Fisik",
+    "duration": 0.5,
+    "src": "/audio/moves/zenheadbutt.wav"
+  }
+]
