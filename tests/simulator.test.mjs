@@ -134,3 +134,27 @@ test('Held item, Mega, validasi target dan pilihan PvP tetap benar setelah muat 
   assert.ok(locked.teams[0][0].moves[1].disabled);
 });
 
+test('Commander melewati sekutu di dalam Dondozo sampai dapat bergerak lagi',()=>{
+  const ids=builds.filter(s=>s.species.startsWith('tatsugiri'));
+  const commanding=ids.find(s=>s.ability==='Commander');
+  assert.ok(commanding);
+  const duel=start([mon('dondozo'),mon(commanding.species)],[mon('toxapex'),mon('rotomwash')]);
+  assert.equal(duel.teams[0][1].canAct,false);
+  assert.deepEqual(valid(duel,0,[move(0,0)]),{ok:true});
+  assert.ok(step(duel,[move(0,0)],null).turn>=2);
+});
+
+test('PP habis membuka Struggle dan Full Heal menghapus status sebelum aksi lawan',()=>{
+  const initial=start([mon('toxapex')],[mon('rotomwash')],'wild');
+  const sim=Battle.fromJSON(initial.state.battle);
+  const user=sim.p1.active[0];
+  user.setStatus('brn');
+  for(const slot of user.moveSlots)slot.pp=0;
+  initial.state.battle=sim.toJSON();
+  const after=step(initial,[{actor:0,action:'full_heal',target:0}],[move(0,3)]);
+  assert.equal(after.teams[0][0].status,'');
+  assert.equal(after.teams[0][0].moves[0].name,'Struggle');
+  const struggled=step(after,[move(0,0)],[move(0,2)]);
+  assert.ok(struggled.events.some(e=>e.effect==='Struggle'));
+  assert.ok(struggled.teams[0][0].hp<after.teams[0][0].hp);
+});
