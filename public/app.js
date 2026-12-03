@@ -12,6 +12,8 @@ import {speciesPicker,fieldGuide} from './field-guide.js';
 import {switchScene} from './transitions.js';
 import {cue,playTheme,levels,setLevels,countStride,resetStride,footsteps,indexMoves} from './game-audio.js';
 import {themeFor,surfaceFor,travelCue} from './soundscape.js';
+import {createDialogue} from './dialogue.js';
+import {playerSpeaker,trainerSpeaker,trainerConversation,residentConversation,clerkConversation} from './dialogue-content.js';
 
 const $ = id => document.getElementById(id);
 const canvas=$('gba'), ctx=canvas.getContext('2d'), panel=$('panel');
@@ -25,9 +27,15 @@ let mask=0, tab='field', mode=1, busy=false, polling=false, selected=[];
 let last=0, carry=0, noticeTimer, nextEncounter=0, walked=0;
 let commandVersion=0;
 let menuOpen=false, wildSign=null, enteringBattle=false;
+let counterMenu=null;
 let running=false,keyboardSequence=null,fieldOptions=null;
 const screen=$('game');
 const menu=$('menu');
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const dialogue=createDialogue($('dialogue'),{
+  onLine:()=>cue('dialogue'),
+  onClose:()=>{mask=0;$('interact').focus({preventScroll:true});},
+});
 const arenaStyle=new URLSearchParams(location.search).get('visual');
 const traces={
   cave:[0,'Kerikil bergeser di dekatmu…'],beach:[16,'Pasir bergerak di antara cangkang…'],
@@ -68,7 +76,7 @@ function accept(s){
   const changed=JSON.stringify(s)!==JSON.stringify(state);
   if(state&&s.battle&&state.battle?.id!==s.battle.id)cue('encounter');
   if(state?.battle?.id!==s.battle?.id){clearTimeout(noticeTimer);$('notice').textContent='';}
-  if(s.battle||s.league){menuOpen=false;tab='field';fieldOptions=null;keyboardSequence?.reset();}
+  if(s.battle||s.league){dialogue.close();counterMenu=null;menuOpen=false;tab='field';fieldOptions=null;keyboardSequence?.reset();}
   state=s;
   if(changed){selected=[...s.profile.team];render();}
 }
@@ -176,6 +184,8 @@ function residentRoutes(){
   return new Uint8Array((scene.area.residents||[]).flatMap(r=>r.path));
 }
 function loadArea(id,x,y){
+  dialogue.close();
+  counterMenu=null;
   resetStride();
   scene=scheduledScene(world.area(id),schedules,phase,cast,minute);area=id;
   screen.dataset.outside=String(Boolean(scene.area.grid));wildSign=null;
@@ -262,7 +272,7 @@ for(const control of document.querySelectorAll('[data-sound-toggle]')){
   control.onclick=()=>{setLevels({muted:!levels.muted});if(!levels.muted)cue('select');};
 }
 function fieldPanel(){
-  const {tile,npc,exit,service,bed}=mapContext();
+  const {tile,npc,exit,service,bed}=counterMenu?{service:counterMenu}:mapContext();
   if(bed){
     const message=scene.sleeper==null?'Beristirahat sampai pukul 06:00?':world.data.trainers[scene.sleeper][0]+' sedang tidur. Gunakan alas tidur tamu sampai 06:00?';
     panel.append(node('h2','Tempat tidur'),node('p',message),button('Tidur sampai 06:00',rest,true),button('Kembali',()=>toggleMenu(false)));
@@ -407,7 +417,7 @@ function moveFrame(){
   if(state.battle){readout('hud','Arena · pertarungan bergilir');readout('coords','');return;}
   placeScheduledActors(engine,scene,clockMinutes());
   if(wildSign&&performance.now()>=wildSign.until)forgetSign();
-  if(menuOpen||busy||enteringBattle||state.league){
+  if(dialogue.active||menuOpen||busy||enteringBattle||state.league){
     engine.update_ambient();
     if(state.league){readout('hud','Lobi turnamen');readout('coords','');}
     return;
@@ -441,7 +451,7 @@ function moveFrame(){
   }
   readout('coords',Math.round(x)+', '+Math.round(y));
   const opponent=npc<0?'':world.data.trainers[scene.patrols[npc][0]][0];
-  if(slot>=0)engine.draw_actor_alert(slot);
+  if(slot>=0)engine.draw_actor_alert(slot,!reducedMotion.matches);
   readout('interact',(exit?'Ke '+areaName(exit.to):service?'Gunakan konter':bed?'Tempat tidur':npc>=0?'Bicara · '+opponent:resident?'Bicara · '+resident.name:nearSign()?'Periksa tanda !':'Jelajah')+' · E');
   readout('hud',exit?exit.label+' · '+areaName(exit.to):service?scene.area.clerk.name+' · '+areaName(area):npc>=0?opponent+' · '+scene.area.activities[npc]:resident?resident.name:nearSign()?'Ada Pokémon di sekitar sini':
     ['Tanah','Dinding','Es · momentum','Arus →','Jalan','Konter','Tangga naik','Tangga turun','Rumput tinggi','Jembatan','Air','Tebing','Padang','Kebun','Lantai hutan','Pelataran','Pasir','Batu gunung','Tanah merah','Batu gua'][tile]||'Jalur gua');
@@ -483,7 +493,7 @@ $('login-form').onsubmit=async e=>{
     const data=await api(endpoint,{username:$('uname').value.trim(),password:$('upass').value});
     if(endpoint==='/api/register')setRegistration(false);
     keyboardSequence=fieldKeyboard(data.field_input,openFieldOptions);
-    const wasmVersion='9630f2378755';
+    const wasmVersion='a3b2dba876a2';
     const [mod,roster,game,atlas,dayPlans,personalPlans,heads,items,stones,builds]=await Promise.all([import(`./pkg/game_wasm.js?v=${wasmVersion}`),api('/roster.json'),api('/api/game'),loadWorld(true),api('/schedules.json'),api('/routines.json'),loadSleepingAtlas(),api('/items.json'),api('/mega-stones.json'),api('/battle-data.json'),api('/api/clock').then(syncClock),api('/art/pokemon/mega/forms.json').then(setMegaArt)]);
     stock=[...items,...stones];
     indexMoves(builds);
@@ -501,7 +511,8 @@ $('login-form').onsubmit=async e=>{
 };
 $('save').onclick=async()=>{if(busy)return;busy=true;$('save').disabled=true;try{await save();cue('save');notice('Posisi dan statistik tersimpan di SQLite.');}catch(e){notice(e.message);}finally{busy=false;$('save').disabled=false;}};
 function toggleMenu(open,nextTab='field',sound){
-  if(state.battle||state.league)return;
+  if(dialogue.active||state.battle||state.league)return;
+  if(!open)counterMenu=null;
   cue(sound===undefined?(open?(menuOpen?'select':'menu-open'):'menu-close'):sound);
   fieldOptions=null;keyboardSequence?.reset();
   menuOpen=open;tab=open?nextTab:'field';mask=0;render();
@@ -509,10 +520,10 @@ function toggleMenu(open,nextTab='field',sound){
   else $('start-menu').focus({preventScroll:true});
 }
 async function openFieldOptions(sequence){
-  if(busy||menuOpen||state.battle||state.league)return;
+  if(busy||dialogue.active||menuOpen||state.battle||state.league)return;
   try{
     const options=await api('/api/field-input',{sequence});
-    if(busy||menuOpen||state.battle||state.league)return;
+    if(busy||dialogue.active||menuOpen||state.battle||state.league)return;
     fieldOptions=options;menuOpen=true;mask=0;render();cue('menu-open');
     panel.querySelector('button')?.focus({preventScroll:true});
   }catch{/* Unrecognized field input has no visible effect. */}
@@ -532,14 +543,33 @@ async function chooseOption(choice,value){
 }
 function forgetSign(){wildSign=null;engine?.mark_wild(-1,-1);}
 function nearSign(){return wildSign && encounterTile(scene.area.type,engine.terrain()) && Math.hypot(engine.get_pos_x()+8-wildSign.x,engine.get_pos_y()+13-wildSign.y)<=25;}
+function speak({npc,resident,service}){
+  mask=0;keyboardSequence?.reset();resetStride();
+  const player=playerSpeaker($('player-name').textContent,state.profile.avatar);
+  if(resident){dialogue.open(residentConversation(player,resident));return;}
+  if(service){
+    const label={shop:'Lihat barang',boutique:'Coba pakaian',hall:'Lihat liga'}[service];
+    dialogue.open(clerkConversation(player,service,scene.area.clerk),[
+      {label,run:()=>{counterMenu=service;toggleMenu(true,'field','select');}},
+    ]);
+    return;
+  }
+  const id=scene.patrols[npc][0];
+  const speaker=i=>trainerSpeaker(i,world.data.trainers[i][0],state.profile.affection);
+  const partner=id===2?10:id===10?2:-1;
+  const other=scene.patrols.findIndex(path=>path[0]===partner);
+  const guest=other>=0&&engine.can_join_dialogue(npc,other)?speaker(partner):null;
+  dialogue.open(trainerConversation(player,speaker(id),guest),[1,2].map(format=>({
+    label:format===1?'Tantang · 1 lawan 1':'Tantang · 2 lawan 2',
+    run:()=>{mode=format;send({op:'encounter',kind:'trainer',format,npc,trainer:id});},
+  })));
+}
 function interact(){
-  if(busy||state.battle||state.league)return;
+  if(busy||dialogue.active||menuOpen||state.battle||state.league)return;
   const {exit,service,bed,npc,resident}=mapContext();
   if(exit)travel(exit);
   else if(bed)toggleMenu(true);
-  else if(resident){
-    cue('dialogue');notice(resident.name+' · '+resident.line);
-  }
+  else if(resident||service||npc>=0)speak({npc,resident,service});
   else if(!service&&npc<0&&nearSign())send({op:'encounter',kind:'wild',format:mode});
   else toggleMenu(true,'field',service||npc>=0?'dialogue':'menu-open');
 }
@@ -555,6 +585,14 @@ new ResizeObserver(()=>screen.style.setProperty('--command-h',(menu.offsetHeight
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;mask=0;selected=[...state.profile.team];render();cue('select');});
 window.addEventListener('keydown',e=>{
   if(!engine)return;
+  if(dialogue.active){
+    if(['KeyE','KeyZ','Space','Enter'].includes(e.code)){
+      const nativeButton=(e.code==='Space'||e.code==='Enter')&&e.target.closest('button');
+      if(e.repeat){e.preventDefault();return;}
+      if(!nativeButton){e.preventDefault();dialogue.advance();}
+    }else if(e.code==='KeyX'){e.preventDefault();dialogue.close();}
+    return;
+  }
   if(busy){
     if(keys[e.code]&&menu.hidden){e.preventDefault();mask|=keys[e.code];}
     return;

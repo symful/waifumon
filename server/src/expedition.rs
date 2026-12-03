@@ -2,6 +2,7 @@ use super::*;
 use crate::arena::{self, Battle, Order, Side, Unit};
 use serde::de::DeserializeOwned;
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
 
 pub type ResultGame<T> = Result<T, ApiError>;
 #[derive(Deserialize)]
@@ -185,6 +186,7 @@ pub struct Profile {
     pub wins: u32,
     pub aruna: bool,
     pub unlocked: Vec<u8>,
+    pub affection: BTreeMap<usize, u8>,
     pub avatar: u8,
     pub titles: Vec<String>,
     pub battle: Option<i64>,
@@ -204,6 +206,7 @@ impl Default for Profile {
             wins: 0,
             aruna: false,
             unlocked: vec![0],
+            affection: BTreeMap::new(),
             avatar: 0,
             titles: vec![],
             battle: None,

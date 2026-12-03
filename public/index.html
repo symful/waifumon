@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/battle.css">
 <link rel="stylesheet" href="/entry.css">
+<link rel="stylesheet" href="/dialogue.css">
 </head>
 <body>
 <main>
@@ -48,9 +49,20 @@
   <div class="touch"><button data-bit="4" aria-label="Kiri">◀</button><button data-bit="1" aria-label="Atas">▲</button><button data-bit="2" aria-label="Bawah">▼</button><button data-bit="8" aria-label="Kanan">▶</button><button id="run-mode" aria-pressed="false" type="button">Lari</button></div>
   <footer id="field-foot"><span id="coords"></span><button id="interact" type="button">Interaksi · E</button></footer>
   <p id="notice" role="status" aria-live="polite"></p>
+  <dialog id="dialogue" aria-label="Percakapan">
+    <div class="dialogue-cast" aria-hidden="true"></div>
+    <div class="dialogue-board">
+      <div aria-live="polite" aria-atomic="true">
+        <div class="dialogue-heading"><strong class="dialogue-name"></strong><span class="dialogue-hearts" role="img" hidden></span></div>
+        <p class="dialogue-line"></p>
+      </div>
+      <button type="button" class="dialogue-dismiss" aria-label="Tutup percakapan">×</button>
+      <div class="dialogue-controls"><div class="dialogue-actions"></div><button type="button" class="dialogue-next">Lanjut ▸</button></div>
+    </div>
+  </dialog>
 </section>
 </main>
 <script src="/game-pointer.js"></script>
-<script type="module" src="/app.js?v=9630f2378755"></script>
+<script type="module" src="/app.js?v=a3b2dba876a2"></script>
 </body>
 </html>
