@@ -25,6 +25,24 @@ fn items() -> &'static Vec<ShopItem> {
     })
 }
 #[derive(Deserialize)]
+struct Gift {
+    id: String,
+    price: u32,
+    trainer: usize,
+}
+fn gifts() -> &'static [Gift] {
+    static GIFTS: std::sync::OnceLock<Vec<Gift>> = std::sync::OnceLock::new();
+    GIFTS.get_or_init(|| {
+        serde_json::from_str(include_str!("../../public/gifts.json")).expect("Katalog hadiah")
+    })
+}
+fn gift(id: &str) -> ResultGame<&'static Gift> {
+    gifts()
+        .iter()
+        .find(|gift| gift.id == id)
+        .ok_or_else(|| api_error(StatusCode::BAD_REQUEST, "Hadiah tidak tersedia."))
+}
+#[derive(Deserialize)]
 struct PartnerBuild {
     #[serde(default, rename = "requiredItem")]
     required_item: Option<String>,
@@ -652,6 +670,16 @@ pub enum Command {
     Buy {
         item: String,
     },
+    BuyGift {
+        item: String,
+    },
+    TalkTo {
+        trainer: usize,
+    },
+    GiveGift {
+        trainer: usize,
+        item: String,
+    },
     Encounter {
         kind: String,
         format: usize,
@@ -799,6 +827,36 @@ fn apply(db: &Connection, uid: i64, cmd: Command) -> ResultGame<()> {
                 return bad("Menangkan duel melawan trainer ini untuk membuka karakternya.");
             }
             p.avatar = avatar;
+        }
+        Command::BuyGift { item } => {
+            at_counter(db, uid, "giftshop")?;
+            let present = gift(&item)?;
+            p.coins = p
+                .coins
+                .checked_sub(present.price)
+                .ok_or_else(|| api_error(StatusCode::BAD_REQUEST, "Koin belum cukup."))?;
+            let quantity = p.quantity_mut(&item);
+            *quantity = quantity
+                .checked_add(1)
+                .ok_or_else(|| api_error(StatusCode::BAD_REQUEST, "Tas hadiah sudah penuh."))?;
+        }
+        Command::TalkTo { trainer } => {
+            let (area, x, y) = trainer_in_reach(db, uid, trainer, false)?;
+            db.execute("INSERT OR REPLACE INTO trainer_conversations VALUES(?1,?2,?3,?4,?5,unixepoch()+300)",params![uid,trainer,area,x,y]).map_err(internal_error)?;
+            return Ok(());
+        }
+        Command::GiveGift { trainer, item } => {
+            let present = gift(&item)?;
+            trainer_in_reach(db, uid, trainer, true)?;
+            let current = *p.affection.get(&trainer).unwrap_or(&0);
+            if current >= 5 {
+                return bad("Affection sudah penuh. Hadiah masih ada di tas.");
+            }
+            p.take_item(&item)?;
+            p.affection.insert(
+                trainer,
+                (current + if present.trainer == trainer { 2 } else { 1 }).min(5),
+            );
         }
         Command::Buy { item: id } => {
             at_counter(db, uid, "shop")?;

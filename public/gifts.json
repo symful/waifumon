@@ -1,0 +1,18 @@
+[
+  {"id":"gift-peta-lipat","name":"Kompas Kartografer","price":24,"trainer":1,"detail":"Kompas kuningan terikat pada peta lipat yang masih bisa dicoret.","reply":"Wah, ada ruang untuk menggambar jalan buntu berikutnya!"},
+  {"id":"gift-kendang","name":"Kendang Saku","price":24,"trainer":2,"detail":"Kulit kendang kecil ini bisa dikencangkan untuk mencari nada kedua.","reply":"Dengar itu? Pas sekali untuk ketukan pendekku!"},
+  {"id":"gift-pita-angin","name":"Penunjuk Angin","price":22,"trainer":3,"detail":"Kaus angin bergaris biru-kuning untuk membaca arah angin sebelum terbang.","reply":"Jahitan ekornya ringan. Besok kubawa saat lepas landas."},
+  {"id":"gift-roda-bintang","name":"Roda Bintang","price":28,"trainer":4,"detail":"Peta langit putar berwarna nila dengan lingkar kuningan.","reply":"Langit malam di telapak tangan. Yang ini belum kunamai Panci."},
+  {"id":"gift-layang","name":"Layang Benang Mint","price":22,"trainer":5,"detail":"Layang koral mini dengan kelos benang hijau mint.","reply":"Nah! Whimsicott boleh pinjam yang lama. Yang ini kuterbangkan sendiri."},
+  {"id":"gift-bel-kapal","name":"Lonceng Dermaga","price":24,"trainer":6,"detail":"Lonceng perunggu kecil dengan pita biru laut dan nada jernih.","reply":"Dengar gema pendeknya? Aku bisa mengenali bunyi ini dari jauh."},
+  {"id":"gift-tunas","name":"Tunas Bunga Lonceng","price":20,"trainer":7,"detail":"Bibit dalam pot terakota, satu kuncup pucat mulai membuka.","reply":"Masih ada daun kecil yang melipat. Terima kasih sudah membawanya hati-hati."},
+  {"id":"gift-lentera","name":"Lentera Burung","price":24,"trainer":8,"detail":"Saat dinyalakan, lubang pada kertas merah membentuk bayangan bersayap.","reply":"Kau sudah menemukan burungnya! Tunggu sampai kita lihat bayangannya malam ini."},
+  {"id":"gift-arloji","name":"Arloji Rangka Terbuka","price":30,"trainer":9,"detail":"Tutup perak memperlihatkan roda gigi yang bergerak di balik jarum.","reply":"Dengar detiknya. Aku ingin tahu siapa yang menyetel roda sekecil ini."},
+  {"id":"gift-kipas","name":"Kipas Panggung Merah","price":26,"trainer":10,"detail":"Kipas panggung berlipat lebar dengan rusuk hitam dan sutra merah tua.","reply":"Begitu kipas ini menutup, kau harus bertepuk tangan. Mari kita coba!"},
+  {"id":"gift-sulam","name":"Bingkai Sulam Biru","price":24,"trainer":11,"detail":"Bingkai kayu kecil, benang biru muda, dan pola bunga untuk disulam.","reply":"Warna benangnya lembut sekali. Boleh kutunjukkan bunganya setelah selesai?"},
+  {"id":"gift-gateau","name":"Pour la Justice","price":30,"trainer":12,"detail":"Kue khas Furina dari Fontaine, disajikan di atas piring biru berlis emas.","reply":"Pilihan yang sangat pantas! Duduklah. Pertunjukan kecil ini lebih enak dinikmati berdua."},
+  {"id":"gift-lingkaran","name":"Buku Formula Lingkaran","price":28,"trainer":13,"detail":"Buku catatan dengan diagram lingkaran sihir, terinspirasi dari formula ciptaan Sienna.","reply":"Kau memperhatikan rumusnya. Lihat lingkaran terluar ini. Ada pembuktian yang ingin kutambahkan."},
+  {"id":"gift-bunga-bulan","name":"Bunga Bulan Biru Pres","price":26,"trainer":14,"detail":"Setangkai blue-moon weed disimpan di antara halaman buku, seperti bunga yang disukai Himmel.","reply":"Himmel suka bunga ini. Warnanya masih sama seperti yang kuingat. Terima kasih."},
+  {"id":"gift-patok","name":"Penanda Jalur Kayu","price":22,"trainer":15,"detail":"Tanda panah dua sisi dengan tali hijau untuk perjalanan pergi dan pulang.","reply":"Ada tanda di kedua sisinya. Yang paling belakang pun bisa menemukan jalan pulang."},
+  {"id":"gift-bingkisan","name":"Bingkisan Kaldera","price":16,"trainer":0,"detail":"Bingkisan kecil dari pasar, dibalut kertas krem dan pita koral.","reply":""}
+]

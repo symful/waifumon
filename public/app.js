@@ -1,24 +1,25 @@
-import {loadWorld, interaction, outward, playerAt} from './world.js';
+import {giftShelf,trainerDex} from './trainer-album.js';
+import {loadWorld, interaction, outward, playerAt} from './world.js?v=cast1';
 import {drawField, clearField, battlePanel,setMegaArt} from './battle.js';
 import {accountEndpoint,lockAccount,setRegistration} from './entry.js';
 import {fieldKeyboard} from './field-input.js';
-import {syncClock,clockReading,clockOrigin,clockMinutes} from './world-clock.js';
+import {syncClock,clockReading,clockOrigin,clockMinutes} from './world-clock.js?v=cast1';
 import {dailyTrainers,scheduledScene,applyScheduledPoses,placeScheduledActors} from './schedules.js';
 import {loadSleepingAtlas,furnishedPixels} from './sleepers.js';
 import {drawNightLights} from './town-art.js';
-import {battleBackdrop} from './arenas.js';
+import {battleBackdrop} from './arenas.js?v=cast1';
 import {encounterTile} from './habitat.js';
 import {speciesPicker,fieldGuide} from './field-guide.js';
 import {switchScene} from './transitions.js';
 import {cue,playTheme,levels,setLevels,countStride,resetStride,footsteps,indexMoves} from './game-audio.js';
-import {themeFor,surfaceFor,travelCue} from './soundscape.js';
-import {createDialogue} from './dialogue.js?v=portraits2';
-import {playerSpeaker,trainerSpeaker,trainerConversation,residentConversation,clerkConversation} from './dialogue-content.js';
+import {themeFor,surfaceFor,travelCue} from './soundscape.js?v=cast1';
+import {createDialogue} from './dialogue.js?v=emotes1';
+import {playerSpeaker,trainerSpeaker,trainerConversation,residentConversation,clerkConversation} from './dialogue-content.js?v=emotes1';
 
 const $ = id => document.getElementById(id);
 const canvas=$('gba'), ctx=canvas.getContext('2d'), panel=$('panel');
 let world, scene;
-let stock=[];
+let stock=[],gifts=[],giftTarget=null,albumTrainer=1,refreshAlbum=null;
 let schedules,routines,cast,sleepAtlas,phase,minute,clockRevision=0,clockSyncing=false;
 const areaName=id=>world.data.areas[id].name;
 const divisionName={duel:'Duel privat',gym:'Gym',elite:'Elite Four',masters:'Masters Eight'};
@@ -94,10 +95,21 @@ async function send(cmd){
       forgetSign();enteringBattle=true;screen.classList.add('encounter-start');
       await new Promise(resolve=>setTimeout(resolve,window.matchMedia('(prefers-reduced-motion: reduce)').matches?20:420));
     }
-    if(['buy','equip','encounter','join'].includes(cmd.op))await save();
+    if(['buy','buy_gift','give_gift','equip','encounter','join'].includes(cmd.op))await save();
     accept(await api('/api/game',cmd));
     if(cmd.op==='equip'){cue('outfit');notice('Sekarang kamu memakai '+world.data.trainers[state.profile.avatar][0]+'.');}
     if(cmd.op==='buy'){cue('shop');notice('Item masuk ke tas.');}
+    if(cmd.op==='buy_gift'){cue('shop');notice('Hadiah masuk ke tas.');}
+    if(cmd.op==='give_gift'){
+      const g=gifts.find(item=>item.id===cmd.item);
+      const actor=trainerSpeaker(cmd.trainer,world.data.trainers[cmd.trainer][0],state.profile.affection);
+      const player=playerSpeaker($('player-name').textContent,state.profile.avatar);
+      toggleMenu(false);
+      dialogue.open({cast:[player,actor],lines:[
+        [0,1,'Aku membawakan '+g.name+' untukmu.','wave'],
+        [1,0,g.trainer===cmd.trainer?g.reply:'Terima kasih sudah memikirkanku. Akan kusimpan baik-baik.',g.trainer===cmd.trainer?'relief':'shy'],
+      ]});
+    }
     if(cmd.op==='team')notice('Susunan tim tersimpan.');
     if(cmd.op==='continue'){walked=0;nextEncounter=110;}
   }catch(e){notice(e.message);try{accept(await api('/api/game'));}catch{}}
@@ -114,7 +126,7 @@ function mapContext(){
   const trainers=scene.patrols.length,hasClerk=Boolean(scene.area.staff);
   const npc=slot>=0&&slot<trainers?slot:-1;
   const resident=scene.area.residents?.[slot-trainers-Number(hasClerk)];
-  const service=hasClerk&&slot===trainers?scene.area.type:undefined;
+  const service=scene.area.selfService?place.service:hasClerk&&slot===trainers?scene.area.type:undefined;
   return {...place,service,slot,npc,resident,tile:engine.terrain()};
 }
 function trainerLocation(id){
@@ -137,6 +149,7 @@ function tickClock(){
   minute=reading.minutes;phase=reading.phase;
   if(phaseChanged)syncTheme();
   cast=dailyTrainers(schedules[phase],routines,minute);
+  if(menuOpen&&tab==='trainers'&&refreshAlbum)refreshAlbum(minute);
   const next=scheduledScene(world.area(area),schedules,phase,cast,minute);
   const sameResidents=next.area.residents.length===scene.area.residents.length&&next.area.residents.every((r,i)=>r===scene.area.residents[i]);
   if(!phaseChanged&&sameResidents&&next.sleeper===scene.sleeper&&next.scheduledTrainers.length===scene.scheduledTrainers.length&&next.scheduledTrainers.every((t,i)=>t===scene.scheduledTrainers[i]))return;
@@ -244,7 +257,7 @@ function mapPanel(){
     cell.style.gridColumn=a.grid[0]+2;cell.style.gridRow=a.grid[1]+1;
     if(here)cell.setAttribute('aria-current','location');grid.append(cell);
   }
-  panel.append(grid,node('p','Utara Hutan Rimbun · Gua Prisma, lantai 1–6.'),node('p','Kampung Tenun · Butik Pita / Pasar Bunga · Kios Kenanga / Distrik Liga · Balai Liga.'));
+  panel.append(grid,node('p','Utara Hutan Rimbun · Gua Prisma, lantai 1–6.'),node('p','Pusat Kota · Rumah Kado (timur) / Kampung Tenun · Butik Pita / Pasar Bunga · Kios Kenanga / Distrik Liga · Balai Liga.'));
 }
 function audioPanel(){
   panel.append(node('h2','Audio Kaldera'));
@@ -278,7 +291,10 @@ function fieldPanel(){
     panel.append(node('h2','Tempat tidur'),node('p',message),button('Tidur sampai 06:00',rest,true),button('Kembali',()=>toggleMenu(false)));
     return;
   }
-  if(service){const clerk=scene.area.clerk;panel.append(node('h3',clerk.name+' · '+clerk.role),node('p',clerk.line));}
+  if(service&&scene.area.clerk){const clerk=scene.area.clerk;panel.append(node('h3',clerk.name+' · '+clerk.role),node('p',clerk.line));}
+  if(service==='giftshop'){
+    giftShelf(panel,{catalog:gifts,profile:state.profile,names:world.data.trainers,choose:g=>send({op:'buy_gift',item:g.id})});return;
+  }
   if(service==='boutique'){wardrobe();return;}
   if(service==='hall'){leaguePanel();return;}
   if(service==='shop'){
@@ -405,6 +421,7 @@ function render(){
   $('area-title').textContent=state.battle?(state.battle.kind==='pvp'?'Arena liga':'Arena Kaldera'):areaName(area);
   $('wallet').textContent=state.profile.coins+' koin';
   $('tabs').hidden=Boolean(state.battle||state.league||fieldOptions);$('save').hidden=Boolean(fieldOptions);panel.replaceChildren();
+  refreshAlbum=null;
   if(state.battle){
     mask=0;
     const origin=state.battle.area??(state.battle.kind==='pvp'?17:area);
@@ -435,6 +452,8 @@ function render(){
     }else if(state.league) bracket(state.league);
     else if(tab==='team')teamPanel();
     else if(tab==='dex')fieldGuide(panel,dex,state.profile);
+    else if(tab==='trainers')refreshAlbum=trainerDex(panel,{world:world.data,profile:state.profile,catalog:gifts,routines,schedules,minutes:minute,now:()=>minute,selected:albumTrainer,onSelect:id=>{albumTrainer=id;}});
+    else if(tab==='give'&&giftTarget!=null)giftShelf(panel,{catalog:gifts,profile:state.profile,trainer:giftTarget,names:world.data.trainers,choose:g=>send({op:'give_gift',trainer:giftTarget,item:g.id})});
     else if(tab==='audio')audioPanel();
     else if(tab==='map')mapPanel();
     else if(menuOpen)fieldPanel();
@@ -481,7 +500,7 @@ function moveFrame(){
   const opponent=npc<0?'':world.data.trainers[scene.patrols[npc][0]][0];
   if(slot>=0)engine.draw_actor_alert(slot,!reducedMotion.matches);
   readout('interact',(exit?'Ke '+areaName(exit.to):service?'Gunakan konter':bed?'Tempat tidur':npc>=0?'Bicara · '+opponent:resident?'Bicara · '+resident.name:nearSign()?'Periksa tanda !':'Jelajah')+' · E');
-  readout('hud',exit?exit.label+' · '+areaName(exit.to):service?scene.area.clerk.name+' · '+areaName(area):npc>=0?opponent+' · '+scene.area.activities[npc]:resident?resident.name:nearSign()?'Ada Pokémon di sekitar sini':
+  readout('hud',exit?exit.label+' · '+areaName(exit.to):service?(scene.area.clerk?.name||'Meja bungkus')+' · '+areaName(area):npc>=0?opponent+' · '+scene.area.activities[npc]:resident?resident.name:nearSign()?'Ada Pokémon di sekitar sini':
     ['Tanah','Dinding','Es · momentum','Arus →','Jalan','Konter','Tangga naik','Tangga turun','Rumput tinggi','Jembatan','Air','Tebing','Padang','Kebun','Lantai hutan','Pelataran','Pasir','Batu gunung','Tanah merah','Batu gua'][tile]||'Jalur gua');
 }
 function resizeCamera(){
@@ -522,8 +541,8 @@ $('login-form').onsubmit=async e=>{
     if(endpoint==='/api/register')setRegistration(false);
     keyboardSequence=fieldKeyboard(data.field_input,openFieldOptions);
     const wasmVersion='a3b2dba876a2';
-    const [mod,roster,game,atlas,dayPlans,personalPlans,heads,items,stones,builds]=await Promise.all([import(`./pkg/game_wasm.js?v=${wasmVersion}`),api('/roster.json'),api('/api/game'),loadWorld(true),api('/schedules.json'),api('/routines.json'),loadSleepingAtlas(),api('/items.json'),api('/mega-stones.json'),api('/battle-data.json'),api('/api/clock').then(syncClock),api('/art/pokemon/mega/forms.json').then(setMegaArt)]);
-    stock=[...items,...stones];
+    const [mod,roster,game,atlas,dayPlans,personalPlans,heads,items,stones,builds,giftCatalog]=await Promise.all([import(`./pkg/game_wasm.js?v=${wasmVersion}`),api('/roster.json'),api('/api/game'),loadWorld(true),api('/schedules.json'),api('/routines.json'),loadSleepingAtlas(),api('/items.json'),api('/mega-stones.json'),api('/battle-data.json'),api('/gifts.json'),api('/api/clock').then(syncClock),api('/art/pokemon/mega/forms.json').then(setMegaArt)]);
+    stock=[...items,...stones];gifts=giftCatalog;
     indexMoves(builds);
     schedules=dayPlans;routines=new Map(personalPlans.map(r=>[r.id,r]));sleepAtlas=heads;
     const reading=clockReading();phase=reading.phase;minute=reading.minutes;cast=dailyTrainers(schedules[phase],routines,minute);
@@ -540,7 +559,7 @@ $('login-form').onsubmit=async e=>{
 $('save').onclick=async()=>{if(busy)return;busy=true;$('save').disabled=true;try{await save();cue('save');notice('Posisi dan statistik tersimpan di SQLite.');}catch(e){notice(e.message);}finally{busy=false;$('save').disabled=false;}};
 function toggleMenu(open,nextTab='field',sound){
   if(dialogue.active||state.battle||state.league)return;
-  if(!open)counterMenu=null;
+  if(!open){counterMenu=null;giftTarget=null;}
   cue(sound===undefined?(open?(menuOpen?'select':'menu-open'):'menu-close'):sound);
   fieldOptions=null;keyboardSequence?.reset();
   menuOpen=open;tab=open?nextTab:'field';mask=0;render();
@@ -575,6 +594,7 @@ function nearSign(){return wildSign && encounterTile(scene.area.type,engine.terr
 function speak({npc,resident,service}){
   mask=0;keyboardSequence?.reset();resetStride();
   const player=playerSpeaker($('player-name').textContent,state.profile.avatar);
+  if(service&&scene.area.selfService){counterMenu=service;toggleMenu(true,'field','select');return;}
   if(resident){dialogue.open(residentConversation(player,resident));return;}
   if(service){
     const label={shop:'Lihat barang',boutique:'Coba pakaian',hall:'Lihat liga'}[service];
@@ -588,10 +608,10 @@ function speak({npc,resident,service}){
   const partner=id===2?10:id===10?2:-1;
   const other=scene.patrols.findIndex(path=>path[0]===partner);
   const guest=other>=0&&engine.can_join_dialogue(npc,other)?speaker(partner):null;
-  dialogue.open(trainerConversation(player,speaker(id),guest),[1,2].map(format=>({
+  dialogue.open(trainerConversation(player,speaker(id),guest),[{label:'Beri hadiah',run:()=>{giftTarget=id;toggleMenu(true,'give','select');}},...[1,2].map(format=>({
     label:format===1?'Tantang · 1 lawan 1':'Tantang · 2 lawan 2',
     run:()=>{mode=format;send({op:'encounter',kind:'trainer',format,npc,trainer:id});},
-  })));
+  }))]);
 }
 function interact(){
   if(busy||dialogue.active||menuOpen||state.battle||state.league)return;
@@ -639,6 +659,7 @@ window.addEventListener('keydown',e=>{
     if(!['ArrowDown','ArrowUp','ArrowRight','ArrowLeft','KeyZ','KeyX','Enter'].includes(e.code))return;
     const controls=[...menu.querySelectorAll('button:not(:disabled),select,input,summary')].filter(el=>el.getClientRects().length);
     if(!controls.length)return;
+    if(e.target.tagName==='SELECT'&&['ArrowUp','ArrowDown'].includes(e.code))return;
     const idx=controls.indexOf(document.activeElement);
     if(e.code==='KeyX'){e.preventDefault();if(state.battle)panel.querySelector('[data-back]')?.click();else toggleMenu(false);}
     else if(e.code==='KeyZ'||(e.code==='Enter'&&idx<0)){e.preventDefault();(controls[idx]||controls[0]).click();}
