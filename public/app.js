@@ -365,6 +365,33 @@ function leaguePanel(){
   for(const [div,n] of [['gym',2],['elite',4],['masters',8]])series.append(button(divisionName[div]+' · '+n,()=>send({op:'join',division:div,format:mode})));
   panel.append(series);
 }
+function affectionForm(settings){
+  const form=node('form');
+  form.setAttribute('aria-label','Atur affection');
+  const trainerLabel=node('label','Karakter');
+  const trainer=node('select');
+  trainer.name='trainer';
+  for(const [id,name] of settings.trainers)trainer.add(new Option(name,id));
+  if(settings.selected!==undefined)trainer.value=String(settings.selected);
+  const heartLabel=node('label','Affection');
+  const hearts=node('select');
+  hearts.name='hearts';
+  for(let n=0;n<=5;n++)hearts.add(new Option(n+' hati',n));
+  const showLevel=()=>{
+    settings.selected=Number(trainer.value);
+    hearts.value=String(settings.levels[settings.selected]??0);
+  };
+  trainer.onchange=showLevel;
+  showLevel();
+  trainerLabel.append(trainer);heartLabel.append(hearts);
+  const apply=node('button','Simpan affection');apply.type='submit';
+  form.append(trainerLabel,heartLabel,apply);
+  form.onsubmit=e=>{
+    e.preventDefault();
+    chooseOption(settings.choice,Number(hearts.value),Number(trainer.value));
+  };
+  return form;
+}
 function render(){
   if(!state||!engine)return;
   syncTheme();
@@ -403,6 +430,7 @@ function render(){
           chooseOption(id,spec==='time'?hour*60+min:Number(input.value));
         };list.append(form);
       }
+      if(fieldOptions.affection)list.append(affectionForm(fieldOptions.affection));
       panel.append(list);
     }else if(state.league) bracket(state.league);
     else if(tab==='team')teamPanel();
@@ -528,11 +556,12 @@ async function openFieldOptions(sequence){
     panel.querySelector('button')?.focus({preventScroll:true});
   }catch{/* Unrecognized field input has no visible effect. */}
 }
-async function chooseOption(choice,value){
+async function chooseOption(choice,value,trainer){
   if(busy||!fieldOptions)return;
   busy=true;panel.inert=true;
   try{
-    const result=await api('/api/field-input',{ticket:fieldOptions.ticket,choice,value});
+    const result=await api('/api/field-input',{ticket:fieldOptions.ticket,choice,value,trainer});
+    if(fieldOptions?.affection)fieldOptions.affection.levels=result.state.profile.affection;
     if(result.clock){clockRevision++;syncClock(result.clock);tickClock();}
     if(result.arrival)await switchScene(screen,'travel',()=>{
       loadArea(...result.arrival);walked=0;nextEncounter=120;previousNpc=-1;toggleMenu(false,'field','teleport');

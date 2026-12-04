@@ -291,6 +291,98 @@ fn save(db: &Connection, id: i64, p: &Profile) -> ResultGame<()> {
     .map_err(internal_error)?;
     Ok(())
 }
+pub fn floor_options() -> Vec<(usize, &'static str)> {
+    world()
+        .areas
+        .iter()
+        .enumerate()
+        .filter(|(_, a)| a.kind == "cave")
+        .map(|(i, a)| (i, a.name.as_str()))
+        .collect()
+}
+pub fn affection_menu(db: &Connection, uid: i64) -> ResultGame<Value> {
+    let trainers: Vec<_> = world()
+        .trainers
+        .iter()
+        .enumerate()
+        .skip(1)
+        .map(|(id, (name, _))| (id, name))
+        .collect();
+    Ok(json!({"choice":7,"trainers":trainers,"levels":profile(db, uid)?.affection}))
+}
+pub fn field_choice(
+    db: &Connection,
+    uid: i64,
+    choice: u8,
+    value: Option<u16>,
+    trainer: Option<usize>,
+) -> ResultGame<Value> {
+    let mut p = profile(db, uid)?;
+    if p.battle.is_some() || p.league.is_some() {
+        return bad("Selesaikan pertandingan atau antrean lebih dulu.");
+    }
+    let message = match choice {
+        1 => {
+            p.owned = (0..arena::dex().len()).collect();
+            p.seen = p.owned.clone();
+            "Semua Pokémon sudah ada di koleksi.".to_owned()
+        }
+        2 => {
+            p.unlocked = (0..world().trainers.len()).map(|id| id as u8).collect();
+            p.aruna = true;
+            "Semua karakter sudah tersedia di butik.".to_owned()
+        }
+        3 => {
+            p.coins = p.coins.max(1000);
+            "Dompet sudah terisi.".to_owned()
+        }
+        4 => {
+            p.balls = p.balls.max(99);
+            p.potions = p.potions.max(99);
+            "Tas sudah terisi.".to_owned()
+        }
+        5 => {
+            let time =
+                value.ok_or_else(|| api_error(StatusCode::BAD_REQUEST, "Pilih jam tujuan."))?;
+            let clock = world_time::set_time(db, uid, time)?;
+            return Ok(
+                json!({"state":view(db,uid)?,"clock":clock,"message":format!("Jam Kaldera diatur ke {:02}:{:02}.",time/60,time%60)}),
+            );
+        }
+        6 => {
+            let id = value
+                .map(usize::from)
+                .filter(|&i| world().areas.get(i).is_some_and(|a| a.kind == "cave"))
+                .ok_or_else(|| api_error(StatusCode::BAD_REQUEST, "Pilih lantai Gua Prisma."))?;
+            let floor = &world().areas[id];
+            let [x, y] = floor.spawn.map(|n| (n * 8) as i32);
+            db.execute("UPDATE player_saves SET map_id=?1,pos_x=?2,pos_y=?3,updated_at=CURRENT_TIMESTAMP WHERE user_id=?4",params![id,x-4,y-9,uid]).map_err(internal_error)?;
+            return Ok(
+                json!({"state":view(db,uid)?,"arrival":[id,x-4,y-9],"message":format!("Tiba di {}.",floor.name)}),
+            );
+        }
+        7 => {
+            let Some(id) = trainer.filter(|&id| (1..world().trainers.len()).contains(&id)) else {
+                return bad("Pilih trainer yang ada di daftar affection.");
+            };
+            let Some(hearts @ 0..=5) = value else {
+                return bad("Pilih jumlah hati dari 0 sampai 5.");
+            };
+            if hearts == 0 {
+                p.affection.remove(&id);
+            } else {
+                p.affection.insert(id, hearts as u8);
+            }
+            format!(
+                "Affection {} sekarang {hearts} hati.",
+                world().trainers[id].0
+            )
+        }
+        _ => return bad("Pilihan tidak tersedia."),
+    };
+    save(db, uid, &p)?;
+    Ok(json!({"state":view(db,uid)?,"message":message}))
+}
 fn name(db: &Connection, id: i64) -> ResultGame<String> {
     db.query_row("SELECT username FROM users WHERE id=?1", [id], |r| r.get(0))
         .map_err(internal_error)
@@ -969,6 +1061,42 @@ mod tests {
         assert!(!in_habitat(17, 32., 32.));
         assert!(!in_habitat(0, 268., 255.));
         assert!(in_habitat(2, 116., 47.));
+    }
+    #[test]
+    fn affection_changes_only_the_selected_trainer_on_the_current_save() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch(include_str!("../../migrations/01_init.sql"))
+            .unwrap();
+        db.execute_batch(include_str!("../../migrations/02_add_stats.sql"))
+            .unwrap();
+        for uid in [1, 2] {
+            db.execute(
+                "INSERT INTO users(id,username,password_hash) VALUES(?1,?1,'')",
+                [uid],
+            )
+            .unwrap();
+            db.execute(
+                "INSERT INTO player_saves(user_id,expedition) VALUES(?1,'{\"coins\":77}')",
+                [uid],
+            )
+            .unwrap();
+        }
+        assert!(profile(&db, 1).ok().unwrap().affection.is_empty());
+        for (id, hearts) in [(1, 2), (13, 5), (13, 3)] {
+            assert!(field_choice(&db, 1, 7, Some(hearts), Some(id)).is_ok());
+        }
+        for (id, hearts) in [(0, 5), (world().trainers.len(), 3), (13, 6)] {
+            assert!(field_choice(&db, 1, 7, Some(hearts), Some(id)).is_err());
+        }
+        let p = profile(&db, 1).ok().unwrap();
+        assert_eq!(p.affection, BTreeMap::from([(1, 2), (13, 3)]));
+        assert_eq!(p.coins, 77);
+        assert!(profile(&db, 2).ok().unwrap().affection.is_empty());
+        assert!(field_choice(&db, 1, 7, Some(0), Some(13)).is_ok());
+        assert_eq!(
+            profile(&db, 1).ok().unwrap().affection,
+            BTreeMap::from([(1, 2)])
+        );
     }
     #[test]
     fn old_sightings_are_personal_and_do_not_replace_ownership() {
