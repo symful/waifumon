@@ -156,7 +156,7 @@ function markLeagueExit(c,s){
     fill(225-i,220+i,2,1,'#fff0b0');
   }
 }
-import {paintTerminal,paintQuay} from './port.js?v=pesisir1';
+import {paintTerminal,paintQuay} from './port.js?v=dermaga2';
 export function paint(s,assets){
   const c=surface(s.width,s.height),a=s.area;
   if(a.parent!=null){

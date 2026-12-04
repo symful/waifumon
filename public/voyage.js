@@ -1,7 +1,7 @@
 import {cue} from './game-audio.js';
-import {arrivalSeconds} from './gangway.js?v=pesisir1';
-import {canvasOf,defaultLook,fieldSheet,standingIllustration,palettes} from './appearance.js?v=dek1';
-import {arrivalShot} from './port.js?v=pesisir1';
+import {arrivalSeconds,slipStart,waterImpact} from './gangway.js?v=dermaga2';
+import {canvasOf,defaultLook,fieldSheet,standingIllustration,palettes} from './appearance.js?v=dermaga2';
+import {arrivalShot} from './port.js?v=dermaga2';
 const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
 const button=(label,fn)=>{const b=make('button',label);b.type='button';b.onclick=fn;return b;};
 const names={hair:['Kastanye','Hitam','Madu','Pirang','Mawar','Ungu','Toska','Perak'],coat:['Cokelat','Laut','Bata','Lumut','Nila','Plum','Pasir','Krem'],trousers:['Kopi','Dongker','Arang','Zaitun','Tanah','Ungu','Batu','Gading'],scarf:['Hijau daun','Merah','Kunyit','Pirus','Biru','Mawar','Krem','Arang'],skin:['Sawo muda','Terang','Keemasan','Sawo matang','Tembaga','Cokelat tua']};
@@ -174,7 +174,13 @@ export function playArrival(game,scene,hero,land){
  const background=canvasOf(scene.width,scene.height);
  background.getContext('2d').putImageData(new ImageData(scene.pixels,scene.width,scene.height),0,0);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,seconds=reduced?7:arrivalSeconds;
+ let skid=false,splash=false;
  const shots=[[0,.27,'Feri Cakrawala mendekati tambatan.'],[.27,.56,'Tali ditambatkan dan penumpang turun.'],[.56,1,'Kamu turun dan berjalan ke pelataran dermaga.']]
-   .map(([start,end,description])=>({description,duration:(end-start)*seconds,draw:(c,t)=>arrivalShot(c,background,hero,(start+(end-start)*t)*seconds,reduced)}));
+   .map(([start,end,description])=>({description,duration:(end-start)*seconds,draw:(c,t)=>{
+     const progress=start+(end-start)*t,walk=(progress-.31)/.67;
+     if(!skid&&walk>=slipStart){skid=true;cue('pier-skid',{volume:.48});}
+     if(!splash&&walk>=waterImpact){splash=true;cue('pier-splash',{volume:.65});}
+     return arrivalShot(c,background,hero,progress*seconds,reduced);
+   }}));
  return playScene(game,shots,land);
 }

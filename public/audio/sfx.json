@@ -232,5 +232,19 @@
       "/audio/sfx/step-earth-2.wav",
       "/audio/sfx/step-earth-3.wav"
     ]
+  },
+  {
+    "id": "pier-skid",
+    "name": "Terpeleset di titian",
+    "context": "Sepatu penumpang kehilangan pijakan saat turun dari feri",
+    "duration": 0.28,
+    "src": "/audio/sfx/pier-skid.wav"
+  },
+  {
+    "id": "pier-splash",
+    "name": "Cipratan di dermaga",
+    "context": "Penumpang jatuh ke air di samping tambatan",
+    "duration": 0.84,
+    "src": "/audio/sfx/pier-splash.wav"
   }
 ]

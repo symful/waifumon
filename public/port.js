@@ -1,4 +1,4 @@
-import {passengerState,arrivalSeconds} from './gangway.js?v=pesisir1';
+import {passengerState,arrivalSeconds,slipPose} from './gangway.js?v=dermaga2';
 import {motionView} from './motion-heading.js?v=pesisir1';
 import {fleet,sailing,berth} from './dock-schedule.js?v=pesisir1';
 
@@ -56,7 +56,10 @@ function actor(c,style,pose,custom){
   const img=custom||islanders;if(!img)return;
   const {row,mirror}=motionView(pose.dx,pose.dy);
   const frame=pose.walking?1+Math.floor(pose.stride*8)%8:0;
-  c.save();c.globalAlpha*=pose.alpha;c.translate(Math.round(pose.x),Math.round(pose.y));
+  c.save();
+  if(pose.waterline!=null){c.beginPath();c.rect(pose.x-45,pose.waterline-70,90,70);c.clip();}
+  c.globalAlpha*=pose.alpha;c.translate(Math.round(pose.x),Math.round(pose.y));
+  if(pose.rotation)c.rotate(pose.rotation);
   c.scale(mirror?-pose.scale:pose.scale,pose.scale);
   c.drawImage(img,frame*40,((custom?0:style)*5+row)*32,40,32,-20,-28,40,32);c.restore();
 }
@@ -70,7 +73,8 @@ function vessel(c,boat,x,y,time){
 function people(c,boat,count,progress,boarding,boatOffset,hero,ambient=false,slot=0){
   const poses=[];
   for(let i=0;i<count;i++){
-    const p=passengerState(boat,count,i,progress,boarding);
+    const stumble=!ambient&&hero&&i===count-2?slipPose(boat,progress):null;
+    const p=stumble||passengerState(boat,count,i,progress,boarding);
     if(!p)continue;
     p.x+=boatOffset;
     if(ambient&&p.y<26*8+12){
@@ -83,9 +87,35 @@ function people(c,boat,count,progress,boarding,boatOffset,hero,ambient=false,slo
   }
   const base=(slot*7+boat.kind*3+(boarding?11:0))%30;
   const styles=[12,2,24,8,18].map(offset=>(base+offset+30)%30);
-  for(const {i,p} of poses.sort((a,b)=>a.p.y-b.p.y))actor(c,styles[i],p,i===4?hero:null);
+  for(const {i,p} of poses.sort((a,b)=>a.p.y-b.p.y)){
+    actor(c,styles[i],p,i===4?hero:null);
+    if(p.splashAge>=0)paintSplash(c,p);
+  }
 }
 
+function paintSplash(c,p){
+  const t=p.splashAge;
+  if(t<.13){
+    c.save();c.translate(p.impactX,p.impactY);
+    for(let ring=0;ring<2;ring++){
+      const f=(t-ring*.021)/.11;if(f<=0||f>=1)continue;
+      c.globalAlpha=1-f;c.strokeStyle=ring?'#f4fff0':'#c0f3ed';c.lineWidth=1.5;
+      c.beginPath();c.ellipse(0,0,3+f*22,1.8+f*7,0,0,Math.PI*2);c.stroke();
+    }
+    const spray=t/.087;
+    if(spray<1)for(let i=0;i<15;i++){
+      const speed=10+(i*17%19),dx=(i-7)/7*speed;
+      const rise=16+(i*11%19);
+      c.fillStyle=i%3?'#f0fff1':'#8ed4de';
+      c.fillRect(Math.round(dx*spray),Math.round(-rise*4*spray*(1-spray)),i%3?2:3,2+Math.round((1-spray)*2));
+    }
+    c.restore();
+  }
+  if(p.waterline!=null&&t>.028){
+    c.fillStyle='#a8ded8';c.fillRect(Math.round(p.x)-7,Math.round(p.waterline),4,1);
+    c.fillRect(Math.round(p.x)+3,Math.round(p.waterline+1),5,1);
+  }
+}
 function walkway(c){c.fillStyle='#5c4234';c.fillRect(center-5,quay-1,10,18);c.fillStyle='#d5ac73';c.fillRect(center-4,quay-2,8,18);for(let i=1;i<16;i+=4){c.fillStyle='#96704e';c.fillRect(center-4,quay+i,8,1);}}
 function moored(c,t){
   vessel(c,fleet[1],17*8+56,43*8+15,t);

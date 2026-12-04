@@ -51,3 +51,23 @@ export function passengerState(boat,count,index,progress,boarding=false){
    stride:d/20,atPlaza:time>=r.end};
 }
 
+
+// The fourth passenger slips just as their feet leave the gangplank.
+export const slipStart=.485,waterImpact=.565;
+export function slipPose(boat,progress){
+ if(progress<slipStart)return null;
+ const foot=passengerState(boat,5,3,slipStart),age=progress-slipStart;
+ const fall=clamp(age/(waterImpact-slipStart));
+ const splashAge=progress-waterImpact;
+ if(fall<1){
+   return {...foot,x:foot.x-39*fall*fall,y:foot.y+7*fall-12*Math.sin(Math.PI*fall),rotation:-1.37*fall,
+     splashAge,walking:false,waterline:null};
+ }
+ const swim=clamp((splashAge-.052)/.20),head=clamp((splashAge-.012)/.035);
+ const x=foot.x-39+16*swim,y=foot.y+7-34*swim;
+ const climb=clamp((splashAge-.26)/.068);
+ const onward=Math.max(0,splashAge-.328);
+ return {...foot,x:x+16*climb,y:y+(1-head)*15-4*climb-360*onward+Math.sin(swim*19)*1.2,
+   dx:climb===1?0:1,dy:climb===1?-1:0,walking:climb===1,stride:onward*25,
+   rotation:0,waterline:climb<1?y-11+17*climb:null,splashAge,impactX:foot.x-39,impactY:foot.y+7};
+}
