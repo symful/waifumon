@@ -1,5 +1,5 @@
 import {layout} from './terrain.js?v=pesisir1';
-import {paint,resources} from './landscape.js?v=pesisir1';
+import {paint,resources} from './landscape.js?v=dermaga2';
 export {layout,interaction,outward,playerAt} from './terrain.js?v=pesisir1';
 
 async function spriteBytes(url){

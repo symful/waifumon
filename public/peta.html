@@ -5,7 +5,7 @@
  .approach{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;gap:13px;margin-bottom:10px}.approach .compass{margin:0}.approach button{position:relative;border:1px solid #8a8577;background:#e4dfd0;padding:4px;font:700 12px monospace}.approach button:after{content:"";position:absolute;top:100%;left:50%;height:12px;border-left:2px dotted #827b69}#floors button+button:before{content:"↔ ";color:#6f7d6d} .place canvas{aspect-ratio:1.65;object-fit:cover}.layout{grid-template-columns:1.8fr 1fr}.approach{grid-template-columns:repeat(5,1fr)}#cave-mouth{grid-column:3}@media(max-width:740px){.layout{grid-template-columns:1fr}main{padding:12px}.place span{font-size:10px;padding:3px}#archipelago{gap:5px}}</style><script src="/game-pointer.js"></script></head><body><main><header><h1>Kepulauan Kaldera</h1><a href="/">Mainkan →</a></header>
 <p id="error" role="alert"></p><div class="layout"><section aria-label="Denah kawasan"><div class="approach"><p class="compass">↑ UTARA</p></div><div id="archipelago"></div><div class="cave"><h3>Gua Prisma · pintu masuk di Hutan Rimbun</h3><div class="links" id="floors"></div></div></section><section class="detail" aria-live="polite"><h2 id="name"></h2><canvas id="preview" width="240" height="160"></canvas><p id="landmark"></p><p id="trainers"></p><div class="links" id="routes"></div></section></div></main>
 <script type="module">
-import {loadWorld} from './world.js?v=pesisir1';
+import {loadWorld} from './world.js?v=dermaga2';
 import {showChart,chartRegion} from './sea-chart.js?v=pesisir1';
 import {dailyTrainers,residentsAt} from './schedules.js';
 const $=id=>document.getElementById(id);

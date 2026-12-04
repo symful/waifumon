@@ -1,8 +1,8 @@
 import {continueConversation} from './dialogue-stories.js?v=emotes1';
 const portraitRevision=new URL(import.meta.url).search;
 function portraitUrl(actor,mood){
-  if(actor.customPortrait)return actor.customPortrait;
-  const path=mood?'expressions/'+actor.portrait+'/'+mood:actor.portrait;
+  if(actor.customPortrait&&!mood)return actor.customPortrait;
+  const path=mood?'expressions/'+(actor.expressionSet||actor.portrait)+'/'+mood:actor.portrait;
   return '/art/dialogue/'+path+'.webp'+portraitRevision;
 }
 export function createDialogue(element,{onLine,onClose}) {
@@ -17,20 +17,24 @@ export function createDialogue(element,{onLine,onClose}) {
   const visits=new Map();
   const loaded=new Map();
 
-  function loadPortrait(url){
-    if(!loaded.has(url)){
-      const image=new Image();
-      image.src=url;
-      loaded.set(url,image.decode().then(()=>image).catch(()=>null));
+  function loadPortrait(actor,mood){
+    const url=portraitUrl(actor,mood);
+    const key=actor.moodPortrait&&mood?'mc/'+mood:url;
+    if(!loaded.has(key)){
+      const source=mood&&actor.moodPortrait?actor.moodPortrait(mood):url;
+      const result=Promise.resolve(source).then(async src=>{
+        const image=new Image();image.src=src;await image.decode();return image;
+      }).catch(()=>null);
+      loaded.set(key,result);
     }
-    return loaded.get(url);
+    return loaded.get(key);
   }
   function setPortrait(figure,actor,mood){
     const url=portraitUrl(actor,mood);
     figure.dataset.expression=mood||'neutral';
+    if(figure.dataset.request===url)return;
     figure.dataset.request=url;
-    if(figure.firstChild.getAttribute('src')===url)return;
-    loadPortrait(url).then(image=>{
+    loadPortrait(actor,mood).then(image=>{
       if(figure.dataset.request!==url||figure.parentNode!==stage)return;
       if(!image){figure.firstChild.src=portraitUrl(actor);return;}
       const nextImage=image.cloneNode();nextImage.alt='';
@@ -59,8 +63,8 @@ export function createDialogue(element,{onLine,onClose}) {
     });
     const upcoming=scene.lines[line+1];
     if(upcoming){
-      loadPortrait(portraitUrl(scene.cast[upcoming[0]],upcoming[3]));
-      if(upcoming[4])loadPortrait(portraitUrl(scene.cast[upcoming[1]],upcoming[4]));
+      loadPortrait(scene.cast[upcoming[0]],upcoming[3]);
+      if(upcoming[4])loadPortrait(scene.cast[upcoming[1]],upcoming[4]);
     }
     name.textContent=actor.name;
     hearts.hidden=actor.hearts===undefined;
@@ -80,7 +84,7 @@ export function createDialogue(element,{onLine,onClose}) {
     if(last)for(const choice of choices){
       const button=document.createElement('button');
       button.type='button';button.textContent=choice.label;
-      button.onclick=()=>{close();choice.run();};
+      button.onclick=()=>{close(choice.keepCast===true);choice.run();};
       actions.append(button);
     }
     if(last&&firstPartner){
@@ -96,12 +100,12 @@ export function createDialogue(element,{onLine,onClose}) {
     if(line+1===scene.lines.length)close();
     else {line++;present();}
   }
-  function close(){
+  function close(keepCast=false){
     if(!element.open)return;
     element.close();
     element.closest('#game').classList.remove('in-dialogue');
     stage.replaceChildren();actions.replaceChildren();
-    scene=null;choices=[];loaded.clear();onClose();
+    scene=null;choices=[];loaded.clear();onClose(keepCast===true);
   }
   function open(conversation,options=[]){
     if(element.open)return;

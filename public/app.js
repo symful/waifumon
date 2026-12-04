@@ -1,15 +1,15 @@
 import {chartRegion,showChart} from './sea-chart.js';
-import {loadPort,traffic} from './port.js?v=pesisir1';
+import {loadPort,traffic} from './port.js?v=dermaga2';
 import {sailing} from './dock-schedule.js?v=pesisir1';
-import {fieldSheet,dialogueBust,original} from './appearance.js?v=dek1';
-import {makePassport,playArrival} from './voyage.js?v=dek1';
+import {fieldSheet,dialogueBust} from './appearance.js?v=dermaga2';
+import {makePassport,playArrival} from './voyage.js?v=dermaga2';
 import {giftShelf,trainerDex} from './trainer-album.js?v=layartimur1';
-import {loadWorld, interaction, outward, playerAt} from './world.js?v=pesisir1';
-import {drawField, clearField, battlePanel,setMegaArt} from './battle.js?v=dek1';
+import {loadWorld, interaction, outward, playerAt} from './world.js?v=dermaga2';
+import {drawField, clearField, battlePanel,setMegaArt} from './battle.js?v=dermaga2';
 import {accountEndpoint,lockAccount,setRegistration} from './entry.js';
 import {fieldKeyboard} from './field-input.js';
 import {syncClock,clockReading,clockOrigin,clockMinutes} from './world-clock.js?v=cast1';
-import {worldCast,sampleSpan} from './journeys.js?v=pesisir1';
+import {worldCast,sampleSpan} from './journeys.js?v=dermaga2';
 import {createControls} from './keybinds.js';
 import {loadSleepingAtlas,furnishedPixels} from './sleepers.js?v=journey1';
 import {drawNightLights} from './town-art.js';
@@ -19,8 +19,8 @@ import {speciesPicker,fieldGuide} from './field-guide.js';
 import {switchScene} from './transitions.js';
 import {cue,playTheme,levels,setLevels,countStride,resetStride,footsteps,indexMoves} from './game-audio.js';
 import {themeFor,surfaceFor,travelCue} from './soundscape.js?v=layartimur1';
-import {createDialogue} from './dialogue.js?v=layartimur1';
-import {playerSpeaker,trainerSpeaker,trainerConversation,residentConversation,clerkConversation} from './dialogue-content.js?v=pesisir1';
+import {createDialogue} from './dialogue.js?v=dermaga2';
+import {playerSpeaker,trainerSpeaker,trainerConversation,residentConversation,clerkConversation} from './dialogue-content.js?v=dermaga2';
 
 const $ = id => document.getElementById(id);
 const canvas=$('gba'), ctx=canvas.getContext('2d'), panel=$('panel');
@@ -30,7 +30,8 @@ function mcSpeaker(){
  const actor=playerSpeaker(identity.nickname,state.profile.avatar||0);
  if(!state.profile.avatar){
    actor.portrait='trainer-15';
-   if(!original(identity.look))actor.customPortrait=heroPortrait;
+   actor.customPortrait=heroPortrait;
+   actor.moodPortrait=async mood=>(await dialogueBust(identity.look,mood)).toDataURL('image/webp');
  }
  return actor;
 }
@@ -54,7 +55,7 @@ const heldDirections=new Map();
 let talking=null,meeting=Promise.resolve(),bedFrame=null;
 const dialogue=createDialogue($('dialogue'),{
   onLine:()=>cue('dialogue'),
-  onClose:()=>{if(talking){cast.end(clockMinutes());talking=null;engine.face_speaker(-1);}mask=0;$('interact').focus({preventScroll:true});},
+  onClose:keepCast=>{if(!keepCast)releaseSpeakers();mask=0;$('interact').focus({preventScroll:true});},
 });
 const arenaStyle=new URLSearchParams(location.search).get('visual');
 const traces={
@@ -95,7 +96,7 @@ function accept(s){
   const changed=JSON.stringify(s)!==JSON.stringify(state);
   if(state&&s.battle&&state.battle?.id!==s.battle.id)cue('encounter');
   if(state?.battle?.id!==s.battle?.id){clearTimeout(noticeTimer);$('notice').textContent='';}
-  if(s.battle||s.league){dialogue.close();counterMenu=null;menuOpen=false;tab='field';fieldOptions=null;keyboardSequence?.reset();}
+  if(s.battle||s.league){dialogue.close();releaseSpeakers();giftTarget=null;counterMenu=null;menuOpen=false;tab='field';fieldOptions=null;keyboardSequence?.reset();}
   state=s;
   if(changed){selected=[...s.profile.team];render();}
 }
@@ -174,14 +175,19 @@ function updateCast(now){
   cast.place(engine,scene,now);
   engine.face_speaker(talking===null?-1:scene.slots.findIndex(v=>talking==='clerk'?v===null:v?.actor===talking));
 }
-function faceSlot(slot){
+function releaseSpeakers(){
+  if(talking===null)return;
+  cast.end(clockMinutes());talking=null;engine.face_speaker(-1);
+}
+function faceSlot(slot,guest=false){
   if(slot<0)return;
-  talking=scene.slots[slot]?.actor||'clerk';
-  if(talking!=='clerk'){
-    const now=clockMinutes(),actor=scene.slots[slot],position=sampleSpan(cast.data,talking,actor.span,cast.local(talking,now));
-    cast.begin(talking,now,Math.atan2(engine.get_pos_y()-(position.y*8-9),engine.get_pos_x()-(position.x*8-4)));
+  const person=scene.slots[slot]?.actor;
+  if(!guest)talking=person||'clerk';
+  if(person){
+    const now=clockMinutes(),actor=scene.slots[slot],position=sampleSpan(cast.data,person,actor.span,cast.local(person,now));
+    cast.begin(person,now,Math.atan2(engine.get_pos_y()-(position.y*8-9),engine.get_pos_x()-(position.x*8-4)));
   }
-  engine.face_speaker(slot);
+  if(!guest)engine.face_speaker(slot);
 }
 function tickClock(){
   if(!state||!scene)return;
@@ -632,7 +638,8 @@ $('save').onclick=async()=>{if(busy)return;busy=true;$('save').disabled=true;try
 function toggleMenu(open,nextTab='field',sound){
   if(inScene||dialogue.active||state.battle||state.league)return;
   bindings.cancel();$('start-menu').title='Menu · '+bindings.label('menu');
-  if(!open){counterMenu=null;giftTarget=null;}
+  if(giftTarget!=null&&(!open||nextTab!=='give')){releaseSpeakers();giftTarget=null;}
+  if(!open)counterMenu=null;
   cue(sound===undefined?(open?(menuOpen?'select':'menu-open'):'menu-close'):sound);
   fieldOptions=null;keyboardSequence?.reset();
   menuOpen=open;tab=open?nextTab:'field';mask=0;render();
@@ -654,6 +661,7 @@ async function chooseOption(choice,value,trainer){
   try{
     const result=await api('/api/field-input',{ticket:fieldOptions.ticket,choice,value,trainer});
     if(fieldOptions?.affection)fieldOptions.affection.levels=result.state.profile.affection;
+    if(result.visited)for(const id of result.visited)visited.add(chartRegion(world.data,id));
     if(result.clock){cast.reset();clockRevision++;syncClock(result.clock);tickClock();}
     if(result.arrival)await switchScene(screen,'travel',()=>{
       loadArea(...result.arrival);walked=0;nextEncounter=120;previousNpc=-1;toggleMenu(false,'field','teleport');
@@ -691,7 +699,8 @@ function speak({slot,npc,resident,service}){
   const partner=id===2?10:id===10?2:-1;
   const other=scene.patrols.findIndex(path=>path[0]===partner);
   const guest=other>=0&&engine.can_join_dialogue(npc,other)?speaker(partner):null;
-  dialogue.open(trainerConversation(player,speaker(id),guest),[{label:'Beri hadiah',run:()=>{giftTarget=id;toggleMenu(true,'give','select');}},...[1,2].map(format=>({
+  if(guest)faceSlot(other,true);
+  dialogue.open(trainerConversation(player,speaker(id),guest),[{label:'Beri hadiah',keepCast:true,run:()=>{giftTarget=id;toggleMenu(true,'give','select');}},...[1,2].map(format=>({
     label:format===1?'Tantang · 1 lawan 1':'Tantang · 2 lawan 2',
     run:()=>{mode=format;send({op:'encounter',kind:'trainer',format,npc,trainer:id});},
   }))]);
@@ -713,7 +722,7 @@ $('fullscreen').onclick=async()=>{
 };
 document.addEventListener('fullscreenchange',()=>$('fullscreen').setAttribute('aria-label',document.fullscreenElement?'Keluar layar penuh':'Aktifkan layar penuh'));
 new ResizeObserver(()=>screen.style.setProperty('--command-h',(menu.offsetHeight+12)+'px')).observe(menu);
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{bindings.cancel();tab=b.dataset.tab;mask=0;selected=[...state.profile.team];render();cue('select');});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(giftTarget!=null){releaseSpeakers();giftTarget=null;}bindings.cancel();tab=b.dataset.tab;mask=0;selected=[...state.profile.team];render();cue('select');});
 window.addEventListener('keydown',e=>{
   if(inScene){e.preventDefault();return;}
   if(!engine||bindings.captureKey(e)||e.altKey||e.ctrlKey||e.metaKey)return;

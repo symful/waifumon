@@ -44,9 +44,10 @@ export function dayStops(actor,minutes){
 }
 export function worldCast(data){
   const views=new WeakMap(),delays=new Map();
-  let talking=null;
+  const conversations=new Map(),lastPlaced=new WeakMap();
   function local(actor,now){
-    if(talking?.actor===actor)return talking.at;
+    const held=conversations.get(actor);
+    if(held)return held.at;
     const delayed=delays.get(actor);
     if(!delayed)return now;
     if(now<delayed.start)return delayed.at;
@@ -62,9 +63,21 @@ export function worldCast(data){
     return views.get(span);
   }
   return {
-    data,local,begin(actor,now,angle){if(actor)talking={actor,at:local(actor,now),angle};},
-    end(now){if(talking){const start=now+(talking.angle==null?0:.18);delays.set(talking.actor,{start,at:talking.at,angle:talking.angle,lag:Math.max(0,start-talking.at)});talking=null;}},
-    reset(){talking=null;delays.clear();},
+    data,local,
+    begin(actor,now,angle){
+      if(!actor||conversations.has(actor))return;
+      // Pin the frame the player actually approached, even at an area or midnight boundary.
+      const at=lastPlaced.get(actor)??local(actor,now);
+      conversations.set(actor,{at,angle});
+    },
+    end(now){
+      for(const [actor,{at,angle}] of conversations){
+        const start=now+(angle==null?0:.18);
+        delays.set(actor,{start,at,angle,lag:Math.max(0,start-at)});
+      }
+      conversations.clear();
+    },
+    reset(){conversations.clear();delays.clear();},
     at(actor,now){return spanAt(actor,local(actor,now));},
     area(base,schedule,phase,now,previous){
       const trainers=[],residents=[];let bedroom=null;
@@ -85,18 +98,23 @@ export function worldCast(data){
     place(engine,scene,now){
       scene.slots.forEach((v,i)=>{
         if(!v)return;
-        const p=sampleSpan(data,v.actor,v.span,local(v.actor,now));
+        const at=local(v.actor,now),p=sampleSpan(data,v.actor,v.span,at);
+        lastPlaced.set(v.actor,at);
+        const held=conversations.get(v.actor),resting=!p.walking&&!p.pivoting;
         const delay=delays.get(v.actor),turning=delay&&now<delay.start;
-        if(turning){
+        if(held){
+          if(held.angle!=null){p.dx=Math.cos(held.angle);p.dy=Math.sin(held.angle);}
+          p.walking=false;p.pivoting=false;
+        }else if(turning){
           const heading=turnAngle(delay.angle,Math.atan2(p.dy,p.dx),1-(delay.start-now)/.18);
           p.dx=Math.cos(heading);p.dy=Math.sin(heading);p.walking=false;
         }
         engine.place_scheduled_actor(i,p.x,p.y,p.dx,p.dy,p.stride,p.walking);
         if(scene.area.type==='terminal'){
-          const sitting=v.actor.style>=8&&!p.walking&&!p.pivoting&&scene.area.fixtures.some(([kind,x,y])=>kind==='bench'&&Math.abs(x-p.x)<=2&&y+1===p.y);
+          const sitting=v.actor.style>=8&&resting&&scene.area.fixtures.some(([kind,x,y])=>kind==='bench'&&Math.abs(x-p.x)<=2&&y+1===p.y);
           engine.set_actor_seated(i,sitting);
         }
-        engine.set_actor_working(i,(v.actor.name==='Nenek Rumi'||!turning&&!p.pivoting)&&!p.walking&&['work','errand','round'].includes(v.span.pose));
+        engine.set_actor_working(i,(v.actor.name==='Nenek Rumi'||!turning)&&resting&&['work','errand','round'].includes(v.span.pose));
       });
     }
   };

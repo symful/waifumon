@@ -78,9 +78,19 @@ export function residentConversation(player,resident) {
   const [portrait,greeting]=residentVoices[resident.name] ??
     [([3,4,5,6,7,8,9,10][resident.path[0]]??[6,7,5,3,7][Math.floor((resident.path[0]-8)/6)]),'Sedang apa hari ini?'];
   const actor={name:resident.name,portrait:'town-'+portrait};
-  if(resident.path[0]>=8)actor.customPortrait='/art/port/residents/'+(resident.path[0]-8)+'.webp';
+  if(resident.path[0]>=8){
+    const id=resident.path[0]-8;
+    actor.customPortrait='/art/port/residents/'+id+'.webp';
+    actor.expressionSet='resident-'+id;
+  }
+  const words=resident.line.toLowerCase();
+  const mood=/terbang|tertinggal|hampir|itu kapal kita/.test(words)?'surprise'
+    :/bangku|istirahat|teduh/.test(words)&&!/pukul|jadwal/.test(words)?'relief'
+    :/lihat|lewat|papan|loket|pukul|arah|tambatan|sebelah/.test(words)?'point'
+    :/siap|menjaga|periksa|mengikat|menghitung/.test(words)?'resolve'
+    :/senang|matang|bermain/.test(words)?'laugh':residentMood[portrait];
   return {cast:[player,actor],
-    lines:[[0,1,greeting,'wave'],[1,0,resident.line,residentMood[portrait]]]};
+    lines:[[0,1,greeting,'wave','relief'],[1,0,resident.line,mood,mood==='surprise'?'surprise':'think']]};
 }
 export function clerkConversation(player,service,clerk) {
   const [portrait,greeting]=staffGreetings[service];
