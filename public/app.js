@@ -384,7 +384,7 @@ function leaguePanel(){
 function affectionForm(settings){
   const form=node('form');
   form.setAttribute('aria-label','Atur affection');
-  const trainerLabel=node('label','Karakter');
+  const trainerLabel=node('label','Atur affection per trainer');
   const trainer=node('select');
   trainer.name='trainer';
   for(const [id,name] of settings.trainers)trainer.add(new Option(name,id));
@@ -435,6 +435,7 @@ function render(){
     if(fieldOptions){
       panel.append(node('h2',fieldOptions.title));
       const list=node('div',undefined,'field-options');
+      if(fieldOptions.affection)list.append(affectionForm(fieldOptions.affection));
       for(const [id,label,spec] of fieldOptions.options){
         if(!spec){list.append(button(label,()=>chooseOption(id)));continue;}
         const form=node('form'),caption=node('label',label);
@@ -447,7 +448,6 @@ function render(){
           chooseOption(id,spec==='time'?hour*60+min:Number(input.value));
         };list.append(form);
       }
-      if(fieldOptions.affection)list.append(affectionForm(fieldOptions.affection));
       panel.append(list);
     }else if(state.league) bracket(state.league);
     else if(tab==='team')teamPanel();

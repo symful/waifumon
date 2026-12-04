@@ -396,6 +396,16 @@ pub fn field_choice(
                 world().trainers[id].0
             )
         }
+        8 => {
+            for present in gifts() {
+                let count = p.quantity_mut(&present.id);
+                *count = (*count).max(99);
+            }
+            format!(
+                "Semua {} jenis hadiah sudah tersedia di tas.",
+                gifts().len()
+            )
+        }
         _ => return bad("Pilihan tidak tersedia."),
     };
     save(db, uid, &p)?;
@@ -1155,6 +1165,42 @@ mod tests {
             profile(&db, 1).ok().unwrap().affection,
             BTreeMap::from([(1, 2)])
         );
+    }
+    #[test]
+    fn all_gifts_refills_only_the_current_bag_without_reducing_existing_stock() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch(include_str!("../../migrations/01_init.sql"))
+            .unwrap();
+        db.execute_batch(include_str!("../../migrations/02_add_stats.sql"))
+            .unwrap();
+        for uid in [1, 2] {
+            db.execute(
+                "INSERT INTO users(id,username,password_hash) VALUES(?1,?1,'')",
+                [uid],
+            )
+            .unwrap();
+            db.execute("INSERT INTO player_saves(user_id) VALUES(?1)", [uid])
+                .unwrap();
+        }
+        let mut before = profile(&db, 1).ok().unwrap();
+        before.bag.insert(gifts()[0].id.clone(), 120);
+        before.bag.insert("ether".into(), 3);
+        before.affection.insert(13, 2);
+        assert!(save(&db, 1, &before).is_ok());
+        for _ in 0..2 {
+            assert!(field_choice(&db, 1, 8, None, None).is_ok());
+            let after = profile(&db, 1).ok().unwrap();
+            for present in gifts() {
+                assert_eq!(
+                    after.quantity(&present.id),
+                    before.quantity(&present.id).max(99)
+                );
+            }
+            assert_eq!(after.quantity("ether"), 3);
+            assert_eq!(after.coins, before.coins);
+            assert_eq!(after.affection, before.affection);
+        }
+        assert!(profile(&db, 2).ok().unwrap().bag.is_empty());
     }
     #[test]
     fn old_sightings_are_personal_and_do_not_replace_ownership() {
