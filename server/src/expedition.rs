@@ -378,6 +378,9 @@ fn profile(db: &Connection, id: i64) -> ResultGame<Profile> {
         )
         .map_err(internal_error)?,
     )?;
+    if p.avatar==15 {p.avatar=0;}
+    p.unlocked.retain(|id|*id!=15);
+    p.affection.remove(&15);
     if p.aruna && !p.unlocked.contains(&1) {
         p.unlocked.push(1);
     }
