@@ -12,7 +12,7 @@ import {speciesPicker,fieldGuide} from './field-guide.js';
 import {switchScene} from './transitions.js';
 import {cue,playTheme,levels,setLevels,countStride,resetStride,footsteps,indexMoves} from './game-audio.js';
 import {themeFor,surfaceFor,travelCue} from './soundscape.js';
-import {createDialogue} from './dialogue.js';
+import {createDialogue} from './dialogue.js?v=portraits2';
 import {playerSpeaker,trainerSpeaker,trainerConversation,residentConversation,clerkConversation} from './dialogue-content.js';
 
 const $ = id => document.getElementById(id);

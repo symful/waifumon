@@ -1,3 +1,4 @@
+const portraitRevision=new URL(import.meta.url).search;
 // A line stores the indices of its speaker and addressee, then the spoken text.
 export function createDialogue(element,{onLine,onClose}) {
   const stage=element.querySelector('.dialogue-cast');
@@ -58,7 +59,8 @@ export function createDialogue(element,{onLine,onClose}) {
     stage.replaceChildren(...scene.cast.map(actor=>{
       const figure=document.createElement('div');
       const img=document.createElement('img');
-      img.src='/art/dialogue/'+actor.portrait+'.webp';img.alt='';
+      img.src='/art/dialogue/'+actor.portrait+'.webp'+portraitRevision;img.alt='';
+      figure.dataset.portrait=actor.portrait;
       figure.className='dialogue-portrait';figure.append(img);
       return figure;
     }));
