@@ -1,6 +1,10 @@
-import {giftShelf,trainerDex} from './trainer-album.js?v=journey1';
-import {loadWorld, interaction, outward, playerAt} from './world.js?v=journey1';
-import {drawField, clearField, battlePanel,setMegaArt} from './battle.js';
+import {loadPort,traffic} from './port.js';
+import {sailing} from './dock-schedule.js';
+import {fieldSheet,illustration,original} from './appearance.js';
+import {makePassport,playArrival} from './voyage.js';
+import {giftShelf,trainerDex} from './trainer-album.js?v=layartimur1';
+import {loadWorld, interaction, outward, playerAt} from './world.js?v=layartimur1';
+import {drawField, clearField, battlePanel,setMegaArt} from './battle.js?v=layartimur1';
 import {accountEndpoint,lockAccount,setRegistration} from './entry.js';
 import {fieldKeyboard} from './field-input.js';
 import {syncClock,clockReading,clockOrigin,clockMinutes} from './world-clock.js?v=cast1';
@@ -8,18 +12,26 @@ import {worldCast,sampleSpan} from './journeys.js';
 import {createControls} from './keybinds.js';
 import {loadSleepingAtlas,furnishedPixels} from './sleepers.js?v=journey1';
 import {drawNightLights} from './town-art.js';
-import {battleBackdrop} from './arenas.js?v=cast1';
+import {battleBackdrop} from './arenas.js?v=layartimur1';
 import {encounterTile} from './habitat.js';
 import {speciesPicker,fieldGuide} from './field-guide.js';
 import {switchScene} from './transitions.js';
 import {cue,playTheme,levels,setLevels,countStride,resetStride,footsteps,indexMoves} from './game-audio.js';
-import {themeFor,surfaceFor,travelCue} from './soundscape.js?v=cast1';
-import {createDialogue} from './dialogue.js?v=emotes1';
-import {playerSpeaker,trainerSpeaker,trainerConversation,residentConversation,clerkConversation} from './dialogue-content.js?v=emotes1';
+import {themeFor,surfaceFor,travelCue} from './soundscape.js?v=layartimur1';
+import {createDialogue} from './dialogue.js?v=layartimur1';
+import {playerSpeaker,trainerSpeaker,trainerConversation,residentConversation,clerkConversation} from './dialogue-content.js?v=layartimur1';
 
 const $ = id => document.getElementById(id);
 const canvas=$('gba'), ctx=canvas.getContext('2d'), panel=$('panel');
-let world, scene;
+let world, scene, identity,heroPortrait,heroIcon, inScene=false;
+function mcSpeaker(){
+ const actor=playerSpeaker(identity.nickname,state.profile.avatar||0);
+ if(!state.profile.avatar){
+   actor.portrait='trainer-15';
+   if(!original(identity.look))actor.customPortrait=heroPortrait;
+ }
+ return actor;
+}
 let stock=[],gifts=[],giftTarget=null,albumTrainer=1,refreshAlbum=null;
 let schedules,cast,sleepAtlas,phase,minute,clockRevision=0,clockSyncing=false;
 const areaName=id=>world.data.areas[id].name;
@@ -108,7 +120,7 @@ async function send(cmd){
     if(cmd.op==='give_gift'){
       const g=gifts.find(item=>item.id===cmd.item);
       const actor=trainerSpeaker(cmd.trainer,world.data.trainers[cmd.trainer][0],state.profile.affection);
-      const player=playerSpeaker($('player-name').textContent,state.profile.avatar);
+      const player=mcSpeaker();
       toggleMenu(false);
       faceSlot(scene.slots.findIndex(v=>v?.actor.trainer===cmd.trainer));
       dialogue.open({cast:[player,actor],lines:[
@@ -258,6 +270,7 @@ async function travel(exit,walking=false){
 function atlasPortrait(id){
   const icon=node('span',undefined,'trainer-portrait');
   icon.style.backgroundPosition='0px -'+(id*4*32*2)+'px';
+  if(id===0&&heroIcon){icon.style.backgroundImage='url('+heroIcon+')';icon.style.backgroundPosition='center';icon.style.backgroundSize='contain';}
   icon.setAttribute('aria-hidden','true');return icon;
 }
 function wardrobe(){
@@ -551,6 +564,7 @@ function loop(time){
       frameImage=new ImageData(new Uint8ClampedArray(memory.buffer,ptr,width*height*4),width,height);
     }
     ctx.putImageData(frameImage,0,0);
+    if(area===41)traffic(ctx,engine.camera_x(),engine.camera_y(),clockMinutes(),time);
     drawNightLights(ctx,scene,engine.camera_x(),engine.camera_y(),phase,time);
   }
   requestAnimationFrame(loop);
@@ -566,7 +580,16 @@ $('login-form').onsubmit=async e=>{
     if(endpoint==='/api/register')setRegistration(false);
     keyboardSequence=fieldKeyboard(data.field_input,openFieldOptions);
     const wasmVersion='2434355ab326';
-    const [mod,roster,game,atlas,dayPlans,journeyData,heads,items,stones,builds,giftCatalog]=await Promise.all([import(`./pkg/game_wasm.js?v=${wasmVersion}`),api('/roster.json'),api('/api/game'),loadWorld(true),api('/schedules.json'),api('/api/journeys'),loadSleepingAtlas(),api('/items.json'),api('/mega-stones.json'),api('/battle-data.json'),api('/gifts.json'),api('/api/clock').then(syncClock),api('/art/pokemon/mega/forms.json').then(setMegaArt)]);
+    const [mod,roster,game,atlas,dayPlans,journeyData,heads,items,stones,builds,giftCatalog,passport]=await Promise.all([import(`./pkg/game_wasm.js?v=${wasmVersion}`),api('/roster.json'),api('/api/game'),loadWorld(true),api('/schedules.json'),api('/api/journeys'),loadSleepingAtlas(),api('/items.json'),api('/mega-stones.json'),api('/battle-data.json'),api('/gifts.json'),api('/api/voyage'),loadPort(),api('/api/clock').then(syncClock),api('/art/pokemon/mega/forms.json').then(setMegaArt)]);
+    identity=passport;
+    if(identity.stage===0){
+      $('entry').hidden=true;
+      identity=await makePassport(identity,atlas.motionSprites,cmd=>api('/api/voyage',cmd));
+    }
+    const hero=fieldSheet(atlas.motionSprites,identity.look);
+    const icon=document.createElement('canvas');icon.width=40;icon.height=32;icon.getContext('2d').drawImage(hero.canvas,0,0,40,32,0,0,40,32);heroIcon=icon.toDataURL();
+    atlas.motionSprites.set(hero.bytes);atlas.sprites.set(fieldSheet(atlas.sprites,identity.look,true).bytes);
+    heroPortrait=(await illustration(identity.look)).toDataURL('image/webp');
     stock=[...items,...stones];gifts=giftCatalog;
     indexMoves(builds);
     schedules=dayPlans;cast=worldCast(journeyData);sleepAtlas=heads;
@@ -575,15 +598,22 @@ $('login-form').onsubmit=async e=>{
     engine=new mod.GameEngine(data.pos_x,data.pos_y);area=data.area;spotted=data.spotted_count;
     world=atlas;engine.set_trainer_atlas(world.sprites);engine.set_resident_atlas(world.residentSprites);engine.set_motion_atlas(world.motionSprites);
     if(arenaStyle==='forge')$('battlefield').style.backgroundImage="url('/art/forge/arena.png')";
-    loadArea(area,data.pos_x,data.pos_y);nextEncounter=130;
-    $('upass').value='';$('player-name').textContent=$('uname').value.trim();
-    $('entry').hidden=true;screen.hidden=false;document.body.classList.add('playing');resizeCamera();accept(game);tickClock();last=performance.now();requestAnimationFrame(loop);
-  }catch(e){$('login-error').textContent=e.message;}
+    inScene=identity.stage===1;
+    if(inScene){const [x,y]=playerAt(world.data.areas[41].spawn);loadArea(41,x,y);}else loadArea(area,data.pos_x,data.pos_y);
+    nextEncounter=130;
+    $('upass').value='';$('player-name').textContent=identity.nickname;
+    $('entry').hidden=true;screen.hidden=false;document.body.classList.add('playing');resizeCamera();accept(game);tickClock();
+    if(inScene){
+      await playArrival(screen,scene,hero.canvas,async()=>{identity=await api('/api/voyage',{op:'land'});syncClock(await api('/api/clock'));tickClock();});
+      inScene=false;mask=0;heldDirections.clear();$('interact').focus({preventScroll:true});
+    }
+    last=performance.now();requestAnimationFrame(loop);
+  }catch(e){inScene=false;$('passport').hidden=true;screen.hidden=true;$('entry').hidden=false;document.body.classList.remove('playing');$('login-error').textContent=e.message;}
   finally{lockAccount(false);}
 };
 $('save').onclick=async()=>{if(busy)return;busy=true;$('save').disabled=true;try{await save();cue('save');notice('Posisi dan statistik tersimpan di SQLite.');}catch(e){notice(e.message);}finally{busy=false;$('save').disabled=false;}};
 function toggleMenu(open,nextTab='field',sound){
-  if(dialogue.active||state.battle||state.league)return;
+  if(inScene||dialogue.active||state.battle||state.league)return;
   bindings.cancel();$('start-menu').title='Menu · '+bindings.label('menu');
   if(!open){counterMenu=null;giftTarget=null;}
   cue(sound===undefined?(open?(menuOpen?'select':'menu-open'):'menu-close'):sound);
@@ -593,10 +623,10 @@ function toggleMenu(open,nextTab='field',sound){
   else $('start-menu').focus({preventScroll:true});
 }
 async function openFieldOptions(sequence){
-  if(busy||dialogue.active||menuOpen||state.battle||state.league)return;
+  if(inScene||busy||dialogue.active||menuOpen||state.battle||state.league)return;
   try{
     const options=await api('/api/field-input',{sequence});
-    if(busy||dialogue.active||menuOpen||state.battle||state.league)return;
+    if(inScene||busy||dialogue.active||menuOpen||state.battle||state.league)return;
     fieldOptions=options;menuOpen=true;mask=0;render();cue('menu-open');
     panel.querySelector('button')?.focus({preventScroll:true});
   }catch{/* Unrecognized field input has no visible effect. */}
@@ -619,10 +649,18 @@ function forgetSign(){wildSign=null;engine?.mark_wild(-1,-1);}
 function nearSign(){return wildSign && encounterTile(scene.area.type,engine.terrain()) && Math.hypot(engine.get_pos_x()+8-wildSign.x,engine.get_pos_y()+13-wildSign.y)<=25;}
 function speak({slot,npc,resident,service}){
   mask=0;keyboardSequence?.reset();resetStride();
-  const player=playerSpeaker($('player-name').textContent,state.profile.avatar);
+  const player=mcSpeaker();
   if(service&&scene.area.selfService){counterMenu=service;toggleMenu(true,'field','select');return;}
   faceSlot(slot);
-  if(resident){dialogue.open(residentConversation(player,resident));return;}
+  if(resident){
+    let line=resident.line;
+    if(resident.name==='Bu Rini, petugas loket'){
+      const trip=sailing(clockMinutes()),m=((trip.departure%1440)+1440)%1440;
+      const hour=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+      line=trip.phase<34?trip.boat.name+' berangkat ke '+trip.boat.route+' pukul '+hour+'. Penumpang boleh menunggu di bangku dekat jendela.':'Kapal tadi sudah lepas tali. Kapal berikutnya adalah '+sailing(clockMinutes()+50).boat.name+'.';
+    }
+    dialogue.open(residentConversation(player,{...resident,line}));return;
+  }
   if(service){
     const label={shop:'Lihat barang',boutique:'Coba pakaian',hall:'Lihat liga'}[service];
     dialogue.open(clerkConversation(player,service,scene.area.clerk),[
@@ -642,7 +680,7 @@ function speak({slot,npc,resident,service}){
   }))]);
 }
 function interact(){
-  if(busy||dialogue.active||menuOpen||state.battle||state.league)return;
+  if(inScene||busy||dialogue.active||menuOpen||state.battle||state.league)return;
   const {exit,service,bed,npc,resident,slot}=mapContext();
   if(exit)travel(exit);
   else if(bed)toggleMenu(true);
@@ -660,6 +698,7 @@ document.addEventListener('fullscreenchange',()=>$('fullscreen').setAttribute('a
 new ResizeObserver(()=>screen.style.setProperty('--command-h',(menu.offsetHeight+12)+'px')).observe(menu);
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{bindings.cancel();tab=b.dataset.tab;mask=0;selected=[...state.profile.team];render();cue('select');});
 window.addEventListener('keydown',e=>{
+  if(inScene){e.preventDefault();return;}
   if(!engine||bindings.captureKey(e)||e.altKey||e.ctrlKey||e.metaKey)return;
   const action=bindings.action(e.code);
   if(dialogue.active){

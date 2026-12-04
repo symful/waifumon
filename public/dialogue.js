@@ -1,6 +1,7 @@
 import {continueConversation} from './dialogue-stories.js?v=emotes1';
 const portraitRevision=new URL(import.meta.url).search;
 function portraitUrl(actor,mood){
+  if(actor.customPortrait)return actor.customPortrait;
   const path=mood?'expressions/'+actor.portrait+'/'+mood:actor.portrait;
   return '/art/dialogue/'+path+'.webp'+portraitRevision;
 }

@@ -6,6 +6,8 @@ export const PROPS={
   falls:['land',0,.85],peak:['land',1,.95],arch:['land',2,.77],palm:['land',3,1],tidepool:['land',4,.6],wharf:['land',5,.68],hotspring:['land',6,.7],crop:['land',7,.63],banyan:['land',8,.95],blossom:['land',9,1],bridge:['land',10,.8],canopy:['land',11,.85],amber:['land',12,1],acacia:['land',13,.87],shrine:['land',14,.92],hedge:['land',15,.55]
 };
 export function shape(kind){
+  if(kind==='terminal')return ['port',4,.73];
+  if(kind.startsWith('stall'))return ['port',5,.76];
   if(kind.startsWith('relic'))return ['relics',Number(kind.slice(5)),1];
   if(kind.startsWith('civic'))return ['civic',Number(kind.slice(5)),.82];
   if(kind==='docklight')return ['docklight',0,23/16];
@@ -66,7 +68,7 @@ export function layout(world,id){
       const g=ground[i];tiles[i]=[1,10,11,20].includes(g)?1:g===19?0:g;
     }
     // Foliage follows groves, escarpments and dunes rather than wrapping every map in trees.
-    for(let y=2;!['cave','league'].includes(area.type)&&y<rows-1;y+=3)for(let x=2;x<cols-1;x+=3){
+    for(let y=2;!['cave','league','dock'].includes(area.type)&&y<rows-1;y+=3)for(let x=2;x<cols-1;x+=3){
       const n=hash(x,y,id+1),g=ground[y*cols+x];
       const density=area.type==='forest'?.7:area.type==='falls'?.48:area.type==='garden'?.18:area.type==='upland'?.12:.08;
       const grove=Math.sin(x*.13+y*.10)+Math.cos(y*.24-id)+Math.sin(x*.07-id*.8);

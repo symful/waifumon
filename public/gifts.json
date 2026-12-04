@@ -13,6 +13,6 @@
   {"id":"gift-gateau","name":"Pour la Justice","price":30,"trainer":12,"detail":"Kue khas Furina dari Fontaine, disajikan di atas piring biru berlis emas.","reply":"Pilihan yang sangat pantas! Duduklah. Pertunjukan kecil ini lebih enak dinikmati berdua."},
   {"id":"gift-lingkaran","name":"Buku Formula Lingkaran","price":28,"trainer":13,"detail":"Buku catatan dengan diagram lingkaran sihir, terinspirasi dari formula ciptaan Sienna.","reply":"Kau memperhatikan rumusnya. Lihat lingkaran terluar ini. Ada pembuktian yang ingin kutambahkan."},
   {"id":"gift-bunga-bulan","name":"Bunga Bulan Biru Pres","price":26,"trainer":14,"detail":"Setangkai blue-moon weed disimpan di antara halaman buku, seperti bunga yang disukai Himmel.","reply":"Himmel suka bunga ini. Warnanya masih sama seperti yang kuingat. Terima kasih."},
-  {"id":"gift-patok","name":"Penanda Jalur Kayu","price":22,"trainer":15,"detail":"Tanda panah dua sisi dengan tali hijau untuk perjalanan pergi dan pulang.","reply":"Ada tanda di kedua sisinya. Yang paling belakang pun bisa menemukan jalan pulang."},
+  {"id":"gift-patok","name":"Penanda Jalur Kayu","price":22,"trainer":0,"detail":"Tanda panah dua sisi dengan tali hijau untuk perjalanan pergi dan pulang.","reply":"Ada tanda di kedua sisinya. Yang paling belakang pun bisa menemukan jalan pulang."},
   {"id":"gift-bingkisan","name":"Bingkisan Kaldera","price":16,"trainer":0,"detail":"Bingkisan kecil dari pasar, dibalut kertas krem dan pita koral.","reply":""}
 ]

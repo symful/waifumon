@@ -39,7 +39,7 @@ export function itinerary(id,minutes,schedules,routines){
 export function trainerDex(panel,ctx){
   const {world,profile,catalog,routines,schedules,minutes}=ctx;
   const label=el('label','Pilih trainer'),select=el('select');label.append(select);
-  for(let id=0;id<world.trainers.length;id++)select.add(new Option(world.trainers[id][0],id));
+  for(let id=1;id<world.trainers.length;id++)select.add(new Option(world.trainers[id][0],id));
   select.value=String(ctx.selected);
   const sheet=el('article',undefined,'trainer-sheet'),schedule=el('div',undefined,'trainer-stops');
   panel.append(el('h2','Dex Trainer'),label,sheet,schedule);

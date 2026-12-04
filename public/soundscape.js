@@ -1,7 +1,7 @@
 const builtUp=new Set(['plaza','village','market','league','hall','boutique','shop','post','home']);
-const bySea=new Set(['beach','harbor','canal','falls']);
+const bySea=new Set(['beach','dock','harbor','canal','falls']);
 const highGround=new Set(['mountain','badlands','upland']);
-const indoor=new Set(['home','giftshop','shop','boutique','post','hall']);
+const indoor=new Set(['terminal','lodge','home','giftshop','shop','boutique','post','hall']);
 
 export function themeFor(kind,area,phase,battle){
   if(battle?.winner!=null||['draw','caught','escaped'].includes(battle?.reason))return null;

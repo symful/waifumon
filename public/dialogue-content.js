@@ -72,7 +72,7 @@ export function trainerConversation(player,target,guest) {
   }
   const [first,reply,last]=trainerLines[target.trainer];
   const [a,b,c]=trainerMoods[target.trainer];
-  return {cast:[player,target],lines:[[1,0,first,a],[0,1,reply,b],[1,0,last,c]]};
+  return {cast:[player,target],lines:[[1,0,player.name+', '+first[0].toLowerCase()+first.slice(1),a],[0,1,reply,b],[1,0,last,c]]};
 }
 export function residentConversation(player,resident) {
   const [portrait,greeting]=residentVoices[resident.name] ??

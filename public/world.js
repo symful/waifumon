@@ -1,6 +1,6 @@
-import {layout} from './terrain.js?v=journey1';
-import {paint,resources} from './landscape.js?v=cast1';
-export {layout,interaction,outward,playerAt} from './terrain.js?v=journey1';
+import {layout} from './terrain.js?v=layartimur1';
+import {paint,resources} from './landscape.js?v=layartimur1';
+export {layout,interaction,outward,playerAt} from './terrain.js?v=layartimur1';
 
 async function loadMotionSprites(){
   const image=new Image();
@@ -14,7 +14,7 @@ async function loadMotionSprites(){
 }
 
 export async function loadWorld(withMotion=false){
-  const response=await fetch('/world.json?v=cast1');
+  const response=await fetch('/world.json?v=layartimur1');
   if(!response.ok)throw new Error('Atlas kepulauan gagal dimuat.');
   const data=await response.json(),cache=new Map();
   const [assets,motionSprites]=await Promise.all([resources(data),withMotion?loadMotionSprites():null]);
