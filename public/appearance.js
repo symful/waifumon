@@ -64,7 +64,7 @@ export function fieldSheet(sheet,look,legacy=false){
 }
 export async function illustration(look){
  const img=await picture('/art/port/look-'+(3*look.gender+look.style)+'.webp');
- const ratio=Math.min(1,520/img.height),c=canvasOf(Math.round(img.width*ratio),Math.round(img.height*ratio)),ctx=c.getContext('2d');
+ const ratio=1,c=canvasOf(Math.round(img.width*ratio),Math.round(img.height*ratio)),ctx=c.getContext('2d');
  ctx.drawImage(img,0,0,c.width,c.height);
  const im=ctx.getImageData(0,0,c.width,c.height),d=im.data;
  const ref={hair:[140,76,40],coat:[53,99,101],trousers:[64,65,78],skin:[236,184,142],scarf:[212,152,52]};
@@ -82,3 +82,32 @@ export async function illustration(look){
  ctx.putImageData(im,0,0);return c;
 }
 
+
+export async function dialogueBust(look){
+ const full=await illustration(look);
+ // Preserve the full width of the shoulders and anchor the crop just below the belt.
+ const c=canvasOf(full.width,Math.round(full.height*.50));c.getContext('2d').drawImage(full,0,0);return c;
+}
+const seatedCache=new Map();
+export async function seatedIllustration(look){
+ const id=3*look.gender+look.style,key=[id,look.hair,look.coat,look.trousers,look.scarf,look.skin].join('/');
+ if(seatedCache.has(key))return seatedCache.get(key);
+ const source=await picture('/art/port/seat-'+id+'.webp');
+ const c=canvasOf(source.width,source.height),ctx=c.getContext('2d');ctx.drawImage(source,0,0);
+ const img=ctx.getImageData(0,0,c.width,c.height),d=img.data;
+ const ref={coat:[53,99,101],hair:[130,73,47],trousers:[66,62,81],scarf:[198,147,59],skin:[235,178,145]};
+ for(let i=0;i<d.length;i+=4){
+  if(d[i+3]<16)continue;
+  const r=d[i],g=d[i+1],b=d[i+2],y=Math.floor(i/4/c.width)/c.height,x=((i/4)%c.width)/c.width;
+  let k;
+  if(g>r*1.055 && b>r*1.045 && y<.69)k='coat';
+  else if(y>.39 && y<.91 && b>r*1.025 && b>g*1.035)k='trousers';
+  else if(y>.14 && y<.44 && r>g*1.12 && g>b*1.67 && r>70)k='scarf';
+  else if(y<.34 && x>.14 && x<.84 && r>g*1.18 && g>b*1.08 && (r<163||g<b*1.44))k='hair';
+  else if(look.skin && (y<.23||y>.30&&y<.56) && r>125 && r>g*1.08 && g>b*1.035 && g<b*1.52)k='skin';
+  if(k)dye(d,i,k,look,ref[k]);
+ }
+ ctx.putImageData(img,0,0);
+ if(seatedCache.size>=12)seatedCache.delete(seatedCache.keys().next().value);
+ seatedCache.set(key,c);return c;
+}

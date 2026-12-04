@@ -1,10 +1,10 @@
-import {layout} from './terrain.js?v=layartimur1';
-import {paint,resources} from './landscape.js?v=layartimur1';
-export {layout,interaction,outward,playerAt} from './terrain.js?v=layartimur1';
+import {layout} from './terrain.js?v=pesisir1';
+import {paint,resources} from './landscape.js?v=pesisir1';
+export {layout,interaction,outward,playerAt} from './terrain.js?v=pesisir1';
 
-async function loadMotionSprites(){
+async function spriteBytes(url){
   const image=new Image();
-  image.src='/art/kaldera/motion.webp';
+  image.src=url;
   await image.decode();
   const canvas=document.createElement('canvas');
   canvas.width=image.width;canvas.height=image.height;
@@ -13,8 +13,13 @@ async function loadMotionSprites(){
   return context.getImageData(0,0,canvas.width,canvas.height).data;
 }
 
+async function loadMotionSprites(){
+  const [regular,locals]=await Promise.all(['/art/kaldera/motion.webp','/art/port/islanders.webp'].map(spriteBytes));
+  const pixels=new Uint8ClampedArray(regular.length+locals.length);
+  pixels.set(regular);pixels.set(locals,regular.length);return pixels;
+}
 export async function loadWorld(withMotion=false){
-  const response=await fetch('/world.json?v=layartimur1');
+  const response=await fetch('/world.json?v=pesisir1');
   if(!response.ok)throw new Error('Atlas kepulauan gagal dimuat.');
   const data=await response.json(),cache=new Map();
   const [assets,motionSprites]=await Promise.all([resources(data),withMotion?loadMotionSprites():null]);

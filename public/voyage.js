@@ -1,6 +1,7 @@
-import {arrivalSeconds} from './gangway.js?v=kabin2';
-import {canvasOf,defaultLook,fieldSheet,illustration,palettes} from './appearance.js?v=kabin2';
-import {arrivalShot} from './port.js?v=kabin2';
+import {cue} from './game-audio.js';
+import {arrivalSeconds} from './gangway.js?v=pesisir1';
+import {canvasOf,defaultLook,fieldSheet,seatedIllustration,palettes} from './appearance.js?v=pesisir1';
+import {arrivalShot} from './port.js?v=pesisir1';
 const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
 const button=(label,fn)=>{const b=make('button',label);b.type='button';b.onclick=fn;return b;};
 const names={hair:['Kastanye','Hitam','Madu','Pirang','Mawar','Ungu','Toska','Perak'],coat:['Cokelat','Laut','Bata','Lumut','Nila','Plum','Pasir','Krem'],trousers:['Kopi','Dongker','Arang','Zaitun','Tanah','Ungu','Batu','Gading'],scarf:['Hijau daun','Merah','Kunyit','Pirus','Biru','Mawar','Krem','Arang'],skin:['Sawo muda','Terang','Keemasan','Sawo matang','Tembaga','Cokelat tua']};
@@ -22,14 +23,18 @@ export function makePassport(identity,motion,submit){
   function design(){
    body.classList.add('customizing');main.replaceChildren();
    const page=make('div',null,'pass-design'),stage=make('section',null,'pass-stage'),side=make('section',null,'pass-options');
-   const frame=make('div',null,'pass-art'),paper=canvasOf(1,1),pixel=canvasOf(64,52);
-   paper.className='pass-illustration';paper.setAttribute('role','img');paper.setAttribute('aria-label','Ilustrasi karakter');
+   const track=make('div',null,'seat-track'),pixel=canvasOf(23,30);
+   const seats=[0,1].map(gender=>{
+     const bay=make('div',null,'seat-bay'),frame=make('div',null,'pass-art'),paper=canvasOf(1,1);
+     bay.dataset.gender=gender;paper.className='pass-illustration';paper.setAttribute('role','img');
+     paper.setAttribute('aria-label','Ilustrasi karakter duduk');frame.append(paper);bay.append(frame);track.append(bay);return paper;
+   });
    pixel.className='pass-pixel';pixel.setAttribute('aria-label','Sprite eksplorasi');pixel.setAttribute('role','img');
    const insignia=make('header',null,'cabin-name');insignia.append(brand('Feri Cakrawala'),make('span','Kabin penumpang'));
    const back=button('Ganti nama',()=>{dispose();body.classList.remove('customizing');ask();});
    const signature=make('div',null,'pass-signature');signature.append(make('h2',name),back);
    const pixelView=make('figure',null,'pixel-view');pixelView.append(pixel,make('figcaption','Sprite eksplorasi'));
-   frame.append(paper);stage.append(insignia,frame,signature,pixelView);
+   stage.append(track,insignia,signature,pixelView);
    const nav=make('nav',null,'look-tabs'),editor=make('div',null,'look-editor'),status=make('p',null,'pass-error');
    nav.setAttribute('aria-label','Bagian penampilan');status.setAttribute('role','alert');
    const enter=advance('Naik ke kapal',async()=>{
@@ -38,7 +43,7 @@ export function makePassport(identity,motion,submit){
      catch(e){status.textContent=e.message;page.inert=false;}
    });
    side.append(make('h2','Penampilan'),nav,editor,status,enter);page.append(stage,side);main.append(page);
-   let tab='Rambut',alive=true,revision=0,art=null,atlas=null,thumbRevision=0,lastDraw=-100;
+   let tab='Sosok',alive=true,revision=0,atlas=null,thumbRevision=0,lastDraw=-100,displayGender=look.gender;
    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
    function dispose(){alive=false;cancelAnimationFrame(raf);}
    function group(label){
@@ -68,11 +73,11 @@ export function makePassport(identity,motion,submit){
      const token=++thumbRevision;
      await Promise.all([...editor.querySelectorAll('.model-choice')].map(async b=>{
        const variant={...look,[b.dataset.option]:Number(b.dataset.value)};
-       const im=await illustration(variant);
+       const im=await seatedIllustration(variant);
        if(!alive||token!==thumbRevision)return;
        const c=b.firstChild,ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
-       const heads=[.49,.5,.45,.50,.48,.58];
-       const crop=Math.round(im.height*(b.dataset.option==='style'?.277:.32)),mid=im.width*heads[variant.gender*3+variant.style];
+       const heads=[.54,.54,.52,.49,.49,.50];
+       const crop=Math.round(im.height*(b.dataset.option==='style'?.25:.31)),mid=im.width*heads[variant.gender*3+variant.style];
        ctx.drawImage(im,Math.round(mid-crop/2),0,crop,crop,0,5,c.width,c.height);
      })).catch(()=>{if(alive)status.textContent='Pratinjau belum termuat. Pilih kembali untuk mencoba lagi.';});
    }
@@ -87,29 +92,50 @@ export function makePassport(identity,motion,submit){
      if(tab==='Sosok'){models('gender','Karakter',['Laki-laki','Perempuan']);palette('skin','Warna kulit');}
      sync();thumbnails();
    }
-   for(const label of ['Rambut','Busana','Sosok'])nav.append(button(label,()=>{tab=label;show();}));
+   for(const label of ['Sosok','Rambut','Busana'])nav.append(button(label,()=>{tab=label;show();}));
+   const eyes=[[[91,30],[103,27]],[[90,29],[102,25]],[[87,30],[99,26]],[[72,54],[95,48]],[[70,54],[95,46]],[[71,57],[94,50]]];
+   let artPair=[],blinkState=false;
+   function eyelids(closed){
+     for(const [g,im] of artPair.entries()){
+       const ctx=seats[g].getContext('2d'),scale=im.width/180,rad=g?5.2:2.7;
+       for(const [x,y] of eyes[g*3+look.style]){
+         ctx.save();ctx.scale(scale,scale);ctx.beginPath();ctx.ellipse(x,y,rad,rad*.72,-.14,0,2*Math.PI);ctx.clip();
+         if(closed){
+           ctx.drawImage(im,(x-rad)*scale,(y+rad*.78)*scale,rad*2*scale,scale,x-rad,y-rad,rad*2,rad*2);
+           ctx.strokeStyle='#62433b';ctx.lineWidth=g?.9:.65;ctx.beginPath();ctx.moveTo(x-rad,y);ctx.quadraticCurveTo(x,y+rad*.75,x+rad,y-.6);ctx.stroke();
+         }else ctx.drawImage(im,0,0,180,im.height/scale);
+         ctx.restore();
+       }
+     }
+   }
    function draw(ts){
      if(!alive)return;
-     if(art&&atlas&&ts-lastDraw>=32){
-       lastDraw=ts;
-       const breath=reduced.matches?0:Math.sin(ts*.0017),sway=reduced.matches?0:Math.sin(ts*.0011+.4);
-       const ctx=paper.getContext('2d');ctx.clearRect(0,0,paper.width,paper.height);
-       // Warp the upper body in strips; the figure stays grounded at the soles.
-       for(let y=0;y<art.height;y+=4){
-         const h=Math.min(4,art.height-y),weight=n=>Math.pow(1-n/art.height,1.5);
-         const dy=n=>4+n-breath*2.6*weight(n),dx=4+sway*1.9*weight(y);
-         ctx.drawImage(art,0,y,art.width,h,dx,dy(y),art.width,dy(y+h)-dy(y)+.25);
-       }
-       const small=pixel.getContext('2d');small.imageSmoothingEnabled=false;small.clearRect(0,0,64,52);
-       const lift=Math.round(breath*.7);small.drawImage(atlas,0,3*32,40,32,8,7-lift,48,39+lift);
+     const beat=ts%12770,closed=!reduced.matches&&[[3260,3400],[7510,7650],[7960,8060],[11950,12080]].some(([a,b])=>beat>a&&beat<b);
+     if(artPair.length&&closed!==blinkState){blinkState=closed;eyelids(closed);}
+     if(atlas&&ts-lastDraw>=100){
+       lastDraw=ts;const small=pixel.getContext('2d');
+       small.imageSmoothingEnabled=false;small.clearRect(0,0,23,30);
+       // Let the preview turn occasionally so the player can inspect hair and scarf from each side.
+       const views=[0,0,3,2,4,1,4,2,3,0],row=reduced.matches?0:views[Math.floor(ts/1400)%views.length];
+       small.drawImage(atlas,9,row*32+1,23,30,0,0,23,30);
      }
      raf=requestAnimationFrame(draw);
    }
    async function refresh(){
      const token=++revision,selection={...look};
      atlas=fieldSheet(motion,selection).canvas;
-     try{const im=await illustration(selection);if(!alive||token!==revision)return;
-       art=im;paper.width=im.width+8;paper.height=im.height+8;status.textContent='';
+     try{
+       const images=await Promise.all(seats.map((_,gender)=>seatedIllustration({...selection,gender})));
+       if(!alive||token!==revision)return;
+       // Both berths are ready before the camera travels. The opposite seat is one full viewport away.
+       artPair=images;blinkState=false;
+       seats.forEach((paper,g)=>{
+         const im=images[g];paper.width=im.width;paper.height=im.height;paper.getContext('2d').drawImage(im,0,0);
+         paper.parentElement.parentElement.setAttribute('aria-hidden',String(g!==selection.gender));
+       });
+       track.style.transform='translateX('+(selection.gender?-50:0)+'%)';
+       if(selection.gender!==displayGender && !reduced.matches)cue('teleport');
+       displayGender=selection.gender;stage.dataset.gender=selection.gender;status.textContent='';
      }catch{if(alive&&token===revision)status.textContent='Ilustrasi belum termuat. Coba pilih kembali.';}
    }
    show();refresh();raf=requestAnimationFrame(draw);nav.firstChild.focus({preventScroll:true});
@@ -124,6 +150,7 @@ export async function playScene(game,shots,onEnd){
  cover.append(screen,caption);game.append(cover);
  const hud=[...game.querySelectorAll(':scope > header,:scope > footer,:scope > .touch,:scope > #menu,:scope > #notice')];
  game.classList.add('cinematic');hud.forEach(el=>el.inert=true);
+ let lastPose;
  try{
   for(const shot of shots){
    screen.setAttribute('aria-label',shot.description);
@@ -132,16 +159,18 @@ export async function playScene(game,shots,onEnd){
     let elapsed=0,last=null;
     function frame(ts){
      if(last!==null&&!document.hidden)elapsed+=Math.min(ts-last,100)/1000;last=ts;
-     const w=game.clientWidth,h=game.clientHeight,scale=Math.min(240/Math.min(w,h),620/Math.max(w,h));
+     const w=game.clientWidth,h=game.clientHeight,scale=Math.min(240/Math.min(w,h),640/Math.max(w,h));
      const cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));if(screen.width!==cw||screen.height!==ch){screen.width=cw;screen.height=ch;}
      const ctx=screen.getContext('2d');ctx.imageSmoothingEnabled=false;
-     shot.draw(ctx,Math.min(1,elapsed/shot.duration));
+     lastPose=shot.draw(ctx,Math.min(1,elapsed/shot.duration));
      if(elapsed>=shot.duration){resolve();return;}requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
    });
   }
-  await onEnd?.();
+  await onEnd?.(lastPose);
+  const transition=cover.animate([{opacity:1},{opacity:0}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?30:320,fill:'forwards'});
+  await transition.finished;
  }finally{cover.remove();hud.forEach(el=>el.inert=false);game.classList.remove('cinematic');}
 }
 export function playArrival(game,scene,hero,land){

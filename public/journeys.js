@@ -92,7 +92,11 @@ export function worldCast(data){
           p.dx=Math.cos(heading);p.dy=Math.sin(heading);p.walking=false;
         }
         engine.place_scheduled_actor(i,p.x,p.y,p.dx,p.dy,p.stride,p.walking);
-        engine.set_actor_working(i,!turning&&!p.pivoting&&!p.walking&&['work','errand','round'].includes(v.span.pose));
+        if(scene.area.type==='terminal'){
+          const sitting=v.actor.style>=8&&!p.walking&&!p.pivoting&&scene.area.fixtures.some(([kind,x,y])=>kind==='bench'&&Math.abs(x-p.x)<=2&&y+1===p.y);
+          engine.set_actor_seated(i,sitting);
+        }
+        engine.set_actor_working(i,(v.actor.name==='Nenek Rumi'||!turning&&!p.pivoting)&&!p.walking&&['work','errand','round'].includes(v.span.pose));
       });
     }
   };

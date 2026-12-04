@@ -1,5 +1,5 @@
-import {berth} from './dock-schedule.js?v=kabin2';
-import {turnAngle} from './motion-heading.js?v=kabin2';
+import {berth} from './dock-schedule.js?v=pesisir1';
+import {turnAngle} from './motion-heading.js?v=pesisir1';
 
 export const pierX=berth.x*8+4,pierY=berth.y*8+4;
 export const arrivalSeconds=15;

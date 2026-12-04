@@ -2,7 +2,7 @@
 #passport{
  --ivory:#f8efd9;--brass:#d0b784;--line:#cdbb923c;--deep:#12292c;
  position:fixed;inset:0;z-index:60;overflow:auto;display:grid;place-items:center;
- background:#263b3b url('/art/port/cabin.webp') 50% 50%/cover no-repeat;
+ background:#263b3b url('/art/port/saloon.webp') 50% 50%/cover no-repeat;
  color:var(--ivory);font-family:"Palatino Linotype",Georgia,serif;
 }
 #passport *{box-sizing:border-box}
@@ -52,7 +52,7 @@
  #passport{background-position:32% center}
  .pass-card.customizing{height:auto;min-height:100%;align-self:start}
  .pass-design{min-height:100dvh;height:auto;grid-template-columns:1fr;grid-template-rows:minmax(290px,49dvh) auto}
- .pass-stage{background:url('/art/port/cabin.webp') 34% bottom/cover no-repeat}
+ .pass-stage{background:url('/art/port/saloon.webp') 34% bottom/cover no-repeat}
  .pass-art{inset:4% 15% 3%}.cabin-name{top:14px;left:14px}.cabin-name span{font-size:.88rem}
  .pass-signature{left:15px;bottom:4%}.pixel-view{right:12px}.pass-pixel{width:61px;height:50px}
  .pass-options{align-self:stretch;max-height:none;min-height:0;width:100%;margin:0;padding:14px 20px 18px;border-inline:0}
@@ -67,3 +67,19 @@
 
 
 .scene-cover{position:absolute;inset:0;z-index:12;pointer-events:auto;animation:scene-in .35s ease-out}.scene-cover canvas{width:100%;height:100%;image-rendering:pixelated}.scene-caption{position:absolute;bottom:7%;left:20%;right:20%;background:#142d38dd;color:white;text-align:center}.overlay-top,#field-foot,.touch{transition:opacity .4s}.cinematic :is(.overlay-top,#field-foot,.touch,#notice){opacity:0;pointer-events:none}.cinematic .scene-cover{z-index:2}.cinematic .overlay-top,.cinematic #field-foot,.cinematic .touch{z-index:3}@keyframes scene-in{from{opacity:0}to{opacity:1}}
+
+.pass-stage{overflow:hidden;isolation:isolate}
+.seat-track{position:absolute;inset:0 auto 0 0;display:flex;width:200%;height:100%;transition:transform .61s cubic-bezier(.48,.04,.17,1);will-change:transform}
+.seat-bay{position:relative;flex:0 0 50%;height:100%;overflow:hidden;background:#594731 url('/art/port/saloon.webp') 22% center/auto 110% no-repeat;background-size:cover}
+.seat-bay[data-gender="1"]{background-position:78% center}
+.seat-bay::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#281e1d44,transparent 28%)}
+.seat-bay .pass-art{inset:12% 35% 10% 4%}
+.seat-bay .pass-art::before{width:68%;height:5%}
+.pass-illustration{object-position:center bottom;transform-origin:50% 92%;animation:seated-rest 11.7s ease-in-out infinite}
+@keyframes seated-rest{0%,100%{transform:none}16%{transform:scaleY(1.003)}31%{transform:none}48%{transform:rotate(-.22deg) scaleY(1.002)}61%{transform:rotate(-.18deg)}78%{transform:rotate(.12deg) scaleY(1.003)}}
+.pixel-view{right:2%;bottom:10%;width:31%;height:61%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 6px;background:none;border:0}
+.pass-pixel{width:100%;height:94%;object-fit:contain;object-position:center bottom;filter:drop-shadow(2px 3px 1px #29221eb0)}
+.pixel-view figcaption{background:#1e302bdc;padding:3px 8px;border-bottom:1px solid #d4b67f;white-space:nowrap}
+#passport:has(.customizing){background-position:right center}
+@media(max-width:700px) and (orientation:portrait){.seat-bay .pass-art{inset:9% 36% 5% 4%}.pixel-view{width:29%;height:64%;right:3%;bottom:7%}.cabin-name{z-index:1}.pass-stage .pass-signature{bottom:2%}}
+@media(prefers-reduced-motion:reduce){.seat-track{transition:none}.pass-illustration{animation:none}.scene-cover{animation:none}}

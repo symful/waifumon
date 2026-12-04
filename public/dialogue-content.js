@@ -76,8 +76,10 @@ export function trainerConversation(player,target,guest) {
 }
 export function residentConversation(player,resident) {
   const [portrait,greeting]=residentVoices[resident.name] ??
-    [[3,4,5,6,7,8,9,10][resident.path[0]],'Sedang apa hari ini?'];
-  return {cast:[player,{name:resident.name,portrait:'town-'+portrait}],
+    [([3,4,5,6,7,8,9,10][resident.path[0]]??[6,7,5,3,7][Math.floor((resident.path[0]-8)/6)]),'Sedang apa hari ini?'];
+  const actor={name:resident.name,portrait:'town-'+portrait};
+  if(resident.path[0]>=8)actor.customPortrait='/art/port/residents/'+(resident.path[0]-8)+'.webp';
+  return {cast:[player,actor],
     lines:[[0,1,greeting,'wave'],[1,0,resident.line,residentMood[portrait]]]};
 }
 export function clerkConversation(player,service,clerk) {

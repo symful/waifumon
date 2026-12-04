@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas Kepulauan Kaldera</title>
+<link rel="stylesheet" href="/sea-chart.css?v=pesisir1"><style>
+*{box-sizing:border-box}body{margin:0;background:#f5efda;color:#193e36;font:16px/1.5 Georgia,serif}main{max-width:1190px;margin:auto;padding:clamp(18px,4vw,56px)}header{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #315c4c;padding-bottom:12px;gap:20px}h1{margin:0;font-size:clamp(30px,5vw,58px);letter-spacing:-.05em;line-height:1}a{color:#23584b}header a{font:bold 14px monospace;white-space:nowrap}h2{font-size:clamp(20px,3vw,32px);margin:0 0 6px;line-height:1.1}.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:clamp(20px,4vw,48px);margin:20px 0}.compass{font:700 12px monospace;letter-spacing:.1em;margin:0 0 10px}#archipelago{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;position:relative}button{font:inherit;color:inherit;cursor:pointer}.place{background:#fff9e5;position:relative;min-width:0;padding:0;border:1px solid #7f977b;text-align:left}.place span{display:block;font:bold clamp(10px,1.1vw,15px)/1.2 Georgia,serif;padding:6px}.place canvas{display:block;width:100%;height:auto;image-rendering:pixelated}.place[aria-pressed=true]{outline:3px solid #ad603b;outline-offset:1px}.place:not(.east):after,.place:not(.south):before{content:'';position:absolute;z-index:-1;background:#a69875}.place:after{height:3px;width:15px;top:50%;left:100%}.place:before{width:3px;height:15px;left:50%;top:100%}.detail{border-top:4px solid #557e65;padding-top:15px}.detail canvas{width:100%;image-rendering:pixelated;display:block;margin:12px 0}.detail p{margin:8px 0}.links{display:flex;gap:6px;flex-wrap:wrap}.links button{padding:4px 8px;border:1px solid #9f9b7e;background:#fff9e5;font:13px/1.4 monospace}.cave{border-top:1px solid #b2ab8f;padding-top:12px;margin-top:16px}.cave h3{margin:0 0 5px;font:700 15px Georgia,serif}button:focus-visible,a:focus-visible{outline:3px solid #b45c32}#error{color:#993b27}@media(max-width:740px){.layout{grid-template-columns:1fr}header{align-items:center}#archipelago{gap:8px}.detail canvas{max-width:450px}}
+ .approach{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;gap:13px;margin-bottom:10px}.approach .compass{margin:0}.approach button{position:relative;border:1px solid #8a8577;background:#e4dfd0;padding:4px;font:700 12px monospace}.approach button:after{content:"";position:absolute;top:100%;left:50%;height:12px;border-left:2px dotted #827b69}#floors button+button:before{content:"↔ ";color:#6f7d6d} .place canvas{aspect-ratio:1.65;object-fit:cover}.layout{grid-template-columns:1.8fr 1fr}.approach{grid-template-columns:repeat(5,1fr)}#cave-mouth{grid-column:3}@media(max-width:740px){.layout{grid-template-columns:1fr}main{padding:12px}.place span{font-size:10px;padding:3px}#archipelago{gap:5px}}</style><script src="/game-pointer.js"></script></head><body><main><header><h1>Kepulauan Kaldera</h1><a href="/">Mainkan →</a></header>
+<p id="error" role="alert"></p><div class="layout"><section aria-label="Denah kawasan"><div class="approach"><p class="compass">↑ UTARA</p></div><div id="archipelago"></div><div class="cave"><h3>Gua Prisma · pintu masuk di Hutan Rimbun</h3><div class="links" id="floors"></div></div></section><section class="detail" aria-live="polite"><h2 id="name"></h2><canvas id="preview" width="240" height="160"></canvas><p id="landmark"></p><p id="trainers"></p><div class="links" id="routes"></div></section></div></main>
+<script type="module">
+import {loadWorld} from './world.js?v=pesisir1';
+import {showChart,chartRegion} from './sea-chart.js?v=pesisir1';
+import {dailyTrainers,residentsAt} from './schedules.js';
+const $=id=>document.getElementById(id);
+
+try{
+const [world,plans,allRoutines]=await Promise.all([loadWorld(),fetch('/schedules.json').then(r=>r.json()),fetch('/routines.json').then(r=>r.json())]),places=world.data.areas;
+const passport=await fetch('/api/voyage',{cache:'no-store'}),raw=new Set(passport.ok?(await passport.json()).visited:[]);
+const visited=new Set([...raw].map(id=>chartRegion(world.data,id)));
+$('archipelago').style.display='block';
+function chart(id){$('archipelago').replaceChildren();showChart($('archipelago'),world.data,visited,id,select);}
+const routines=new Map(allRoutines.map(r=>[r.id,r]));
+function draw(canvas,id){const scene=world.area(id);canvas.width=scene.width;canvas.height=scene.height;canvas.getContext('2d').putImageData(new ImageData(scene.pixels,scene.width,scene.height),0,0)}
+function link(label,id){const b=document.createElement('button');b.textContent=label;b.onclick=()=>select(id);return b}
+function select(id){
+ chart(chartRegion(world.data,id));const scene=world.area(id),a=scene.area;$('name').textContent=a.name;$('landmark').textContent=a.description;draw($('preview'),id);
+ const schedule=[];
+ for(const [period,label,time] of [['morning','Pagi 08:00',480],['day','Siang 13:00',780],['evening','Sore 17:00',1020],['night','Malam 22:00',1320]]){
+   const trainers=dailyTrainers(plans[period],routines,time).filter(t=>t.area===id).map(t=>world.data.trainers[t.path[0]][0]+(t.sleeping?' (tidur)':''));
+   const residents=residentsAt(plans[period],id,time).map(r=>r.name);
+   if(trainers.length||residents.length){
+     const row=document.createElement('span');row.style.display='block';
+     row.textContent=label+' · '+[...trainers,...residents].join(', ');schedule.push(row);
+   }
+ }
+ $('trainers').replaceChildren(...(schedule.length?[document.createTextNode('Contoh jadwal hari pertama'),...schedule]:[]));
+ $('routes').replaceChildren(...scene.exits.filter(e=>visited.has(chartRegion(world.data,e.to))).map(e=>link(e.label+' · '+places[e.to].name,e.to)));
+ document.querySelectorAll('[data-place]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.place===id)));
+}
+for(const id of raw)if(places[id]?.type==='cave'){
+ const b=link('Lantai '+(id-1),id);b.dataset.place=id;$('floors').append(b);
+}
+if(visited.size)select([...visited][0]);else{chart(null);$('name').textContent='Atlas penjelajahan';$('landmark').textContent='Masuk ke game dan jelajahi Kaldera untuk mengisi peta ini.';$('preview').hidden=true;}
+}catch(e){$('error').textContent='Peta belum termuat. '+e.message}
+</script></body></html>
