@@ -1,3 +1,4 @@
+import {dayStops} from './journeys.js';
 import {dailyTrainers} from './schedules.js';
 import {phaseAt} from './world-clock.js?v=cast1';
 
@@ -15,7 +16,7 @@ function hearts(value){
   const bar=el('span','â™¥'.repeat(value)+'â™¡'.repeat(5-value),'bond-hearts');
   bar.setAttribute('aria-label',value+' dari 5 hati');return bar;
 }
-const hhmm=minute=>String(Math.floor(minute/60)).padStart(2,'0')+':'+String(minute%60).padStart(2,'0');
+const hhmm=value=>{const minute=Math.ceil(value-1e-7);return String(Math.floor(minute/60)).padStart(2,'0')+':'+String(minute%60).padStart(2,'0');};
 
 export function itinerary(id,minutes,schedules,routines){
   const day=Math.floor(minutes/1440)*1440;
@@ -46,7 +47,7 @@ export function trainerDex(panel,ctx){
   function stops(now){
     const id=Number(select.value),today=Math.floor(now/1440);
     if(day!==today){
-      day=today;rows=itinerary(id,now,schedules,routines);schedule.replaceChildren();
+      day=today;rows=ctx.journeys?dayStops(ctx.journeys.actors.find(a=>a.trainer===id),now):itinerary(id,now,schedules,routines);schedule.replaceChildren();
       if(!rows.length){schedule.append(el('p','Jadwal mengikuti perjalananmu.'));return;}
       const list=el('ol');schedule.append(el('h3','Jadwal hari ini'),list);
       for(const row of rows){

@@ -1,6 +1,6 @@
-import {layout} from './terrain.js?v=cast1';
+import {layout} from './terrain.js?v=journey1';
 import {paint,resources} from './landscape.js?v=cast1';
-export {layout,interaction,outward,playerAt} from './terrain.js?v=cast1';
+export {layout,interaction,outward,playerAt} from './terrain.js?v=journey1';
 
 async function loadMotionSprites(){
   const image=new Image();

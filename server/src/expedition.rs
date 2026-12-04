@@ -140,6 +140,89 @@ fn wild_pools() -> &'static Vec<Vec<usize>> {
     })
 }
 
+#[derive(Deserialize)]
+struct JourneyData {
+    actors: Vec<JourneyActor>,
+    paths: Vec<Vec<[f64; 4]>>,
+}
+#[derive(Deserialize)]
+struct JourneyActor {
+    trainer: Option<usize>,
+    period: f64,
+    spans: Vec<JourneySpan>,
+}
+#[derive(Deserialize)]
+struct JourneySpan {
+    start: f64,
+    end: f64,
+    area: usize,
+    pose: String,
+    route: usize,
+    repeat: f64,
+}
+fn journeys() -> &'static JourneyData {
+    static DATA: std::sync::OnceLock<JourneyData> = std::sync::OnceLock::new();
+    DATA.get_or_init(|| {
+        serde_json::from_str(include_str!(concat!(env!("OUT_DIR"), "/journeys.json")))
+            .expect("Rute penghuni Kaldera")
+    })
+}
+fn actor_position(actor: &JourneyActor, minutes: f64) -> Option<(usize, f64, f64)> {
+    let at = minutes.rem_euclid(actor.period);
+    let span = actor
+        .spans
+        .get(actor.spans.partition_point(|span| span.end <= at))?;
+    if at < span.start || matches!(span.pose.as_str(), "off" | "sleep" | "rise" | "lie") {
+        return None;
+    }
+    let path = &journeys().paths[span.route];
+    let time =
+        (((at - span.start) / (span.end - span.start)) * span.repeat).fract() * path.last()?[2];
+    let i = path.partition_point(|p| p[2] <= time).min(path.len() - 1);
+    let (a, b) = (path[i.saturating_sub(1)], path[i]);
+    let f = if b[2] > a[2] {
+        (time - a[2]) / (b[2] - a[2])
+    } else {
+        0.
+    };
+    Some((
+        span.area,
+        (a[0] + (b[0] - a[0]) * f) * 8. - 4.,
+        (a[1] + (b[1] - a[1]) * f) * 8. - 9.,
+    ))
+}
+fn trainer_in_reach(
+    db: &Connection,
+    uid: i64,
+    trainer: usize,
+    allow_conversation: bool,
+) -> ResultGame<(usize, f64, f64)> {
+    let (area, x, y): (usize, f64, f64) = db
+        .query_row(
+            "SELECT CAST(map_id AS INTEGER),pos_x,pos_y FROM player_saves WHERE user_id=?1",
+            [uid],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .map_err(internal_error)?;
+    if allow_conversation {
+        let meeting:bool=db.query_row("SELECT EXISTS(SELECT 1 FROM trainer_conversations WHERE uid=?1 AND trainer=?2 AND area=?3 AND abs(x-?4)<8 AND abs(y-?5)<8 AND expires>=unixepoch())", params![uid,trainer,area,x,y],|r|r.get(0)).map_err(internal_error)?;
+        if meeting {
+            return Ok((area, x, y));
+        }
+    }
+    let minute = world_time::Clock::sample(db, uid)?.fractional_minute();
+    if let Some((map, tx, ty)) = journeys()
+        .actors
+        .iter()
+        .find(|a| a.trainer == Some(trainer))
+        .and_then(|a| actor_position(a, minute))
+    {
+        if map == area && (tx - x).hypot(ty - y) <= 80. {
+            return Ok((area, x, y));
+        }
+    }
+    bad("Dekati trainer ini untuk berinteraksi.")
+}
 pub fn at_bed(db: &Connection, uid: i64) -> ResultGame<()> {
     let p = profile(db, uid)?;
     if p.battle.is_some() || p.league.is_some() {

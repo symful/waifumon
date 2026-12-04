@@ -1,11 +1,12 @@
-import {giftShelf,trainerDex} from './trainer-album.js';
-import {loadWorld, interaction, outward, playerAt} from './world.js?v=cast1';
+import {giftShelf,trainerDex} from './trainer-album.js?v=journey1';
+import {loadWorld, interaction, outward, playerAt} from './world.js?v=journey1';
 import {drawField, clearField, battlePanel,setMegaArt} from './battle.js';
 import {accountEndpoint,lockAccount,setRegistration} from './entry.js';
 import {fieldKeyboard} from './field-input.js';
 import {syncClock,clockReading,clockOrigin,clockMinutes} from './world-clock.js?v=cast1';
-import {dailyTrainers,scheduledScene,applyScheduledPoses,placeScheduledActors} from './schedules.js';
-import {loadSleepingAtlas,furnishedPixels} from './sleepers.js';
+import {worldCast,sampleSpan} from './journeys.js';
+import {createControls} from './keybinds.js';
+import {loadSleepingAtlas,furnishedPixels} from './sleepers.js?v=journey1';
 import {drawNightLights} from './town-art.js';
 import {battleBackdrop} from './arenas.js?v=cast1';
 import {encounterTile} from './habitat.js';
@@ -20,7 +21,7 @@ const $ = id => document.getElementById(id);
 const canvas=$('gba'), ctx=canvas.getContext('2d'), panel=$('panel');
 let world, scene;
 let stock=[],gifts=[],giftTarget=null,albumTrainer=1,refreshAlbum=null;
-let schedules,routines,cast,sleepAtlas,phase,minute,clockRevision=0,clockSyncing=false;
+let schedules,cast,sleepAtlas,phase,minute,clockRevision=0,clockSyncing=false;
 const areaName=id=>world.data.areas[id].name;
 const divisionName={duel:'Duel privat',gym:'Gym',elite:'Elite Four',masters:'Masters Eight'};
 let engine, memory, dex, state, area=0, spotted=0, previousNpc=-1;
@@ -33,9 +34,13 @@ let running=false,keyboardSequence=null,fieldOptions=null;
 const screen=$('game');
 const menu=$('menu');
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const bindings=createControls(window.localStorage);
+const directions={up:1,down:2,left:4,right:8};
+const heldDirections=new Map();
+let talking=null,meeting=Promise.resolve(),bedFrame=null;
 const dialogue=createDialogue($('dialogue'),{
   onLine:()=>cue('dialogue'),
-  onClose:()=>{mask=0;$('interact').focus({preventScroll:true});},
+  onClose:()=>{if(talking){cast.end(clockMinutes());talking=null;engine.face_speaker(-1);}mask=0;$('interact').focus({preventScroll:true});},
 });
 const arenaStyle=new URLSearchParams(location.search).get('visual');
 const traces={
@@ -43,7 +48,6 @@ const traces={
   mountain:[17,'Batu kecil bergulir dari lereng…'],badlands:[18,'Debu berputar di tanah retak…'],
   falls:[14,'Pakis di tepi telaga berdesir…'],upland:[12,'Bunga aster di dekatmu bergoyang…']
 };
-const keys={ArrowUp:1,KeyW:1,ArrowDown:2,KeyS:2,ArrowLeft:4,KeyA:4,ArrowRight:8,KeyD:8};
 function node(tag,text,cls){
   const el=document.createElement(tag);
   if(text!==undefined)el.textContent=text;
@@ -95,6 +99,7 @@ async function send(cmd){
       forgetSign();enteringBattle=true;screen.classList.add('encounter-start');
       await new Promise(resolve=>setTimeout(resolve,window.matchMedia('(prefers-reduced-motion: reduce)').matches?20:420));
     }
+    if(cmd.op==='give_gift'||cmd.kind==='trainer')await meeting;
     if(['buy','buy_gift','give_gift','equip','encounter','join'].includes(cmd.op))await save();
     accept(await api('/api/game',cmd));
     if(cmd.op==='equip'){cue('outfit');notice('Sekarang kamu memakai '+world.data.trainers[state.profile.avatar][0]+'.');}
@@ -105,6 +110,7 @@ async function send(cmd){
       const actor=trainerSpeaker(cmd.trainer,world.data.trainers[cmd.trainer][0],state.profile.affection);
       const player=playerSpeaker($('player-name').textContent,state.profile.avatar);
       toggleMenu(false);
+      faceSlot(scene.slots.findIndex(v=>v?.actor.trainer===cmd.trainer));
       dialogue.open({cast:[player,actor],lines:[
         [0,1,'Aku membawakan '+g.name+' untukmu.','wave'],
         [1,0,g.trainer===cmd.trainer?g.reply:'Terima kasih sudah memikirkanku. Akan kusimpan baik-baik.',g.trainer===cmd.trainer?'relief':'shy'],
@@ -121,7 +127,7 @@ function formFormat(parent){
   select.value=mode;select.onchange=()=>{mode=Number(select.value);};label.append(select);parent.append(label);
 }
 function mapContext(){
-  const place=interaction(scene,engine.get_pos_x(),engine.get_pos_y());
+  const place=interaction(scene,engine.get_pos_x(),engine.get_pos_y(),[engine.facing_x(),engine.facing_y()]);
   const slot=place.exit||place.bed ? -1 : engine.nearest_actor(Boolean(place.service));
   const trainers=scene.patrols.length,hasClerk=Boolean(scene.area.staff);
   const npc=slot>=0&&slot<trainers?slot:-1;
@@ -130,8 +136,35 @@ function mapContext(){
   return {...place,service,slot,npc,resident,tile:engine.terrain()};
 }
 function trainerLocation(id){
-  const assignment=cast.find(t=>t.path[0]===id);
-  return assignment&&world.data.areas[assignment.area];
+  const actor=cast.data.actors.find(a=>a.trainer===id);
+  const span=actor&&cast.at(actor,clockMinutes());
+  return span&&world.data.areas[span.area];
+}
+function bedding(now){
+  const v=scene.bedroom;
+  if(!v)return {key:-1,rise:0};
+  let frame=0;
+  if(v.span.pose!=='sleep'){
+    const progress=sampleSpan(cast.data,v.actor,v.span,cast.local(v.actor,now)).progress;
+    frame=Math.round((v.span.pose==='rise'?progress:1-progress)*12);
+  }
+  return {key:v.actor.trainer*16+frame,rise:frame/12};
+}
+function updateCast(now){
+  const next=cast.area(world.area(area),schedules,phase,now,scene);
+  if(next!==scene){
+    scene=next;engine.refresh_cast(trainerRoutes(),residentRoutes());previousNpc=-1;
+  }
+  const bed=bedding(now);
+  if(bed.key!==bedFrame){engine.replace_backdrop(furnishedPixels(scene,sleepAtlas,bed.rise,world.motionSprites));bedFrame=bed.key;}
+  cast.place(engine,scene,now);
+  engine.face_speaker(talking===null?-1:scene.slots.findIndex(v=>talking==='clerk'?v===null:v?.actor===talking));
+}
+function faceSlot(slot){
+  if(slot<0)return;
+  talking=scene.slots[slot]?.actor||'clerk';
+  if(talking!=='clerk')cast.begin(talking,clockMinutes());
+  engine.face_speaker(slot);
 }
 function tickClock(){
   if(!state||!scene)return;
@@ -148,18 +181,8 @@ function tickClock(){
   const phaseChanged=phase!==reading.phase;
   minute=reading.minutes;phase=reading.phase;
   if(phaseChanged)syncTheme();
-  cast=dailyTrainers(schedules[phase],routines,minute);
+  updateCast(clockMinutes());
   if(menuOpen&&tab==='trainers'&&refreshAlbum)refreshAlbum(minute);
-  const next=scheduledScene(world.area(area),schedules,phase,cast,minute);
-  const sameResidents=next.area.residents.length===scene.area.residents.length&&next.area.residents.every((r,i)=>r===scene.area.residents[i]);
-  if(!phaseChanged&&sameResidents&&next.sleeper===scene.sleeper&&next.scheduledTrainers.length===scene.scheduledTrainers.length&&next.scheduledTrainers.every((t,i)=>t===scene.scheduledTrainers[i]))return;
-  const bedroomChanged=next.sleeper!==scene.sleeper;
-  scene=next;
-  if(bedroomChanged)engine.replace_backdrop(furnishedPixels(scene,sleepAtlas));
-  engine.refresh_cast(trainerRoutes(),residentRoutes());
-  applyScheduledPoses(engine,scene);
-  previousNpc=-1;
-  if(menuOpen&&!state.battle&&!state.league&&!fieldOptions&&tab==='field')render();
 }
 async function refreshClock(){
   if(!state||clockSyncing||document.hidden)return;
@@ -182,7 +205,7 @@ async function rest(){
     const value=await api('/api/sleep',{origin_ms:clockOrigin()});
     cue('sleep');
     await switchScene(screen,'sleep',()=>{
-      clockRevision++;syncClock(value);menuOpen=false;tab='field';tickClock();render();
+      clockRevision++;cast.reset();syncClock(value);menuOpen=false;tab='field';tickClock();render();
       $('start-menu').focus({preventScroll:true});notice('Selamat pagi. Kamu bangun pukul 06:00.');
     });
   }catch(e){notice(e.message);}
@@ -200,10 +223,11 @@ function loadArea(id,x,y){
   dialogue.close();
   counterMenu=null;
   resetStride();
-  scene=scheduledScene(world.area(id),schedules,phase,cast,minute);area=id;
+  area=id;const now=clockMinutes();scene=cast.area(world.area(id),schedules,phase,now);
+  const bed=bedding(now);bedFrame=bed.key;
   screen.dataset.outside=String(Boolean(scene.area.grid));wildSign=null;
-  engine.configure_scene(scene.cols,scene.rows,scene.tiles,furnishedPixels(scene,sleepAtlas),trainerRoutes());
-  engine.set_residents(residentRoutes());applyScheduledPoses(engine,scene);
+  engine.configure_scene(scene.cols,scene.rows,scene.tiles,furnishedPixels(scene,sleepAtlas,bed.rise,world.motionSprites),trainerRoutes());
+  engine.set_residents(residentRoutes());cast.place(engine,scene,now);
   engine.set_scenery_depth(scene.depth||new Uint16Array());
   if(!engine.can_stand(x,y))[x,y]=playerAt(scene.spawn);
   engine.load_area(id,x,y);
@@ -331,7 +355,7 @@ function fieldPanel(){
     }
   }
   panel.append(node('h3','Tas trainer'),node('p',state.profile.balls+' Poké Ball · '+state.profile.potions+' Potion'));
-  panel.append(node('p','WASD atau panah untuk bergerak, Shift untuk berganti mode jalan atau lari, E untuk berinteraksi.','notes'));
+  panel.append(node('p',`Interaksi dengan ${bindings.label('interact')}, buka menu dengan ${bindings.label('menu')}, dan ganti mode jalan atau lari dengan ${bindings.label('run')}. Kamu bisa menggantinya di tab Kontrol.`,'notes'));
 }
 function teamPanel(){
   panel.append(node('h2','Tim ekspedisi'),node('p','Pilih dua partner. Pilihan pertama bertarung di Singles, keduanya turun di Doubles.'));
@@ -452,9 +476,10 @@ function render(){
     }else if(state.league) bracket(state.league);
     else if(tab==='team')teamPanel();
     else if(tab==='dex')fieldGuide(panel,dex,state.profile);
-    else if(tab==='trainers')refreshAlbum=trainerDex(panel,{world:world.data,profile:state.profile,catalog:gifts,routines,schedules,minutes:minute,now:()=>minute,selected:albumTrainer,onSelect:id=>{albumTrainer=id;}});
+    else if(tab==='trainers')refreshAlbum=trainerDex(panel,{world:world.data,profile:state.profile,catalog:gifts,journeys:cast.data,minutes:minute,now:()=>minute,selected:albumTrainer,onSelect:id=>{albumTrainer=id;}});
     else if(tab==='give'&&giftTarget!=null)giftShelf(panel,{catalog:gifts,profile:state.profile,trainer:giftTarget,names:world.data.trainers,choose:g=>send({op:'give_gift',trainer:giftTarget,item:g.id})});
     else if(tab==='audio')audioPanel();
+    else if(tab==='controls')bindings.panel(panel);
     else if(tab==='map')mapPanel();
     else if(menuOpen)fieldPanel();
   }
@@ -462,7 +487,7 @@ function render(){
 }
 function moveFrame(){
   if(state.battle){readout('hud','Arena · pertarungan bergilir');readout('coords','');return;}
-  placeScheduledActors(engine,scene,clockMinutes());
+  updateCast(clockMinutes());
   if(wildSign&&performance.now()>=wildSign.until)forgetSign();
   if(dialogue.active||menuOpen||busy||enteringBattle||state.league){
     engine.update_ambient();
@@ -499,7 +524,7 @@ function moveFrame(){
   readout('coords',Math.round(x)+', '+Math.round(y));
   const opponent=npc<0?'':world.data.trainers[scene.patrols[npc][0]][0];
   if(slot>=0)engine.draw_actor_alert(slot,!reducedMotion.matches);
-  readout('interact',(exit?'Ke '+areaName(exit.to):service?'Gunakan konter':bed?'Tempat tidur':npc>=0?'Bicara · '+opponent:resident?'Bicara · '+resident.name:nearSign()?'Periksa tanda !':'Jelajah')+' · E');
+  readout('interact',(exit?'Ke '+areaName(exit.to):service?'Gunakan konter':bed?'Tempat tidur':npc>=0?'Bicara · '+opponent:resident?'Bicara · '+resident.name:nearSign()?'Periksa tanda !':'Interaksi')+' · '+bindings.label('interact'));
   readout('hud',exit?exit.label+' · '+areaName(exit.to):service?(scene.area.clerk?.name||'Meja bungkus')+' · '+areaName(area):npc>=0?opponent+' · '+scene.area.activities[npc]:resident?resident.name:nearSign()?'Ada Pokémon di sekitar sini':
     ['Tanah','Dinding','Es · momentum','Arus →','Jalan','Konter','Tangga naik','Tangga turun','Rumput tinggi','Jembatan','Air','Tebing','Padang','Kebun','Lantai hutan','Pelataran','Pasir','Batu gunung','Tanah merah','Batu gua'][tile]||'Jalur gua');
 }
@@ -540,12 +565,12 @@ $('login-form').onsubmit=async e=>{
     const data=await api(endpoint,{username:$('uname').value.trim(),password:$('upass').value});
     if(endpoint==='/api/register')setRegistration(false);
     keyboardSequence=fieldKeyboard(data.field_input,openFieldOptions);
-    const wasmVersion='a3b2dba876a2';
-    const [mod,roster,game,atlas,dayPlans,personalPlans,heads,items,stones,builds,giftCatalog]=await Promise.all([import(`./pkg/game_wasm.js?v=${wasmVersion}`),api('/roster.json'),api('/api/game'),loadWorld(true),api('/schedules.json'),api('/routines.json'),loadSleepingAtlas(),api('/items.json'),api('/mega-stones.json'),api('/battle-data.json'),api('/gifts.json'),api('/api/clock').then(syncClock),api('/art/pokemon/mega/forms.json').then(setMegaArt)]);
+    const wasmVersion='2434355ab326';
+    const [mod,roster,game,atlas,dayPlans,journeyData,heads,items,stones,builds,giftCatalog]=await Promise.all([import(`./pkg/game_wasm.js?v=${wasmVersion}`),api('/roster.json'),api('/api/game'),loadWorld(true),api('/schedules.json'),api('/api/journeys'),loadSleepingAtlas(),api('/items.json'),api('/mega-stones.json'),api('/battle-data.json'),api('/gifts.json'),api('/api/clock').then(syncClock),api('/art/pokemon/mega/forms.json').then(setMegaArt)]);
     stock=[...items,...stones];gifts=giftCatalog;
     indexMoves(builds);
-    schedules=dayPlans;routines=new Map(personalPlans.map(r=>[r.id,r]));sleepAtlas=heads;
-    const reading=clockReading();phase=reading.phase;minute=reading.minutes;cast=dailyTrainers(schedules[phase],routines,minute);
+    schedules=dayPlans;cast=worldCast(journeyData);sleepAtlas=heads;
+    const reading=clockReading();phase=reading.phase;minute=reading.minutes;
     const wasm=await mod.default({module_or_path:new URL(`./pkg/game_wasm_bg.wasm?v=${wasmVersion}`,import.meta.url)});memory=wasm.memory;dex=roster.map((m,i)=>({...m,build:builds[i]}));
     engine=new mod.GameEngine(data.pos_x,data.pos_y);area=data.area;spotted=data.spotted_count;
     world=atlas;engine.set_trainer_atlas(world.sprites);engine.set_resident_atlas(world.residentSprites);engine.set_motion_atlas(world.motionSprites);
@@ -559,6 +584,7 @@ $('login-form').onsubmit=async e=>{
 $('save').onclick=async()=>{if(busy)return;busy=true;$('save').disabled=true;try{await save();cue('save');notice('Posisi dan statistik tersimpan di SQLite.');}catch(e){notice(e.message);}finally{busy=false;$('save').disabled=false;}};
 function toggleMenu(open,nextTab='field',sound){
   if(dialogue.active||state.battle||state.league)return;
+  bindings.cancel();$('start-menu').title='Menu · '+bindings.label('menu');
   if(!open){counterMenu=null;giftTarget=null;}
   cue(sound===undefined?(open?(menuOpen?'select':'menu-open'):'menu-close'):sound);
   fieldOptions=null;keyboardSequence?.reset();
@@ -581,7 +607,7 @@ async function chooseOption(choice,value,trainer){
   try{
     const result=await api('/api/field-input',{ticket:fieldOptions.ticket,choice,value,trainer});
     if(fieldOptions?.affection)fieldOptions.affection.levels=result.state.profile.affection;
-    if(result.clock){clockRevision++;syncClock(result.clock);tickClock();}
+    if(result.clock){cast.reset();clockRevision++;syncClock(result.clock);tickClock();}
     if(result.arrival)await switchScene(screen,'travel',()=>{
       loadArea(...result.arrival);walked=0;nextEncounter=120;previousNpc=-1;toggleMenu(false,'field','teleport');
     });
@@ -591,10 +617,11 @@ async function chooseOption(choice,value,trainer){
 }
 function forgetSign(){wildSign=null;engine?.mark_wild(-1,-1);}
 function nearSign(){return wildSign && encounterTile(scene.area.type,engine.terrain()) && Math.hypot(engine.get_pos_x()+8-wildSign.x,engine.get_pos_y()+13-wildSign.y)<=25;}
-function speak({npc,resident,service}){
+function speak({slot,npc,resident,service}){
   mask=0;keyboardSequence?.reset();resetStride();
   const player=playerSpeaker($('player-name').textContent,state.profile.avatar);
   if(service&&scene.area.selfService){counterMenu=service;toggleMenu(true,'field','select');return;}
+  faceSlot(slot);
   if(resident){dialogue.open(residentConversation(player,resident));return;}
   if(service){
     const label={shop:'Lihat barang',boutique:'Coba pakaian',hall:'Lihat liga'}[service];
@@ -604,6 +631,7 @@ function speak({npc,resident,service}){
     return;
   }
   const id=scene.patrols[npc][0];
+  meeting=save().then(()=>api('/api/game',{op:'talk_to',trainer:id})).catch(()=>{});
   const speaker=i=>trainerSpeaker(i,world.data.trainers[i][0],state.profile.affection);
   const partner=id===2?10:id===10?2:-1;
   const other=scene.patrols.findIndex(path=>path[0]===partner);
@@ -615,12 +643,11 @@ function speak({npc,resident,service}){
 }
 function interact(){
   if(busy||dialogue.active||menuOpen||state.battle||state.league)return;
-  const {exit,service,bed,npc,resident}=mapContext();
+  const {exit,service,bed,npc,resident,slot}=mapContext();
   if(exit)travel(exit);
   else if(bed)toggleMenu(true);
-  else if(resident||service||npc>=0)speak({npc,resident,service});
+  else if(resident||service||npc>=0)speak({slot,npc,resident,service});
   else if(!service&&npc<0&&nearSign())send({op:'encounter',kind:'wild',format:mode});
-  else toggleMenu(true,'field',service||npc>=0?'dialogue':'menu-open');
 }
 $('interact').onclick=interact;
 $('start-menu').onclick=()=>toggleMenu(!menuOpen);
@@ -631,45 +658,51 @@ $('fullscreen').onclick=async()=>{
 };
 document.addEventListener('fullscreenchange',()=>$('fullscreen').setAttribute('aria-label',document.fullscreenElement?'Keluar layar penuh':'Aktifkan layar penuh'));
 new ResizeObserver(()=>screen.style.setProperty('--command-h',(menu.offsetHeight+12)+'px')).observe(menu);
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;mask=0;selected=[...state.profile.team];render();cue('select');});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{bindings.cancel();tab=b.dataset.tab;mask=0;selected=[...state.profile.team];render();cue('select');});
 window.addEventListener('keydown',e=>{
-  if(!engine)return;
+  if(!engine||bindings.captureKey(e)||e.altKey||e.ctrlKey||e.metaKey)return;
+  const action=bindings.action(e.code);
   if(dialogue.active){
-    if(['KeyE','KeyZ','Space','Enter'].includes(e.code)){
-      const nativeButton=(e.code==='Space'||e.code==='Enter')&&e.target.closest('button');
+    if(action==='interact'||action==='confirm'){
       if(e.repeat){e.preventDefault();return;}
-      if(!nativeButton){e.preventDefault();dialogue.advance();}
-    }else if(e.code==='KeyX'){e.preventDefault();dialogue.close();}
+      if(!(['Space','Enter'].includes(e.code)&&e.target.closest('button'))){e.preventDefault();dialogue.advance();}
+    }else if(action==='back'){e.preventDefault();dialogue.close();}
     return;
   }
-  if(busy){
-    if(keys[e.code]&&menu.hidden){e.preventDefault();mask|=keys[e.code];}
-    return;
-  }
-  if(e.code==='Escape'){
-    if(state.battle)panel.querySelector('[data-back]')?.click();
-    else if(menuOpen)toggleMenu(false);
+  if(busy)return;
+  if(action==='back'&&!menu.hidden&&!e.repeat){
+    e.preventDefault();
+    if(state.battle)panel.querySelector('[data-back]')?.click();else toggleMenu(false);
     return;
   }
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
-  if(!menuOpen&&!state.battle&&!state.league&&keyboardSequence?.handle(e)){e.preventDefault();return;}
-  if(e.key==='Shift'&&menu.hidden){e.preventDefault();if(!e.repeat)toggleRun();return;}
-  if(e.code==='KeyM'&&!e.repeat){e.preventDefault();toggleMenu(!(menuOpen&&tab==='map'),'map');return;}
-  if(!menu.hidden){
-    if(!['ArrowDown','ArrowUp','ArrowRight','ArrowLeft','KeyZ','KeyX','Enter'].includes(e.code))return;
-    const controls=[...menu.querySelectorAll('button:not(:disabled),select,input,summary')].filter(el=>el.getClientRects().length);
-    if(!controls.length)return;
-    if(e.target.tagName==='SELECT'&&['ArrowUp','ArrowDown'].includes(e.code))return;
-    const idx=controls.indexOf(document.activeElement);
-    if(e.code==='KeyX'){e.preventDefault();if(state.battle)panel.querySelector('[data-back]')?.click();else toggleMenu(false);}
-    else if(e.code==='KeyZ'||(e.code==='Enter'&&idx<0)){e.preventDefault();(controls[idx]||controls[0]).click();}
-    else if(e.code.startsWith('Arrow')){e.preventDefault();const d=['ArrowDown','ArrowRight'].includes(e.code)?1:-1;const step=state.battle&&['ArrowUp','ArrowDown'].includes(e.code)&&controls.length>=4?2:1;controls[(idx+d*step+controls.length)%controls.length].focus();}
+  if(menu.hidden&&keyboardSequence?.handle(e)){e.preventDefault();return;}
+  if(action==='menu'||action==='map'){
+    e.preventDefault();
+    if(!e.repeat)toggleMenu(action==='map'?!(menuOpen&&tab==='map'):!menuOpen,action==='map'?'map':'field');
     return;
   }
-  if(keys[e.code]){e.preventDefault();mask|=keys[e.code];}
-  if((e.code==='KeyE'||e.code==='KeyZ')&&!e.repeat){e.preventDefault();interact();}
+  if(!menu.hidden){
+    const items=[...menu.querySelectorAll('button:not(:disabled),select,input,summary')].filter(el=>el.getClientRects().length);
+    if(!items.length)return;
+    const index=items.indexOf(document.activeElement);
+    if(action==='confirm'&&(!['Enter','Space'].includes(e.code)||index<0)){
+      e.preventDefault();if(!e.repeat)(items[index]||items[0]).click();
+    }else if(directions[action]){
+      e.preventDefault();const delta=['down','right'].includes(action)?1:-1;
+      const step=state.battle&&['up','down'].includes(action)&&items.length>=4?2:1;
+      items[(index+delta*step+items.length)%items.length].focus();
+    }
+    return;
+  }
+  if(directions[action]){e.preventDefault();heldDirections.set(e.code,directions[action]);mask|=directions[action];}
+  else if(action==='run'||action==='interact'){e.preventDefault();if(!e.repeat){if(action==='run')toggleRun();else interact();}}
 });
-window.addEventListener('keyup',e=>{mask&=~(keys[e.code]||0);});window.addEventListener('blur',()=>{mask=0;keyboardSequence?.reset();});
+window.addEventListener('keyup',e=>{
+  const bit=heldDirections.get(e.code);heldDirections.delete(e.code);
+  if(bit&&![...heldDirections.values()].includes(bit))mask&=~bit;
+});
+window.addEventListener('blur',()=>{heldDirections.clear();mask=0;keyboardSequence?.reset();});
 function toggleRun(){
   running=!running;
   $('run-mode').setAttribute('aria-pressed',String(running));

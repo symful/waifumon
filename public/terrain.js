@@ -96,15 +96,27 @@ export function layout(world,id){
   for(let y=0;y<rows;y++){set(tiles,0,y,1);set(tiles,cols-1,y,1)}
   if(scene.counter)rect(tiles,scene.counter[0]-1,scene.counter[1]-1,3,3,5);
   for(const exit of scene.exits){
-    const [x,y]=exit.point;rect(tiles,x-1,y-1,3,3,4);
+    const [x,y]=exit.point;
+    if(world.areas[exit.to].parent===id)rect(tiles,x-1,y-2,3,1,1);
+    if(area.parent===exit.to)rect(tiles,x-1,y+2,3,1,1);
+    rect(tiles,x-1,y-1,3,3,4);
     if(area.type==='cave')set(ground,x,y,exit.label==='Naik'?6:7);
   }
   return scene;
 }
-export function interaction(scene,x,y){
+export function interaction(scene,x,y,facing){
   const px=x+8,py=y+13;
   const near=(pt,r)=>Math.abs(px-pt[0]*8-4)<=r&&Math.abs(py-pt[1]*8-4)<=r;
-  const exit=scene.exits.find(e=>near(e.point,e.edge?13:11));
+  const doorRange=e=>e.edge?13:15;
+  const visible=e=>{
+    const dx=e.point[0]*8+4-px,dy=e.point[1]*8+4-py;
+    if(near(e.point,doorRange(e)))return true;
+    if(e.edge||!facing)return false;
+    const length=Math.hypot(...facing)||1,fx=facing[0]/length,fy=facing[1]/length;
+    const ahead=dx*fx+dy*fy,side=Math.abs(dx*fy-dy*fx);
+    return ahead>=0&&ahead<=20&&side<=9;
+  };
+  const exit=scene.exits.filter(visible).sort((a,b)=>Math.hypot(a.point[0]*8+4-px,a.point[1]*8+4-py)-Math.hypot(b.point[0]*8+4-px,b.point[1]*8+4-py))[0];
   if(exit)return {exit};
   if(scene.counter&&near(scene.counter,12))return {service:scene.area.type};
   if(scene.area.bed&&near(scene.area.bed,10))return {bed:true};
