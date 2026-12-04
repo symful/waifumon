@@ -36,6 +36,19 @@ const staffGreetings = {
   hall: [2,'Aku mau lihat pertandingan yang bisa kuikuti.'],
 };
 
+// Speaker, player reply and closing beat of each trainer's original exchange.
+const trainerMoods = [
+  [], ['point','think','laugh'], ['wave','surprise','laugh'], ['point','think','resolve'],
+  ['point','think','tease'], ['point','surprise','laugh'], ['think','think','relief'],
+  ['point','surprise','point'], ['tease','point','point'], ['think','think','surprise'],
+  ['point','shy','laugh'], ['shy','think','relief'], ['wave','tease','tease'],
+  ['think','point','point'], ['think','surprise','tease'], ['point','think','shy'],
+];
+const residentMood = [
+  'think','think','resolve','think','point','relief','surprise','think',
+  'wave','resolve','point','wave','think','wave','shy',
+];
+
 export function affectionLevel(value) {
   return Number.isFinite(value) ? Math.max(0,Math.min(5,Math.trunc(value))) : 0;
 }
@@ -50,25 +63,26 @@ export function trainerConversation(player,target,guest) {
     const kirana=target.trainer===2?target:guest;
     const reina=target.trainer===10?target:guest;
     return {cast:[player,kirana,reina],lines:[
-      [target.trainer===2?1:2,0,target.trainer===2?'Pas sekali! Bantu hitung ketukanku, ya?':'Pas sekali! Aku butuh satu penonton untuk latihan ini.'],
-      [1,2,'Reina, kali ini kipasnya ditutup pas bunyi yang pendek. Dengar, tak… dung… tak!'],
-      [2,1,'Nah! Tadi aku menutupnya pas bunyi panjang. Pantas kau tertawa.'],
-      [0,1,'Boleh aku yang tepuk ketukan pendeknya?'],
-      [1,0,'Ayo. Kalau kita kompak, satu pasar bisa ikut menari.'],
+      [target.trainer===2?1:2,0,target.trainer===2?'Pas sekali! Bantu hitung ketukanku, ya?':'Pas sekali! Aku butuh satu penonton untuk latihan ini.','wave'],
+      [1,2,'Reina, kali ini kipasnya ditutup pas bunyi yang pendek. Dengar, tak… dung… tak!','point','think'],
+      [2,1,'Nah! Tadi aku menutupnya pas bunyi panjang. Pantas kau tertawa.','shy','laugh'],
+      [0,1,'Boleh aku yang tepuk ketukan pendeknya?','wave'],
+      [1,0,'Ayo. Kalau kita kompak, satu pasar bisa ikut menari.','laugh'],
     ]};
   }
   const [first,reply,last]=trainerLines[target.trainer];
-  return {cast:[player,target],lines:[[1,0,first],[0,1,reply],[1,0,last]]};
+  const [a,b,c]=trainerMoods[target.trainer];
+  return {cast:[player,target],lines:[[1,0,first,a],[0,1,reply,b],[1,0,last,c]]};
 }
 export function residentConversation(player,resident) {
   const [portrait,greeting]=residentVoices[resident.name] ??
     [[3,4,5,6,7,8,9,10][resident.path[0]],'Sedang apa hari ini?'];
   return {cast:[player,{name:resident.name,portrait:'town-'+portrait}],
-    lines:[[0,1,greeting],[1,0,resident.line]]};
+    lines:[[0,1,greeting,'wave'],[1,0,resident.line,residentMood[portrait]]]};
 }
 export function clerkConversation(player,service,clerk) {
   const [portrait,greeting]=staffGreetings[service];
   return {cast:[player,{name:clerk.name,portrait:'town-'+portrait}],
-    lines:[[0,1,greeting],[1,0,clerk.line]]};
+    lines:[[0,1,greeting,'wave'],[1,0,clerk.line,'point']]};
 }
 

@@ -1,5 +1,9 @@
+import {continueConversation} from './dialogue-stories.js?v=emotes1';
 const portraitRevision=new URL(import.meta.url).search;
-// A line stores the indices of its speaker and addressee, then the spoken text.
+function portraitUrl(actor,mood){
+  const path=mood?'expressions/'+actor.portrait+'/'+mood:actor.portrait;
+  return '/art/dialogue/'+path+'.webp'+portraitRevision;
+}
 export function createDialogue(element,{onLine,onClose}) {
   const stage=element.querySelector('.dialogue-cast');
   const name=element.querySelector('.dialogue-name');
@@ -8,15 +12,55 @@ export function createDialogue(element,{onLine,onClose}) {
   const actions=element.querySelector('.dialogue-actions');
   const next=element.querySelector('.dialogue-next');
   let scene, line=0, choices=[];
+  let firstPartner,partner;
+  const visits=new Map();
+  const loaded=new Map();
+
+  function loadPortrait(url){
+    if(!loaded.has(url)){
+      const image=new Image();
+      image.src=url;
+      loaded.set(url,image.decode().then(()=>image).catch(()=>null));
+    }
+    return loaded.get(url);
+  }
+  function setPortrait(figure,actor,mood){
+    const url=portraitUrl(actor,mood);
+    figure.dataset.expression=mood||'neutral';
+    figure.dataset.request=url;
+    if(figure.firstChild.getAttribute('src')===url)return;
+    loadPortrait(url).then(image=>{
+      if(figure.dataset.request!==url||figure.parentNode!==stage)return;
+      if(!image){figure.firstChild.src=portraitUrl(actor);return;}
+      const nextImage=image.cloneNode();nextImage.alt='';
+      figure.replaceChildren(nextImage);
+    });
+  }
+  function more(){
+    const key=scene.cast[partner].portrait;
+    const visit=visits.get(key)||0;
+    const nextScene=continueConversation(scene.cast,partner,visit);
+    if(!nextScene)return;
+    visits.set(key,visit+1);
+    scene=nextScene;line=0;
+    if(scene.cast.length===3)partner=partner===1?2:1;
+    present();next.focus({preventScroll:true});
+  }
 
   function present() {
-    const [speaker,listener,words]=scene.lines[line];
+    const [speaker,listener,words,mood,reaction]=scene.lines[line];
     const actor=scene.cast[speaker];
     [...stage.children].forEach((portrait,index)=>{
       portrait.classList.toggle('speaking',index===speaker);
       const toward=index===speaker?listener:speaker;
       portrait.dataset.facing=toward>index?'right':'left';
+      setPortrait(portrait,scene.cast[index],index===speaker?mood:index===listener?reaction:undefined);
     });
+    const upcoming=scene.lines[line+1];
+    if(upcoming){
+      loadPortrait(portraitUrl(scene.cast[upcoming[0]],upcoming[3]));
+      if(upcoming[4])loadPortrait(portraitUrl(scene.cast[upcoming[1]],upcoming[4]));
+    }
     name.textContent=actor.name;
     hearts.hidden=actor.hearts===undefined;
     hearts.replaceChildren();
@@ -38,6 +82,11 @@ export function createDialogue(element,{onLine,onClose}) {
       button.onclick=()=>{close();choice.run();};
       actions.append(button);
     }
+    if(last&&firstPartner){
+      const button=document.createElement('button');
+      button.type='button';button.textContent='Ngobrol lagi';button.onclick=more;
+      actions.append(button);
+    }
     next.textContent=last?'Selesai':'Lanjut ▸';
     onLine();
   }
@@ -51,15 +100,16 @@ export function createDialogue(element,{onLine,onClose}) {
     element.close();
     element.closest('#game').classList.remove('in-dialogue');
     stage.replaceChildren();actions.replaceChildren();
-    scene=null;choices=[];onClose();
+    scene=null;choices=[];loaded.clear();onClose();
   }
   function open(conversation,options=[]){
     if(element.open)return;
     scene=conversation;line=0;choices=options;
+    firstPartner=scene.lines[0][0]||scene.lines[0][1];partner=firstPartner;
     stage.replaceChildren(...scene.cast.map(actor=>{
       const figure=document.createElement('div');
       const img=document.createElement('img');
-      img.src='/art/dialogue/'+actor.portrait+'.webp'+portraitRevision;img.alt='';
+      img.src=portraitUrl(actor);img.alt='';
       figure.dataset.portrait=actor.portrait;
       figure.className='dialogue-portrait';figure.append(img);
       return figure;
