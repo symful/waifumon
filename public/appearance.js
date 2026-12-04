@@ -63,12 +63,9 @@ export function fieldSheet(sheet,look,legacy=false){
  ctx.putImageData(im,0,0);return {canvas:c,bytes:d};
 }
 export async function illustration(look){
- const exact=original(look);
- const seated=look.gender===0&&look.style===0;
- const img=await picture(seated?'/art/keepsakes/trainer-15.webp':'/art/port/look-'+(3*look.gender+look.style)+'.webp');
+ const img=await picture('/art/port/look-'+(3*look.gender+look.style)+'.webp');
  const ratio=Math.min(1,520/img.height),c=canvasOf(Math.round(img.width*ratio),Math.round(img.height*ratio)),ctx=c.getContext('2d');
  ctx.drawImage(img,0,0,c.width,c.height);
- if(exact)return c;
  const im=ctx.getImageData(0,0,c.width,c.height),d=im.data;
  const ref={hair:[140,76,40],coat:[53,99,101],trousers:[64,65,78],skin:[236,184,142],scarf:[212,152,52]};
  for(let i=0;i<d.length;i+=4){
@@ -80,16 +77,7 @@ export async function illustration(look){
    else if(y>.16&&y<.365&&r>g*1.1&&g>b*1.55)k='scarf';
    else if(y<.34&&r>g*1.23&&g>b*1.1&&r<177)k='hair';
    else if((y<.19||y>.36&&y<.58)&&r>g*1.08&&g>b*1.08&&r>138)k='skin';
-   if(seated){
-     const x=(i/4%c.width)/c.width;
-     if(y<.25&&x>.29&&x<.68&&r>g*1.17&&r<163)k='hair';
-     else if(g>r*.92&&g>b*1.18&&y<.56)k='scarf';
-     else if(r>135&&r>g*1.12&&g>b*1.08&&y<.77)k='skin';
-     else if(x<.70&&y>.21&&y<.57)k='coat';
-     else if(x<.7&&y>.50&&y<.82)k='trousers';
-     else k=null;
-     if(k&&look[k])dye(d,i,k,look,baseRGB[k][0]);
-   }else if(k)dye(d,i,k,look,ref[k]);
+   if(k)dye(d,i,k,look,ref[k]);
  }
  ctx.putImageData(im,0,0);return c;
 }

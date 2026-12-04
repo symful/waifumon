@@ -2,7 +2,7 @@
 export const berth={x:52,y:48};
 export const crossingMinutes=50;
 export const fleet=[
-  {name:'Feri Cakrawala',route:'Pulau Aster',kind:0,width:110,height:57},
+  {name:'Feri Cakrawala',route:'Pulau Aster',kind:0,width:158,height:74},
   {name:'Mina Bahari',route:'Teluk Embun',kind:1,width:74,height:47},
   {name:'Lintas Niaga',route:'Gudang Kanal',kind:2,width:94,height:44},
   {name:'Sandeq Jingga',route:'Tanjung Angin',kind:3,width:76,height:53}
@@ -14,8 +14,8 @@ export function sailing(now){
 }
 export const dockPeople=[
  ['Bu Rini, petugas loket',2,42,[[10,8,5],[14,8,3]],'Daftar pelayaran hari ini ada di papan keberangkatan. Silakan duduk sambil menunggu.'],
- ['Pak Harun, kepala tambat',5,41,[[51,30,3],[51,45,5],[53,42],[53,29]],'Aku memeriksa tali haluan sebelum jembatannya dibuka.'],
- ['Nita, pengatur antrean',2,41,[[46,21,6],[51,27,4],[53,22]],'Penumpang yang turun lewat tengah. Tunggu di tepi pelataran dulu, ya.'],
+ ['Pak Harun, kepala tambat',5,41,[[50,30,3],[50,44,5],[50,38],[50,29]],'Aku memeriksa tali haluan sebelum jembatannya dibuka.'],
+ ['Nita, pengatur antrean',2,41,[[45,21,6],[48,27,4],[48,22]],'Penumpang yang turun lewat tengah. Tunggu di tepi pelataran dulu, ya.'],
  ['Rafi, kuli angkut',5,41,[[11,26,4],[17,31],[17,41,3],[17,30],[17,27],[31,26,4]],'Muatan yang berat kutaruh paling bawah supaya kapal tetap seimbang.'],
  ['Dian, awak kapal',6,41,[[77,24,5],[85,29],[85,41,4],[85,28]],'Aku sedang menghitung pelampung untuk pelayaran berikutnya.'],
  ['Bu Nuri, penjual sate',2,41,[[59,14,10],[61,14,3]],'Sate ikan baru matang. Asapnya selalu terbang ke arah laut.'],

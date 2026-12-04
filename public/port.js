@@ -1,4 +1,6 @@
-import {fleet,sailing,berth} from './dock-schedule.js';
+import {passengerState,arrivalSeconds} from './gangway.js?v=kabin2';
+import {motionView} from './motion-heading.js?v=kabin2';
+import {fleet,sailing,berth} from './dock-schedule.js?v=kabin2';
 
 const tile=8,center=berth.x*tile+4,quay=berth.y*tile+4;
 const clamp=n=>Math.max(0,Math.min(1,n));
@@ -26,34 +28,39 @@ export function paintTerminal(c,s){
   rect(119,39,36,3,'#edd29a');rect(123,44,10,4,'#efe3bd');rect(138,44,12,5,'#cf8c59');
   rect(124,h-17,31,15,'#497676');rect(127,h-16,25,12,'#5e9490');rect(1,0,3,h,'#324d4b');rect(w-4,0,3,h,'#324d4b');
 }
-function actor(c,style,x,y,step,walking=false,back=false,custom){
+function actor(c,style,pose,custom){
   const img=custom||motion;if(!img)return;
-  const frame=walking?[1,2,3,4][Math.floor(step*8)%4]:0;
-  c.drawImage(img,frame*40,((custom?0:style)*5+(back?1:0))*32,40,32,Math.round(x)-20,Math.round(y)-28,40,32);
+  const {row,mirror}=motionView(pose.dx,pose.dy);
+  const frame=pose.walking?1+Math.floor(pose.stride*8)%8:0;
+  c.save();c.globalAlpha*=pose.alpha;c.translate(Math.round(pose.x),Math.round(pose.y));
+  c.scale(mirror?-pose.scale:pose.scale,pose.scale);
+  c.drawImage(img,frame*40,((custom?0:style)*5+row)*32,40,32,-20,-28,40,32);c.restore();
 }
-function vessel(c,boat,x,y,time,people=0,custom=null){
+function vessel(c,boat,x,y,time){
   if(!art)return;
-  const {width:w,height:h,kind}=boat,cell=art.width/2,bob=Math.round(Math.sin(time*2+kind)*.8);
+  const {width:w,height:h,kind}=boat,cell=art.width/2,bob=Math.round(Math.sin(time*2+kind)*.65);
   x=Math.round(x);y=Math.round(y)+bob;
   c.fillStyle='#e0e8c9';for(let i=0;i<4;i++)c.fillRect(x-w/2-4-i*4,y+2+(i%2)*2,3,1);
   c.drawImage(art,kind%2*cell,Math.floor(kind/2)*cell,cell,cell,x-w/2,y-h/2,w,h);
-  for(let i=0;i<people;i++)deckPerson(c,boat,x,y,i,i===people-1?custom:null);
 }
-function deckPoint(boat,x,y,i){
-  return [x-boat.width*.385+(i%3)*6,y+3+Math.floor(i/3)*4];
+function people(c,boat,count,progress,boarding,boatOffset,hero,ambient=false){
+  const poses=[];
+  for(let i=0;i<count;i++){
+    const p=passengerState(boat,count,i,progress,boarding);
+    if(!p)continue;
+    p.x+=boatOffset;
+    if(ambient&&p.y<26*8+12){
+      // People leave the open apron toward the terminal before the outbound group arrives.
+      const offset=Math.abs(p.x-center);
+      const atEnd=Math.max(0,Math.min(1,(offset-[54,56,24,24][i])/8));
+      p.alpha*=1-atEnd;
+    }
+    poses.push({i,p});
+  }
+  const styles=boarding?[21,16,20,17]:[18,19,21,22,0];
+  for(const {i,p} of poses.sort((a,b)=>a.p.y-b.p.y))actor(c,styles[i],p,i===4?hero:null);
 }
-function deckPerson(c,boat,x,y,i,custom){
-  const [px,py]=deckPoint(boat,x,y,i);
-  c.save();c.translate(px,py);c.scale(.60,.60);actor(c,[18,19,21,22,16][i],0,0,0,false,false,custom);c.restore();
-}
-function disembark(c,boat,x,y,index,progress,t,custom){
-  const [dx,dy]=deckPoint(boat,x,y,index),lane=index===4?0:(index%2?1:-1)*(index+1)*3;
-  const px=mix(dx,center,clamp(progress/.24))+lane*ease((progress-.58)/.42);
-  const py=progress<.25?mix(dy,quay+4,progress*4):mix(quay+4,26*8+4,(progress-.25)/.75);
-  const scale=mix(.60,1,clamp(progress/.25));
-  c.save();c.translate(Math.round(px),Math.round(py));c.scale(scale,scale);
-  actor(c,[18,19,21,22,0][index],0,0,t,progress>0&&progress<1,progress>0,custom);c.restore();
-}
+
 function walkway(c){c.fillStyle='#5c4234';c.fillRect(center-5,quay-1,10,18);c.fillStyle='#d5ac73';c.fillRect(center-4,quay-2,8,18);for(let i=1;i<16;i+=4){c.fillStyle='#96704e';c.fillRect(center-4,quay+i,8,1);}}
 function moored(c,t){
   vessel(c,fleet[1],17*8+56,43*8+15,t);
@@ -62,34 +69,28 @@ function moored(c,t){
   vessel(c,{...fleet[3],width:45,height:34},94*8,36*8,t+.2);
 }
 export function traffic(c,cx,cy,minutes,ms){
-  const {boat,phase,slot}=sailing(minutes),t=ms/1000;
+  const {boat,phase}=sailing(minutes),t=ms/1000;
   const berthX=center+boat.width*.32;
-  const x=phase<12?mix(-70,berthX,ease(phase/12)):phase<34?berthX:mix(berthX,930,ease((phase-34)/16));
-  c.save();c.translate(-cx,-cy);moored(c,t);vessel(c,boat,x,quay+24,t,phase>=12&&phase<34?0:boat.kind===0?4:1);
-  if(phase>=12&&phase<34){
-    walkway(c);
-    const count=boat.kind===0?4:boat.kind===2?1:2;
-    for(let i=0;i<count;i++){
-      const u=phase<24?clamp((phase-12-i*.7)/8):1-clamp((phase-24-i*.45)/7);
-      if(u<1)disembark(c,boat,x,quay+24,i,u,t+i);
-    }
-  }
+  const x=phase<12?mix(-130,berthX,ease(phase/12)):phase<34?berthX:mix(berthX,960,ease((phase-34)/16));
+  const count=boat.kind===0?4:boat.kind===2?1:2;
+  c.save();c.translate(-cx,-cy);moored(c,t);vessel(c,boat,x,quay+24,t);
+  if(phase>=12&&phase<34)walkway(c);
+  const boarding=phase>=23.5;
+  const progress=boarding?clamp((phase-23.5)/10.5):clamp((phase-12)/11.5);
+  people(c,boat,count,progress,boarding,x-berthX,null,true);
   c.restore();
 }
 export function arrivalShot(c,scene,hero,elapsed,reduced){
-  const t=elapsed,boat=fleet[0],duration=reduced?4:10,progress=clamp(t/duration);
-  const docking=ease(progress/.44),exit=clamp((progress-.60)/.36);
-  const x=mix(center-235,center+boat.width*.32,docking),y=quay+24;
-  const targetX=mix(x,center,ease(progress/.60)),targetY=mix(y-20,26*8+4,ease((progress-.55)/.43));
+  const t=elapsed,boat=fleet[0],progress=clamp(t/(reduced?7:arrivalSeconds));
+  const docking=ease(progress/.27),walk=clamp((progress-.31)/.67);
+  const berthX=center+boat.width*.32,x=mix(center-235,berthX,docking),y=quay+24;
+  const mc=passengerState(boat,5,4,walk);
+  const targetX=mix(x,center,ease(progress/.46)),targetY=mc?mc.y-24:y-23;
   const cx=Math.round(targetX-c.canvas.width/2),cy=Math.round(targetY-c.canvas.height/2);
   c.save();c.fillStyle='#478f99';c.fillRect(0,0,c.canvas.width,c.canvas.height);
-  c.translate(-cx,-cy);c.drawImage(scene,0,0);moored(c,t);
-  vessel(c,boat,x,y,t);
-  if(progress>=.44)walkway(c);
-  for(let i=0;i<5;i++){
-    const u=i===4?exit:clamp((progress-.45-i*.026)/.44);
-    disembark(c,boat,x,y,i,u,t+i,i===4?hero:null);
-  }
+  c.translate(-cx,-cy);c.drawImage(scene,0,0);moored(c,t);vessel(c,boat,x,y,t);
+  if(progress>=.27)walkway(c);
+  people(c,boat,5,walk,false,x-berthX,hero);
   c.restore();return progress===1;
 }
 

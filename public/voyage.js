@@ -1,11 +1,12 @@
-import {canvasOf,defaultLook,fieldSheet,illustration,palettes} from './appearance.js';
-import {arrivalShot} from './port.js';
+import {arrivalSeconds} from './gangway.js?v=kabin2';
+import {canvasOf,defaultLook,fieldSheet,illustration,palettes} from './appearance.js?v=kabin2';
+import {arrivalShot} from './port.js?v=kabin2';
 const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
 const button=(label,fn)=>{const b=make('button',label);b.type='button';b.onclick=fn;return b;};
 const names={hair:['Kastanye','Hitam','Madu','Pirang','Mawar','Ungu','Toska','Perak'],coat:['Cokelat','Laut','Bata','Lumut','Nila','Plum','Pasir','Krem'],trousers:['Kopi','Dongker','Arang','Zaitun','Tanah','Ungu','Batu','Gading'],scarf:['Hijau daun','Merah','Kunyit','Pirus','Biru','Mawar','Krem','Arang'],skin:['Sawo muda','Terang','Keemasan','Sawo matang','Tembaga','Cokelat tua']};
 export function makePassport(identity,motion,submit){
  const root=document.querySelector('#passport');root.hidden=false;root.removeAttribute('inert');
- let name=identity.nickname,look={...defaultLook,...identity.look},seq=0,raf=0;
+ let name=identity.nickname,look={...defaultLook,...identity.look},raf=0;
  const body=make('article',null,'pass-card'),main=make('div',null,'pass-body');
  root.replaceChildren(body);body.append(main);
  return new Promise(resolve=>{
@@ -19,36 +20,101 @@ export function makePassport(identity,motion,submit){
    main.replaceChildren(brand('MANIFES PENUMPANG'),make('h2','Nama panggilan'),f);input.focus();input.select();
   }
   function design(){
-   cancelAnimationFrame(raf);main.replaceChildren();body.classList.add('customizing');
-   const page=make('div',null,'pass-design'),sheet=make('div',null,'pass-figure'),side=make('div',null,'pass-options');
-   const title=make('h2',name),frame=make('div',null,'pass-art'),pixel=canvasOf(40,32);pixel.className='pass-pixel';
-   pixel.setAttribute('aria-label','Sprite berjalan');frame.append(pixel);sheet.append(brand('PASPOR KEPULAUAN KALDERA'),title,frame);
-   const controls=[];
-   const status=make('p',null,'pass-error');status.setAttribute('role','alert');
-   function option(key,label,values,swatches){
-    const group=make('fieldset'),legend=make('legend',label);group.append(legend);
-    values.forEach((text,i)=>{const b=button(text,()=>{look[key]=i;refresh();});b.setAttribute('aria-label',label+' · '+text);
-      if(swatches){b.className='swatch';b.style.setProperty('--ink',swatches[i]);b.title=text;}
-      group.append(b);controls.push([b,key,i]);});side.append(group);
-   }
-   option('gender','Karakter',['Laki-laki','Perempuan']);option('style','Gaya rambut',['Pendek','Belah samping','Diikat']);
-   for(const [key,label] of Object.entries({hair:'Rambut',coat:'Jaket',trousers:'Celana',scarf:'Syal',skin:'Kulit'}))option(key,label,names[key],palettes[key]);
+   body.classList.add('customizing');main.replaceChildren();
+   const page=make('div',null,'pass-design'),stage=make('section',null,'pass-stage'),side=make('section',null,'pass-options');
+   const frame=make('div',null,'pass-art'),paper=canvasOf(1,1),pixel=canvasOf(64,52);
+   paper.className='pass-illustration';paper.setAttribute('role','img');paper.setAttribute('aria-label','Ilustrasi karakter');
+   pixel.className='pass-pixel';pixel.setAttribute('aria-label','Sprite eksplorasi');pixel.setAttribute('role','img');
+   const insignia=make('header',null,'cabin-name');insignia.append(brand('Feri Cakrawala'),make('span','Kabin penumpang'));
+   const back=button('Ganti nama',()=>{dispose();body.classList.remove('customizing');ask();});
+   const signature=make('div',null,'pass-signature');signature.append(make('h2',name),back);
+   const pixelView=make('figure',null,'pixel-view');pixelView.append(pixel,make('figcaption','Sprite eksplorasi'));
+   frame.append(paper);stage.append(insignia,frame,signature,pixelView);
+   const nav=make('nav',null,'look-tabs'),editor=make('div',null,'look-editor'),status=make('p',null,'pass-error');
+   nav.setAttribute('aria-label','Bagian penampilan');status.setAttribute('role','alert');
    const enter=advance('Naik ke kapal',async()=>{
-    side.inert=true;
-    try{const saved=await submit({op:'embark',nickname:name,look});cancelAnimationFrame(raf);seq++;root.hidden=true;resolve(saved);}
-    catch(e){status.textContent=e.message;side.inert=false;}
+     page.inert=true;
+     try{const saved=await submit({op:'embark',nickname:name,look});dispose();root.hidden=true;resolve(saved);}
+     catch(e){status.textContent=e.message;page.inert=false;}
    });
-   const back=button('Ganti nama',()=>{cancelAnimationFrame(raf);seq++;body.classList.remove('customizing');ask();});
-   side.append(status,make('div',null,'pass-actions'));side.lastChild.append(back,enter);page.append(sheet,side);main.append(page);
-   let atlas;
-   const updateFrame=ts=>{const c=pixel.getContext('2d');c.clearRect(0,0,40,32);const row=[0,3,2,4,1][Math.floor(ts/1450)%5];c.drawImage(atlas,(1+Math.floor(ts/160)%4)*40,row*32,40,32,0,0,40,32);raf=requestAnimationFrame(updateFrame);};
-   async function refresh(){
-    const revision=++seq;for(const [b,k,i] of controls)b.setAttribute('aria-pressed',String(look[k]===i));
-    atlas=fieldSheet(motion,look).canvas;
-    try{const art=await illustration({...look});if(revision!==seq)return;art.setAttribute('aria-label','Ilustrasi karakter');frame.querySelector('.pass-illustration')?.remove();art.className='pass-illustration';frame.prepend(art);}catch{status.textContent='Ilustrasi belum termuat. Pilih lagi untuk memuat ulang.';}
+   side.append(make('h2','Penampilan'),nav,editor,status,enter);page.append(stage,side);main.append(page);
+   let tab='Rambut',alive=true,revision=0,art=null,atlas=null,thumbRevision=0,lastDraw=-100;
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+   function dispose(){alive=false;cancelAnimationFrame(raf);}
+   function group(label){
+     const set=make('fieldset');set.append(make('legend',label));editor.append(set);return set;
    }
-   refresh();raf=requestAnimationFrame(updateFrame);enter.focus();
+   function pick(key,value){
+     if(look[key]===value)return;
+     look[key]=value;sync();refresh();
+     if(key==='gender'||key==='hair'||key==='skin'||key==='style'||key==='coat'||key==='scarf')thumbnails();
+   }
+   function choice(key,label,value,swatch){
+     const b=button('',()=>pick(key,value));b.dataset.option=key;b.dataset.value=value;
+     b.setAttribute('aria-label',label);b.title=label.split(' · ').at(-1);
+     if(swatch){b.className='swatch';b.style.setProperty('--ink',swatch);}
+     else{b.className='model-choice';const c=canvasOf(144,146);b.append(c);}
+     return b;
+   }
+   function palette(key,title){
+     const set=group(title);const row=make('div',null,'look-colors');set.append(row);
+     names[key].forEach((label,i)=>row.append(choice(key,title+' · '+label,i,palettes[key][i])));
+   }
+   function models(key,title,labels){
+     const set=group(title),grid=make('div',null,'look-models');set.append(grid);
+     labels.forEach((label,i)=>grid.append(choice(key,title+' · '+label,i)));
+   }
+   async function thumbnails(){
+     const token=++thumbRevision;
+     await Promise.all([...editor.querySelectorAll('.model-choice')].map(async b=>{
+       const variant={...look,[b.dataset.option]:Number(b.dataset.value)};
+       const im=await illustration(variant);
+       if(!alive||token!==thumbRevision)return;
+       const c=b.firstChild,ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
+       const heads=[.49,.5,.45,.50,.48,.58];
+       const crop=Math.round(im.height*(b.dataset.option==='style'?.277:.32)),mid=im.width*heads[variant.gender*3+variant.style];
+       ctx.drawImage(im,Math.round(mid-crop/2),0,crop,crop,0,5,c.width,c.height);
+     })).catch(()=>{if(alive)status.textContent='Pratinjau belum termuat. Pilih kembali untuk mencoba lagi.';});
+   }
+   function sync(){
+     for(const b of nav.children)b.setAttribute('aria-pressed',String(b.textContent===tab));
+     for(const b of editor.querySelectorAll('[data-option]'))b.setAttribute('aria-pressed',String(look[b.dataset.option]===Number(b.dataset.value)));
+   }
+   function show(){
+     editor.replaceChildren();
+     if(tab==='Rambut'){models('style','Gaya rambut',['Pendek','Belah samping','Diikat']);palette('hair','Warna rambut');}
+     if(tab==='Busana'){palette('coat','Jaket');palette('trousers','Celana');palette('scarf','Syal');}
+     if(tab==='Sosok'){models('gender','Karakter',['Laki-laki','Perempuan']);palette('skin','Warna kulit');}
+     sync();thumbnails();
+   }
+   for(const label of ['Rambut','Busana','Sosok'])nav.append(button(label,()=>{tab=label;show();}));
+   function draw(ts){
+     if(!alive)return;
+     if(art&&atlas&&ts-lastDraw>=32){
+       lastDraw=ts;
+       const breath=reduced.matches?0:Math.sin(ts*.0017),sway=reduced.matches?0:Math.sin(ts*.0011+.4);
+       const ctx=paper.getContext('2d');ctx.clearRect(0,0,paper.width,paper.height);
+       // Warp the upper body in strips; the figure stays grounded at the soles.
+       for(let y=0;y<art.height;y+=4){
+         const h=Math.min(4,art.height-y),weight=n=>Math.pow(1-n/art.height,1.5);
+         const dy=n=>4+n-breath*2.6*weight(n),dx=4+sway*1.9*weight(y);
+         ctx.drawImage(art,0,y,art.width,h,dx,dy(y),art.width,dy(y+h)-dy(y)+.25);
+       }
+       const small=pixel.getContext('2d');small.imageSmoothingEnabled=false;small.clearRect(0,0,64,52);
+       const lift=Math.round(breath*.7);small.drawImage(atlas,0,3*32,40,32,8,7-lift,48,39+lift);
+     }
+     raf=requestAnimationFrame(draw);
+   }
+   async function refresh(){
+     const token=++revision,selection={...look};
+     atlas=fieldSheet(motion,selection).canvas;
+     try{const im=await illustration(selection);if(!alive||token!==revision)return;
+       art=im;paper.width=im.width+8;paper.height=im.height+8;status.textContent='';
+     }catch{if(alive&&token===revision)status.textContent='Ilustrasi belum termuat. Coba pilih kembali.';}
+   }
+   show();refresh();raf=requestAnimationFrame(draw);nav.firstChild.focus({preventScroll:true});
   }
+
   const intro=advance('Lanjut',ask);
   main.append(brand('FERI CAKRAWALA'),make('h2','Petugas kapal'),make('p','“Sebentar lagi kita tiba di Kaldera. Boleh kulihat nama yang ingin kamu pakai di paspormu?”'),intro);intro.focus();
  });
@@ -81,8 +147,8 @@ export async function playScene(game,shots,onEnd){
 export function playArrival(game,scene,hero,land){
  const background=canvasOf(scene.width,scene.height);
  background.getContext('2d').putImageData(new ImageData(scene.pixels,scene.width,scene.height),0,0);
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,seconds=reduced?4:10;
- const shots=[[0,.44,'Feri Cakrawala mendekati tambatan.'],[.44,.60,'Tali ditambatkan dan penumpang turun.'],[.60,1,'Kamu turun dan berjalan ke pelataran dermaga.']]
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,seconds=reduced?7:arrivalSeconds;
+ const shots=[[0,.27,'Feri Cakrawala mendekati tambatan.'],[.27,.56,'Tali ditambatkan dan penumpang turun.'],[.56,1,'Kamu turun dan berjalan ke pelataran dermaga.']]
    .map(([start,end,description])=>({description,duration:(end-start)*seconds,draw:(c,t)=>arrivalShot(c,background,hero,(start+(end-start)*t)*seconds,reduced)}));
  return playScene(game,shots,land);
 }

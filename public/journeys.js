@@ -1,3 +1,4 @@
+import {turnAngle} from './motion-heading.js';
 const wrap=(n,period)=>((n%period)+period)%period;
 export function spanAt(actor,minutes){
   const at=wrap(minutes,actor.period),spans=actor.spans;
@@ -13,9 +14,21 @@ export function sampleSpan(data,actor,span,minutes){
   while(lo<hi){const mid=(lo+hi)>>1;if(keys[mid][2]<=t)lo=mid+1;else hi=mid;}
   const a=keys[Math.min(lo-1,keys.length-1)],b=keys[lo]||a,dx=b[0]-a[0],dy=b[1]-a[1];
   const f=b[2]>a[2]?(t-a[2])/(b[2]-a[2]):0;
-  const prior=keys[Math.max(0,lo-2)],next=keys[Math.min(keys.length-1,lo+1)];
-  const directionX=dx||dy?dx:a[0]-prior[0]||next[0]-b[0],directionY=dx||dy?dy:a[1]-prior[1]||next[1]-b[1];
-  return {x:a[0]+dx*f,y:a[1]+dy*f,dx:directionX,dy:directionY||(!directionX?1:0),walking:Boolean(dx||dy),stride:((a[3]+(b[3]-a[3])*f)*8/19)%1,progress};
+  let directionX=dx,directionY=dy,pivoting=false;
+  if(!dx&&!dy){
+    let prior=keys[lo-2],next=keys[lo+1];
+    if(!prior&&actor.spans){
+      const at=actor.spans.indexOf(span);
+      const previous=progress*span.repeat>=1?span:actor.spans[(at+actor.spans.length-1)%actor.spans.length];
+      if(previous?.area===span.area)prior=data.paths[previous.route].findLast(k=>k[0]!==a[0]||k[1]!==a[1]);
+    }
+    const incoming=prior?Math.atan2(a[1]-prior[1],a[0]-prior[0]):Math.PI/2;
+    const outgoing=next?Math.atan2(next[1]-a[1],next[0]-a[0]):incoming;
+    pivoting=Boolean(next)&&b[2]-t<=.16&&Math.cos(outgoing-incoming)<.99;
+    const angle=turnAngle(incoming,outgoing,1-(b[2]-t)/.16);
+    directionX=Math.cos(angle);directionY=Math.sin(angle);
+  }
+  return {x:a[0]+dx*f,y:a[1]+dy*f,dx:directionX,dy:directionY,walking:Boolean(dx||dy),pivoting,stride:((a[3]+(b[3]-a[3])*f)*8/19)%1,progress};
 }
 export function dayStops(actor,minutes){
   if(!actor)return [];
@@ -36,6 +49,7 @@ export function worldCast(data){
     if(talking?.actor===actor)return talking.at;
     const delayed=delays.get(actor);
     if(!delayed)return now;
+    if(now<delayed.start)return delayed.at;
     const lag=Math.max(0,delayed.lag-(now-delayed.start)*.5);
     if(!lag){delays.delete(actor);return now;}
     return now-lag;
@@ -48,8 +62,8 @@ export function worldCast(data){
     return views.get(span);
   }
   return {
-    data,local,begin(actor,now){if(actor)talking={actor,at:local(actor,now)};},
-    end(now){if(talking){delays.set(talking.actor,{start:now,lag:Math.max(0,now-talking.at)});talking=null;}},
+    data,local,begin(actor,now,angle){if(actor)talking={actor,at:local(actor,now),angle};},
+    end(now){if(talking){const start=now+(talking.angle==null?0:.18);delays.set(talking.actor,{start,at:talking.at,angle:talking.angle,lag:Math.max(0,start-talking.at)});talking=null;}},
     reset(){talking=null;delays.clear();},
     at(actor,now){return spanAt(actor,local(actor,now));},
     area(base,schedule,phase,now,previous){
@@ -72,8 +86,13 @@ export function worldCast(data){
       scene.slots.forEach((v,i)=>{
         if(!v)return;
         const p=sampleSpan(data,v.actor,v.span,local(v.actor,now));
+        const delay=delays.get(v.actor),turning=delay&&now<delay.start;
+        if(turning){
+          const heading=turnAngle(delay.angle,Math.atan2(p.dy,p.dx),1-(delay.start-now)/.18);
+          p.dx=Math.cos(heading);p.dy=Math.sin(heading);p.walking=false;
+        }
         engine.place_scheduled_actor(i,p.x,p.y,p.dx,p.dy,p.stride,p.walking);
-        engine.set_actor_working(i,!p.walking&&['work','errand','round'].includes(v.span.pose));
+        engine.set_actor_working(i,!turning&&!p.pivoting&&!p.walking&&['work','errand','round'].includes(v.span.pose));
       });
     }
   };

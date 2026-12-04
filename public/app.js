@@ -1,14 +1,14 @@
-import {loadPort,traffic} from './port.js';
-import {sailing} from './dock-schedule.js';
-import {fieldSheet,illustration,original} from './appearance.js';
-import {makePassport,playArrival} from './voyage.js';
+import {loadPort,traffic} from './port.js?v=kabin2';
+import {sailing} from './dock-schedule.js?v=kabin2';
+import {fieldSheet,illustration,original} from './appearance.js?v=kabin2';
+import {makePassport,playArrival} from './voyage.js?v=kabin2';
 import {giftShelf,trainerDex} from './trainer-album.js?v=layartimur1';
 import {loadWorld, interaction, outward, playerAt} from './world.js?v=layartimur1';
-import {drawField, clearField, battlePanel,setMegaArt} from './battle.js?v=layartimur1';
+import {drawField, clearField, battlePanel,setMegaArt} from './battle.js?v=kabin2';
 import {accountEndpoint,lockAccount,setRegistration} from './entry.js';
 import {fieldKeyboard} from './field-input.js';
 import {syncClock,clockReading,clockOrigin,clockMinutes} from './world-clock.js?v=cast1';
-import {worldCast,sampleSpan} from './journeys.js';
+import {worldCast,sampleSpan} from './journeys.js?v=kabin2';
 import {createControls} from './keybinds.js';
 import {loadSleepingAtlas,furnishedPixels} from './sleepers.js?v=journey1';
 import {drawNightLights} from './town-art.js';
@@ -175,7 +175,10 @@ function updateCast(now){
 function faceSlot(slot){
   if(slot<0)return;
   talking=scene.slots[slot]?.actor||'clerk';
-  if(talking!=='clerk')cast.begin(talking,clockMinutes());
+  if(talking!=='clerk'){
+    const now=clockMinutes(),actor=scene.slots[slot],position=sampleSpan(cast.data,talking,actor.span,cast.local(talking,now));
+    cast.begin(talking,now,Math.atan2(engine.get_pos_y()-(position.y*8-9),engine.get_pos_x()-(position.x*8-4)));
+  }
   engine.face_speaker(slot);
 }
 function tickClock(){
@@ -579,7 +582,7 @@ $('login-form').onsubmit=async e=>{
     const data=await api(endpoint,{username:$('uname').value.trim(),password:$('upass').value});
     if(endpoint==='/api/register')setRegistration(false);
     keyboardSequence=fieldKeyboard(data.field_input,openFieldOptions);
-    const wasmVersion='2434355ab326';
+    const wasmVersion='6a372f817e27';
     const [mod,roster,game,atlas,dayPlans,journeyData,heads,items,stones,builds,giftCatalog,passport]=await Promise.all([import(`./pkg/game_wasm.js?v=${wasmVersion}`),api('/roster.json'),api('/api/game'),loadWorld(true),api('/schedules.json'),api('/api/journeys'),loadSleepingAtlas(),api('/items.json'),api('/mega-stones.json'),api('/battle-data.json'),api('/gifts.json'),api('/api/voyage'),loadPort(),api('/api/clock').then(syncClock),api('/art/pokemon/mega/forms.json').then(setMegaArt)]);
     identity=passport;
     if(identity.stage===0){
