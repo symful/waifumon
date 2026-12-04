@@ -492,6 +492,14 @@ pub fn field_choice(
                 gifts().len()
             )
         }
+        9 => {
+            let areas: Vec<usize> = (0..world().areas.len()).collect();
+            let mut add = db.prepare("INSERT OR IGNORE INTO atlas_visits(uid,area) VALUES(?1,?2)").map_err(internal_error)?;
+            for area in &areas {
+                add.execute(params![uid, area]).map_err(internal_error)?;
+            }
+            return Ok(json!({"state":view(db,uid)?,"visited":areas,"message":"Semua wilayah di peta sudah terbuka."}));
+        }
         _ => return bad("Pilihan tidak tersedia."),
     };
     save(db, uid, &p)?;
