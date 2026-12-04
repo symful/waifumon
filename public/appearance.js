@@ -109,8 +109,8 @@ export function tintBenchPixels(output,source,parts,look){
    output[i]=t[l];output[i+1]=t[l+1];output[i+2]=t[l+2];
  }
 }
-function renderPortrait(pose,look){
- const id=3*look.gender+look.style,key=[pose,id,...materials.slice(1).map(k=>look[k])].join('/');
+function renderPortrait(pose,look,id=3*look.gender+look.style){
+ const key=[pose,id,...materials.slice(1).map(k=>look[k])].join('/');
  if(painted.has(key))return painted.get(key);
  const task=portraitMaster(pose,id).then(({width,height,original,parts})=>{
    const c=canvasOf(width,height),ctx=c.getContext('2d'),img=ctx.createImageData(width,height);
@@ -122,9 +122,10 @@ function renderPortrait(pose,look){
 }
 export const seatedIllustration=look=>renderPortrait('bench',look);
 export const standingIllustration=look=>renderPortrait('standing',look);
-export async function dialogueBust(look){
- const full=await seatedIllustration(look);
- // End the dialogue portrait at the belt, above the legs.
- const c=canvasOf(full.width,Math.round(full.height*(look.gender?.455:.515)));
- c.getContext('2d').drawImage(full,0,0);return c;
+export async function dialogueBust(look,mood){
+ if(mood)return renderPortrait('emotes/'+(3*look.gender+look.style),look,mood);
+ const full=await standingIllustration(look);
+ // Dialogue portraits are authored facing left. The dialogue stage mirrors the speaker when needed.
+ const c=canvasOf(full.width,Math.round(full.height*.515)),ctx=c.getContext('2d');
+ ctx.translate(c.width,0);ctx.scale(-1,1);ctx.drawImage(full,0,0);return c;
 }
