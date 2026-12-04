@@ -33,81 +33,95 @@ export function fieldSheet(sheet,look,legacy=false){
  const c=canvasOf(w,h),ctx=c.getContext('2d'),im=ctx.createImageData(w,h);
  im.data.set(sheet.subarray(15*w*h*4,16*w*h*4));
  const d=im.data;
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-   const i=(y*w+x)*4;if(!d[i+3])continue;
-   const k=pixelMaterial(d[i],d[i+1],d[i+2],y%32);
-   if(k&&look[k])dye(d,i,k,look,baseRGB[k][0]);
- }
- if(look.style||look.gender){
-  const source=d.slice(),hair=baseRGB.hair[look.hair];
-  for(let row=0;row<h;row+=32)for(let col=0;col<w;col+=40){
-   // Find each moving head inside its own frame, including the attack and run poses.
-   let left=40,right=-1,top=32;
-   for(let y=0;y<15;y++)for(let x=0;x<40;x++){
-    const i=((row+y)*w+col+x)*4;if(source[i+3]>165&&pixelMaterial(source[i],source[i+1],source[i+2],y)==='hair'){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);}
+ for(let row=0;row<h;row+=32)for(let col=0;col<w;col+=40){
+   const at=(x,y)=>4*((row+y)*w+col+x);
+   // Outline the face on the undyed frame. This also protects the eyes and the dark cheek outline.
+   const face=new Uint8Array(40*16);
+   for(let y=2;y<16;y++){
+     let left=40,right=-1;
+     for(let x=0;x<40;x++){
+       const i=at(x,y);if(d[i+3]<140)continue;
+       if(d[i]>145&&d[i]>d[i+1]*1.12&&d[i+1]>d[i+2]*1.075){left=Math.min(left,x);right=x;}
+     }
+     if(right>=left)face.fill(1,40*y+Math.max(left-1,0),40*y+Math.min(right+2,40));
    }
-   if(right-left<4)continue;
-   const side=(legacy?row===96:false)?-1:1,anchor=side>0?right-2:left+2;
+   let left=40,right=-1,top=32;
+   for(let y=0;y<32;y++)for(let x=0;x<40;x++){
+     const i=at(x,y);if(!d[i+3])continue;
+     let k=pixelMaterial(d[i],d[i+1],d[i+2],y);
+     if(k==='hair'&&face[y*40+x])k=null;
+     if(k==='hair'&&y<15&&d[i+3]>165){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);}
+     if(k&&look[k])dye(d,i,k,look,baseRGB[k][0]);
+   }
+   if((!look.style&&!look.gender)||right-left<4)continue;
+   const side=legacy&&row===96?-1:1,anchor=side>0?right-2:left+2,hair=baseRGB.hair[look.hair];
    const length=look.style===2?12:look.style===1?7:4;
    for(let n=0;n<length;n++){
-    const bx=anchor+side*Math.round(look.style===2?2*Math.sin(n/5):0),by=top+6+n;
-    const breadth=n>length-3?2:look.style===2?5:3;
-    for(let k=0;k<breadth;k++){
-     const px=bx+side*k;if(px<0||px>39||by>=32)continue;
-     const j=((row+by)*w+col+px)*4,v=k===breadth-1||n===length-1?.42:k===1?1.08:.79;
-     for(let q=0;q<3;q++)d[j+q]=hair[q]*v;d[j+3]=255;
-    }
+     const bx=anchor+side*Math.round(look.style===2?2*Math.sin(n/5):0),by=top+6+n;
+     const breadth=n>length-3?2:look.style===2?5:3;
+     for(let k=0;k<breadth;k++){
+       const px=bx+side*k;if(px<0||px>39||by>=32||face[by*40+px])continue;
+       const j=at(px,by),v=k===breadth-1||n===length-1?.42:k===1?1.08:.79;
+       // The ponytail falls behind the jacket and hands.
+       if(by>=14&&d[j+3]>128)continue;
+       for(let q=0;q<3;q++)d[j+q]=hair[q]*v;d[j+3]=255;
+     }
    }
-  }
  }
  ctx.putImageData(im,0,0);return {canvas:c,bytes:d};
 }
-export async function illustration(look){
- const img=await picture('/art/port/look-'+(3*look.gender+look.style)+'.webp');
- const ratio=1,c=canvasOf(Math.round(img.width*ratio),Math.round(img.height*ratio)),ctx=c.getContext('2d');
- ctx.drawImage(img,0,0,c.width,c.height);
- const im=ctx.getImageData(0,0,c.width,c.height),d=im.data;
- const ref={hair:[140,76,40],coat:[53,99,101],trousers:[64,65,78],skin:[236,184,142],scarf:[212,152,52]};
- for(let i=0;i<d.length;i+=4){
-   if(d[i+3]<16)continue;
-   const r=d[i],g=d[i+1],b=d[i+2],y=Math.floor(i/4/c.width)/c.height;
-   let k;
-   if(g>r*1.09&&b>r*1.05)k='coat';
-   else if(y>.38&&y<.86&&b>=r*.94&&b>=g*.97)k='trousers';
-   else if(y>.16&&y<.365&&r>g*1.1&&g>b*1.55)k='scarf';
-   else if(y<.34&&r>g*1.23&&g>b*1.1&&r<177)k='hair';
-   else if((y<.19||y>.36&&y<.58)&&r>g*1.08&&g>b*1.08&&r>138)k='skin';
-   if(k)dye(d,i,k,look,ref[k]);
+// The bench art and its lossless material map share source coordinates for every hairstyle.
+const materials=[null,'hair','coat','trousers','scarf','skin'];
+const sourceLight=[0,68,69,55,169,197];
+const masters=new Map(),painted=new Map();
+function benchMaster(id){
+ if(!masters.has(id)){
+  const task=Promise.all(['lead-'+id+'.webp','material-'+id+'.png'].map(name=>picture('/art/port/bench/'+name))).then(([art,mask])=>{
+   if(art.width!==mask.width||art.height!==mask.height)throw new Error('Ukuran masker karakter berbeda.');
+   const surface=canvasOf(art.width,art.height),ctx=surface.getContext('2d',{willReadFrequently:true});
+   ctx.drawImage(art,0,0);
+   const original=ctx.getImageData(0,0,art.width,art.height).data;
+   ctx.clearRect(0,0,art.width,art.height);ctx.drawImage(mask,0,0);
+   const ids=ctx.getImageData(0,0,art.width,art.height).data;
+   const parts=new Uint8Array(art.width*art.height);
+   for(let j=0;j<parts.length;j++)parts[j]=Math.round(ids[4*j]/40);
+   return {width:art.width,height:art.height,original,parts};
+  }).catch(error=>{masters.delete(id);throw error;});
+  masters.set(id,task);
  }
- ctx.putImageData(im,0,0);return c;
+ return masters.get(id);
 }
-
-
+function tones(color,midpoint){
+ const table=new Uint8ClampedArray(256*3);
+ for(let l=0;l<256;l++)for(let k=0;k<3;k++){
+   table[l*3+k]=l<=midpoint?color[k]*l/midpoint:color[k]+(255-color[k])*(l-midpoint)/(255-midpoint);
+ }
+ return table;
+}
+export function tintBenchPixels(output,source,parts,look){
+ const tables=materials.map((k,n)=>k&&tones(baseRGB[k][look[k]],sourceLight[n]));
+ output.set(source);
+ for(let j=0;j<parts.length;j++){
+   const part=parts[j];
+   if(!part||(part===5&&look.skin===0))continue;
+   const i=4*j,t=tables[part],l=Math.round(.30*source[i]+.56*source[i+1]+.14*source[i+2])*3;
+   output[i]=t[l];output[i+1]=t[l+1];output[i+2]=t[l+2];
+ }
+}
+export function seatedIllustration(look){
+ const id=3*look.gender+look.style,key=[id,...materials.slice(1).map(k=>look[k])].join('/');
+ if(painted.has(key))return painted.get(key);
+ const task=benchMaster(id).then(({width,height,original,parts})=>{
+   const c=canvasOf(width,height),ctx=c.getContext('2d'),img=ctx.createImageData(width,height);
+   tintBenchPixels(img.data,original,parts,look);
+   ctx.putImageData(img,0,0);return c;
+ }).catch(error=>{painted.delete(key);throw error;});
+ if(painted.size>=12)painted.delete(painted.keys().next().value);
+ painted.set(key,task);return task;
+}
 export async function dialogueBust(look){
- const full=await illustration(look);
- // Preserve the full width of the shoulders and anchor the crop just below the belt.
- const c=canvasOf(full.width,Math.round(full.height*.50));c.getContext('2d').drawImage(full,0,0);return c;
-}
-const seatedCache=new Map();
-export async function seatedIllustration(look){
- const id=3*look.gender+look.style,key=[id,look.hair,look.coat,look.trousers,look.scarf,look.skin].join('/');
- if(seatedCache.has(key))return seatedCache.get(key);
- const source=await picture('/art/port/seat-'+id+'.webp');
- const c=canvasOf(source.width,source.height),ctx=c.getContext('2d');ctx.drawImage(source,0,0);
- const img=ctx.getImageData(0,0,c.width,c.height),d=img.data;
- const ref={coat:[53,99,101],hair:[130,73,47],trousers:[66,62,81],scarf:[198,147,59],skin:[235,178,145]};
- for(let i=0;i<d.length;i+=4){
-  if(d[i+3]<16)continue;
-  const r=d[i],g=d[i+1],b=d[i+2],y=Math.floor(i/4/c.width)/c.height,x=((i/4)%c.width)/c.width;
-  let k;
-  if(g>r*1.055 && b>r*1.045 && y<.69)k='coat';
-  else if(y>.39 && y<.91 && b>r*1.025 && b>g*1.035)k='trousers';
-  else if(y>.14 && y<.44 && r>g*1.12 && g>b*1.67 && r>70)k='scarf';
-  else if(y<.34 && x>.14 && x<.84 && r>g*1.18 && g>b*1.08 && (r<163||g<b*1.44))k='hair';
-  else if(look.skin && (y<.23||y>.30&&y<.56) && r>125 && r>g*1.08 && g>b*1.035 && g<b*1.52)k='skin';
-  if(k)dye(d,i,k,look,ref[k]);
- }
- ctx.putImageData(img,0,0);
- if(seatedCache.size>=12)seatedCache.delete(seatedCache.keys().next().value);
- seatedCache.set(key,c);return c;
+ const full=await seatedIllustration(look);
+ // End the dialogue portrait at the belt, above the legs.
+ const c=canvasOf(full.width,Math.round(full.height*(look.gender?.455:.515)));
+ c.getContext('2d').drawImage(full,0,0);return c;
 }

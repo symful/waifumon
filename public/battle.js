@@ -1,4 +1,4 @@
-import {canvasOf,fieldSheet,picture} from './appearance.js?v=pesisir1';
+import {canvasOf,fieldSheet,picture} from './appearance.js?v=bangku1';
 const uniforms=new Map();
 function battleUniform(look){
  const key=JSON.stringify(look);

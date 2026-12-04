@@ -21,15 +21,9 @@
 .pass-stage{position:relative;display:grid;place-items:center;min-width:0;min-height:0}
 .cabin-name{position:absolute;top:clamp(16px,4.5vh,48px);left:clamp(18px,3.5vw,64px);padding:6px 12px;border-left:2px solid var(--brass);color:white;text-shadow:0 1px 5px #000,0 2px 12px #2a180d;background:linear-gradient(90deg,#26303088,transparent)}
 .cabin-name span{display:block;font-style:italic;font-size:1.1rem}
-.pass-art{position:absolute;inset:13% 12% 10%;display:grid;justify-items:center;align-items:end;pointer-events:none}
-.pass-art::before{content:'';position:absolute;bottom:-.2%;width:min(38%,200px);height:3%;border-radius:50%;background:radial-gradient(ellipse,#261e1aca,transparent 72%);filter:blur(2px)}
-.pass-illustration{display:block;position:absolute;inset:0;min-height:0;min-width:0;height:100%;width:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(2px 2px 1px #34281f66)}
 .pass-signature{position:absolute;bottom:4.5%;left:clamp(18px,3.5vw,64px);text-shadow:0 2px 6px #211b17,0 2px 18px #211b17}
 .pass-signature h2{margin:0 0 .18em;font-size:clamp(1.65rem,3.4vw,3.75rem);max-width:13ch;overflow-wrap:anywhere}
 #passport .pass-signature button{border:0;border-bottom:1px solid #d9c59a88;padding:.12em 0;background:none;border-radius:0;color:#fff4da;font:500 .8rem system-ui;text-shadow:0 1px 5px #251b13}
-.pixel-view{position:absolute;right:3%;bottom:4.4%;margin:0;display:grid;justify-items:center;min-width:70px;padding:3px 7px 5px;background:linear-gradient(0deg,#172b2bd9,transparent);border-bottom:1px solid #d9c59a9c}
-.pass-pixel{display:block;width:78px;height:63px;image-rendering:pixelated}
-.pixel-view figcaption{font:500 .66rem/1.3 system-ui;color:#fff3d6}
 .pass-options{display:flex;flex-direction:column;align-self:center;margin:3vh clamp(12px,2.5vw,48px) 3vh 0;min-height:min(69vh,620px);max-height:92vh;overflow:auto;padding:clamp(17px,2vw,36px);border-block:1px solid #d5bc8099;border-inline:1px solid #d5bc8045;background:linear-gradient(135deg,#10272aee,#182b2af5);box-shadow:0 10px 50px #03151969}
 .pass-options h2{margin:0 0 .6em;font-size:clamp(1.8rem,3.1vw,3rem);color:var(--ivory)}
 .look-tabs{display:flex;border-bottom:1px solid var(--line);gap:1.25em}
@@ -52,9 +46,8 @@
  #passport{background-position:32% center}
  .pass-card.customizing{height:auto;min-height:100%;align-self:start}
  .pass-design{min-height:100dvh;height:auto;grid-template-columns:1fr;grid-template-rows:minmax(290px,49dvh) auto}
- .pass-stage{background:url('/art/port/saloon.webp') 34% bottom/cover no-repeat}
- .pass-art{inset:4% 15% 3%}.cabin-name{top:14px;left:14px}.cabin-name span{font-size:.88rem}
- .pass-signature{left:15px;bottom:4%}.pixel-view{right:12px}.pass-pixel{width:61px;height:50px}
+ .cabin-name{top:14px;left:14px}.cabin-name span{font-size:.88rem}
+ .pass-signature{left:15px;bottom:4%}
  .pass-options{align-self:stretch;max-height:none;min-height:0;width:100%;margin:0;padding:14px 20px 18px;border-inline:0}
  .pass-options h2{font-size:1.65rem;margin-bottom:.24em}.look-editor{margin:.65rem 0}
  .look-models{grid-template-columns:repeat(3,minmax(0,76px))}.look-models button{max-height:73px}
@@ -68,18 +61,36 @@
 
 .scene-cover{position:absolute;inset:0;z-index:12;pointer-events:auto;animation:scene-in .35s ease-out}.scene-cover canvas{width:100%;height:100%;image-rendering:pixelated}.scene-caption{position:absolute;bottom:7%;left:20%;right:20%;background:#142d38dd;color:white;text-align:center}.overlay-top,#field-foot,.touch{transition:opacity .4s}.cinematic :is(.overlay-top,#field-foot,.touch,#notice){opacity:0;pointer-events:none}.cinematic .scene-cover{z-index:2}.cinematic .overlay-top,.cinematic #field-foot,.cinematic .touch{z-index:3}@keyframes scene-in{from{opacity:0}to{opacity:1}}
 
-.pass-stage{overflow:hidden;isolation:isolate}
-.seat-track{position:absolute;inset:0 auto 0 0;display:flex;width:200%;height:100%;transition:transform .61s cubic-bezier(.48,.04,.17,1);will-change:transform}
-.seat-bay{position:relative;flex:0 0 50%;height:100%;overflow:hidden;background:#594731 url('/art/port/saloon.webp') 22% center/auto 110% no-repeat;background-size:cover}
-.seat-bay[data-gender="1"]{background-position:78% center}
-.seat-bay::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#281e1d44,transparent 28%)}
-.seat-bay .pass-art{inset:12% 35% 10% 4%}
-.seat-bay .pass-art::before{width:68%;height:5%}
-.pass-illustration{object-position:center bottom;transform-origin:50% 92%;animation:seated-rest 11.7s ease-in-out infinite}
-@keyframes seated-rest{0%,100%{transform:none}16%{transform:scaleY(1.003)}31%{transform:none}48%{transform:rotate(-.22deg) scaleY(1.002)}61%{transform:rotate(-.18deg)}78%{transform:rotate(.12deg) scaleY(1.003)}}
-.pixel-view{right:2%;bottom:10%;width:31%;height:61%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 6px;background:none;border:0}
-.pass-pixel{width:100%;height:94%;object-fit:contain;object-position:center bottom;filter:drop-shadow(2px 3px 1px #29221eb0)}
-.pixel-view figcaption{background:#1e302bdc;padding:3px 8px;border-bottom:1px solid #d4b67f;white-space:nowrap}
-#passport:has(.customizing){background-position:right center}
-@media(max-width:700px) and (orientation:portrait){.seat-bay .pass-art{inset:9% 36% 5% 4%}.pixel-view{width:29%;height:64%;right:3%;bottom:7%}.cabin-name{z-index:1}.pass-stage .pass-signature{bottom:2%}}
-@media(prefers-reduced-motion:reduce){.seat-track{transition:none}.pass-illustration{animation:none}.scene-cover{animation:none}}
+#passport:has(.customizing){background:#1d302e}
+.pass-stage{overflow:hidden;isolation:isolate;background:#49372a}
+.seat-track{position:absolute;top:0;left:0;background:url('/art/port/bench/ferry.webp') center/100% 100% no-repeat;will-change:transform;transition-property:transform;transition-timing-function:cubic-bezier(.46,.035,.19,1)}
+.seat-track[aria-busy=true]{visibility:hidden}
+.seat-bay{position:absolute;width:12%;transform:translateX(-50%);pointer-events:none}
+.seat-bay::before{content:'';position:absolute;bottom:-.45%;left:50%;width:54%;height:2.5%;transform:translateX(-50%);background:radial-gradient(ellipse,#52362272,transparent 72%)}
+.pass-art{width:100%;height:100%}
+.pass-illustration{display:block;height:100%;width:100%;object-fit:contain;object-position:center bottom;transform-origin:50% 62%;animation:bench-rest 10.8s ease-in-out infinite}
+@keyframes bench-rest{0%,100%{transform:none}19%{transform:scaleY(1.0025)}35%{transform:none}62%{transform:rotate(-.16deg) scaleY(1.0025)}80%{transform:rotate(.12deg)}}
+.pass-stage::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background:linear-gradient(0deg,#241a166a,transparent 14%,transparent 89%,#3624164d)}
+.cabin-name,.pass-signature{z-index:1}
+.pass-design{grid-template-columns:minmax(0,1fr) clamp(290px,30%,450px)}
+.pass-options{height:100%;min-height:0;max-height:none;margin:0;align-self:stretch;background:linear-gradient(130deg,#223c38,#19312f 67%,#172d2c);padding:clamp(18px,3vmin,44px);border-block:0;border-right:0;border-left:2px solid #a4895d}
+.look-editor{flex:0 0 auto;margin:.95rem 0 .3rem}
+.pixel-view{min-height:95px;flex:1 0 95px;position:relative;margin:0 0 12px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 69%,#52675a,transparent 64%);border-top:1px solid var(--line)}
+.pass-pixel{position:absolute;inset:0;width:100%;height:calc(100% - 20px);object-fit:contain;image-rendering:pixelated}
+.pixel-view figcaption{position:absolute;bottom:2px;color:#e4d9be;font:500 .72rem/1.4 system-ui,sans-serif}
+@media(max-width:700px) and (orientation:portrait){
+ .pass-design{grid-template-columns:1fr;grid-template-rows:minmax(235px,48dvh) auto}
+ .pass-options{display:grid;grid-template-columns:minmax(0,1fr) minmax(85px,29%);column-gap:14px;padding:14px 20px 18px;border-left:0;border-top:1px solid #a4895d}
+ .pass-options h2,.look-tabs,.pass-error,.pass-options .pass-next{grid-column:1/-1}
+ .look-editor{min-width:0;grid-column:1}.pixel-view{grid-column:2;align-self:stretch;margin:8px 0;min-height:112px}
+ .look-colors{grid-template-columns:repeat(8,minmax(0,24px));gap:4px}
+ .pass-signature{bottom:3%}
+}
+@media(max-height:580px) and (orientation:landscape){
+ .pass-design{grid-template-columns:minmax(0,1fr) clamp(275px,33%,420px)}
+ .pass-options{height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,26%);column-gap:10px;padding:10px 14px;grid-template-rows:auto auto 1fr auto}
+ .pass-options h2,.look-tabs,.pass-error,.pass-options .pass-next{grid-column:1/-1}
+ .look-editor{min-width:0;grid-column:1}.pixel-view{grid-column:2;margin:5px 0;min-height:72px}
+ .look-tabs{gap:1em}.pixel-view figcaption{font-size:.61rem}.look-colors{gap:2px}
+}
+@media(prefers-reduced-motion:reduce){.seat-track{transition:none!important}.pass-illustration,.scene-cover{animation:none}}

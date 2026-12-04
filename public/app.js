@@ -1,11 +1,11 @@
 import {chartRegion,showChart} from './sea-chart.js';
 import {loadPort,traffic} from './port.js?v=pesisir1';
 import {sailing} from './dock-schedule.js?v=pesisir1';
-import {fieldSheet,dialogueBust,original} from './appearance.js?v=pesisir1';
-import {makePassport,playArrival} from './voyage.js?v=pesisir1';
+import {fieldSheet,dialogueBust,original} from './appearance.js?v=bangku1';
+import {makePassport,playArrival} from './voyage.js?v=bangku1';
 import {giftShelf,trainerDex} from './trainer-album.js?v=layartimur1';
 import {loadWorld, interaction, outward, playerAt} from './world.js?v=pesisir1';
-import {drawField, clearField, battlePanel,setMegaArt} from './battle.js?v=pesisir1';
+import {drawField, clearField, battlePanel,setMegaArt} from './battle.js?v=bangku1';
 import {accountEndpoint,lockAccount,setRegistration} from './entry.js';
 import {fieldKeyboard} from './field-input.js';
 import {syncClock,clockReading,clockOrigin,clockMinutes} from './world-clock.js?v=cast1';

@@ -1,6 +1,6 @@
 import {cue} from './game-audio.js';
 import {arrivalSeconds} from './gangway.js?v=pesisir1';
-import {canvasOf,defaultLook,fieldSheet,seatedIllustration,palettes} from './appearance.js?v=pesisir1';
+import {canvasOf,defaultLook,fieldSheet,picture,seatedIllustration,palettes} from './appearance.js?v=bangku1';
 import {arrivalShot} from './port.js?v=pesisir1';
 const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
 const button=(label,fn)=>{const b=make('button',label);b.type='button';b.onclick=fn;return b;};
@@ -24,6 +24,7 @@ export function makePassport(identity,motion,submit){
    body.classList.add('customizing');main.replaceChildren();
    const page=make('div',null,'pass-design'),stage=make('section',null,'pass-stage'),side=make('section',null,'pass-options');
    const track=make('div',null,'seat-track'),pixel=canvasOf(23,30);
+   track.setAttribute('aria-busy','true');
    const seats=[0,1].map(gender=>{
      const bay=make('div',null,'seat-bay'),frame=make('div',null,'pass-art'),paper=canvasOf(1,1);
      bay.dataset.gender=gender;paper.className='pass-illustration';paper.setAttribute('role','img');
@@ -34,7 +35,7 @@ export function makePassport(identity,motion,submit){
    const back=button('Ganti nama',()=>{dispose();body.classList.remove('customizing');ask();});
    const signature=make('div',null,'pass-signature');signature.append(make('h2',name),back);
    const pixelView=make('figure',null,'pixel-view');pixelView.append(pixel,make('figcaption','Sprite eksplorasi'));
-   stage.append(track,insignia,signature,pixelView);
+   stage.append(track,insignia,signature);
    const nav=make('nav',null,'look-tabs'),editor=make('div',null,'look-editor'),status=make('p',null,'pass-error');
    nav.setAttribute('aria-label','Bagian penampilan');status.setAttribute('role','alert');
    const enter=advance('Naik ke kapal',async()=>{
@@ -42,15 +43,33 @@ export function makePassport(identity,motion,submit){
      try{const saved=await submit({op:'embark',nickname:name,look});dispose();root.hidden=true;resolve(saved);}
      catch(e){status.textContent=e.message;page.inert=false;}
    });
-   side.append(make('h2','Penampilan'),nav,editor,status,enter);page.append(stage,side);main.append(page);
+   side.append(make('h2','Penampilan'),nav,editor,pixelView,status,enter);page.append(stage,side);main.append(page);
    let tab='Sosok',alive=true,revision=0,atlas=null,thumbRevision=0,lastDraw=-100,displayGender=look.gender;
    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-   function dispose(){alive=false;cancelAnimationFrame(raf);}
+   // Coordinates are measured on the continuous painting. Feet, bench and neighbors scale together.
+   const cabin={width:2279,height:724,floor:645,centers:[597,1829],heights:[412,408]};
+   let cameraReady=false,shownStyle=look.style;
+   function positionCamera(animate=false){
+     const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
+     const scale=Math.max(h/672,w/1530),worldWidth=cabin.width*scale,worldHeight=cabin.height*scale;
+     const x=Math.max(0,Math.min(worldWidth-w,cabin.centers[displayGender]*scale-w/2));
+     const y=Math.max(0,Math.min(worldHeight-h,cabin.floor*scale-h*.91));
+     track.style.transitionDuration=animate&&!reduced.matches?'610ms':'0ms';
+     track.style.width=worldWidth+'px';track.style.height=worldHeight+'px';
+     track.style.transform='translate3d('+(-x)+'px,'+(-y)+'px,0)';
+   }
+   for(const [i,paper] of seats.entries()){
+     const bay=paper.closest('.seat-bay');bay.style.left=(100*cabin.centers[i]/cabin.width)+'%';
+     bay.style.bottom=(100*(1-cabin.floor/cabin.height))+'%';
+     bay.style.height=(100*cabin.heights[i]/cabin.height)+'%';
+   }
+   const observer=new ResizeObserver(()=>positionCamera());observer.observe(stage);positionCamera();
+   function dispose(){alive=false;observer.disconnect();cancelAnimationFrame(raf);}
    function group(label){
      const set=make('fieldset');set.append(make('legend',label));editor.append(set);return set;
    }
    function pick(key,value){
-     if(look[key]===value)return;
+     if(look[key]===value&&!status.textContent)return;
      look[key]=value;sync();refresh();
      if(key==='gender'||key==='hair'||key==='skin'||key==='style'||key==='coat'||key==='scarf')thumbnails();
    }
@@ -76,8 +95,8 @@ export function makePassport(identity,motion,submit){
        const im=await seatedIllustration(variant);
        if(!alive||token!==thumbRevision)return;
        const c=b.firstChild,ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
-       const heads=[.54,.54,.52,.49,.49,.50];
-       const crop=Math.round(im.height*(b.dataset.option==='style'?.25:.31)),mid=im.width*heads[variant.gender*3+variant.style];
+       const heads=[.50,.50,.50,.49,.49,.49];
+       const crop=Math.round(im.height*(b.dataset.option==='style'?.31:.35)),mid=im.width*heads[variant.gender*3+variant.style];
        ctx.drawImage(im,Math.round(mid-crop/2),0,crop,crop,0,5,c.width,c.height);
      })).catch(()=>{if(alive)status.textContent='Pratinjau belum termuat. Pilih kembali untuk mencoba lagi.';});
    }
@@ -93,19 +112,19 @@ export function makePassport(identity,motion,submit){
      sync();thumbnails();
    }
    for(const label of ['Sosok','Rambut','Busana'])nav.append(button(label,()=>{tab=label;show();}));
-   const eyes=[[[91,30],[103,27]],[[90,29],[102,25]],[[87,30],[99,26]],[[72,54],[95,48]],[[70,54],[95,46]],[[71,57],[94,50]]];
+   // Eye centers in a 180-unit wide model, registered separately for each hairstyle.
+   const eyes=[[[78,47],[100,45]],[[80,47],[102,45]],[[79,52],[99,50]],[[65,78],[101,72]],[[66,77],[99,70]],[[64,82],[98,77]]];
    let artPair=[],blinkState=false;
    function eyelids(closed){
-     for(const [g,im] of artPair.entries()){
-       const ctx=seats[g].getContext('2d'),scale=im.width/180,rad=g?5.2:2.7;
-       for(const [x,y] of eyes[g*3+look.style]){
-         ctx.save();ctx.scale(scale,scale);ctx.beginPath();ctx.ellipse(x,y,rad,rad*.72,-.14,0,2*Math.PI);ctx.clip();
-         if(closed){
-           ctx.drawImage(im,(x-rad)*scale,(y+rad*.78)*scale,rad*2*scale,scale,x-rad,y-rad,rad*2,rad*2);
-           ctx.strokeStyle='#62433b';ctx.lineWidth=g?.9:.65;ctx.beginPath();ctx.moveTo(x-rad,y);ctx.quadraticCurveTo(x,y+rad*.75,x+rad,y-.6);ctx.stroke();
-         }else ctx.drawImage(im,0,0,180,im.height/scale);
-         ctx.restore();
-       }
+     const g=displayGender,im=artPair[g];if(!im)return;
+     const ctx=seats[g].getContext('2d'),scale=im.width/180,rad=g?5.8:3.1;
+     for(const [x,y] of eyes[g*3+shownStyle]){
+       ctx.save();ctx.scale(scale,scale);ctx.beginPath();ctx.ellipse(x,y,rad,rad*.62,-.1,0,2*Math.PI);ctx.clip();
+       if(closed){
+         ctx.drawImage(im,(x-rad)*scale,(y+rad*.76)*scale,rad*2*scale,scale,x-rad,y-rad,rad*2,rad*2);
+         ctx.strokeStyle='#634a40';ctx.lineWidth=g?.85:.6;ctx.beginPath();ctx.moveTo(x-rad,y-.3);ctx.quadraticCurveTo(x,y+rad*.62,x+rad,y-.6);ctx.stroke();
+       }else ctx.drawImage(im,0,0,180,im.height/scale);
+       ctx.restore();
      }
    }
    function draw(ts){
@@ -125,17 +144,22 @@ export function makePassport(identity,motion,submit){
      const token=++revision,selection={...look};
      atlas=fieldSheet(motion,selection).canvas;
      try{
-       const images=await Promise.all(seats.map((_,gender)=>seatedIllustration({...selection,gender})));
+       const [images]=await Promise.all([
+         Promise.all(seats.map((_,gender)=>seatedIllustration({...selection,gender}))),
+         picture('/art/port/bench/ferry.webp')
+       ]);
        if(!alive||token!==revision)return;
        // Both berths are ready before the camera travels. The opposite seat is one full viewport away.
-       artPair=images;blinkState=false;
+       artPair=images;shownStyle=selection.style;blinkState=false;
        seats.forEach((paper,g)=>{
          const im=images[g];paper.width=im.width;paper.height=im.height;paper.getContext('2d').drawImage(im,0,0);
          paper.parentElement.parentElement.setAttribute('aria-hidden',String(g!==selection.gender));
        });
-       track.style.transform='translateX('+(selection.gender?-50:0)+'%)';
-       if(selection.gender!==displayGender && !reduced.matches)cue('teleport');
-       displayGender=selection.gender;stage.dataset.gender=selection.gender;status.textContent='';
+       const moved=selection.gender!==displayGender;
+       displayGender=selection.gender;stage.dataset.gender=displayGender;
+       if(!cameraReady||moved)positionCamera(cameraReady&&moved);
+       if(cameraReady&&moved&&!reduced.matches)cue('cabin-pan',{volume:.42,expiry:220});
+       cameraReady=true;track.setAttribute('aria-busy','false');status.textContent='';
      }catch{if(alive&&token===revision)status.textContent='Ilustrasi belum termuat. Coba pilih kembali.';}
    }
    show();refresh();raf=requestAnimationFrame(draw);nav.firstChild.focus({preventScroll:true});
