@@ -1,4 +1,4 @@
-import {bounds,shape,hash} from './terrain.js?v=layartimur1';
+import {bounds,shape,hash} from './terrain.js?v=pesisir1';
 import {paintPrisma} from './prisma.js';
 import {drawDocklight,markFurniture,paintLeagueRoads} from './town-art.js';
 const pigments={
@@ -14,7 +14,7 @@ export async function resources(data){
   const assets={};
   const urls={town:'/art/forge/landmarks.png',source:'/art/forge/desa.png',houses:'/art/kaldera/houses.png',land:'/art/kaldera/scenery.png',staff:'/art/kaldera/staff.png',trainers:'/art/trainers.png'};
   for(const a of data.areas.filter(a=>a.parent!=null)){const key=a.type==='home'?'home'+a.owner:a.type;if(key!=='terminal')urls[key]='/art/kaldera/'+(key==='lodge'?'home15':key)+'.png'}
-  urls.port='/art/port/fleet.webp';
+  urls.port='/art/port/fleet.webp';urls.terminalFront='/art/port/terminal-front.webp';urls.furniture='/art/port/terminal-furniture.webp';
   urls.details='/art/kaldera/details.png';
   urls.civic='/art/kaldera/plaza-buildings.png';
   urls.terrain='/art/kaldera/terrain.png';
@@ -102,7 +102,8 @@ function paintProps(c,s,assets){
   for(const p of [...s.props].sort((a,b)=>a[2]-b[2])){
     const [key,idx]=shape(p[0]),[l,t,w,h]=bounds(p);
     stamp.canvas.width=w;stamp.canvas.height=h;stamp.imageSmoothingEnabled=false;
-    if(key==='port'){
+    if(key==='terminalFront'){stamp.drawImage(assets.terminalFront,0,0,w,h);}
+    else if(key==='port'){
       const cell=assets.port.width/2;stamp.drawImage(assets.port,idx%2*cell,Math.floor(idx/2)*cell,cell,cell,0,0,w,h);
       if(p[0]==='stall1'||p[0]==='stall2'){const img=stamp.getImageData(0,0,w,h);for(let i=0;i<img.data.length;i+=4){const [r,g,b]=img.data.subarray(i,i+3);if(r>g*1.4&&r>b*1.4){img.data[i]=p[0]==='stall1'?b:g;img.data[i+1]=p[0]==='stall1'?r:g*.88;img.data[i+2]=p[0]==='stall1'?g:r;}}stamp.putImageData(img,0,0);}
     }else if(key==='shop'){
@@ -155,11 +156,11 @@ function markLeagueExit(c,s){
     fill(225-i,220+i,2,1,'#fff0b0');
   }
 }
-import {paintTerminal,paintQuay} from './port.js';
+import {paintTerminal,paintQuay} from './port.js?v=pesisir1';
 export function paint(s,assets){
   const c=surface(s.width,s.height),a=s.area;
   if(a.parent!=null){
-    c.fillStyle='#202431';c.fillRect(0,0,s.width,s.height);if(a.type==='terminal')paintTerminal(c,s);else c.drawImage(assets[a.type==='home'?'home'+a.owner:a.type],0,0,s.width,s.height);
+    c.fillStyle='#202431';c.fillRect(0,0,s.width,s.height);if(a.type==='terminal')paintTerminal(c,s,assets.furniture);else c.drawImage(assets[a.type==='home'?'home'+a.owner:a.type],0,0,s.width,s.height);
     if(a.type==='hall')markLeagueExit(c,s);
     markFurniture(s);
   }else{

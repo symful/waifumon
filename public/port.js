@@ -1,35 +1,59 @@
-import {passengerState,arrivalSeconds} from './gangway.js?v=kabin2';
-import {motionView} from './motion-heading.js?v=kabin2';
-import {fleet,sailing,berth} from './dock-schedule.js?v=kabin2';
+import {passengerState,arrivalSeconds} from './gangway.js?v=pesisir1';
+import {motionView} from './motion-heading.js?v=pesisir1';
+import {fleet,sailing,berth} from './dock-schedule.js?v=pesisir1';
 
 const tile=8,center=berth.x*tile+4,quay=berth.y*tile+4;
 const clamp=n=>Math.max(0,Math.min(1,n));
 const ease=n=>{n=clamp(n);return n*n*(3-2*n);};
 const mix=(a,b,t)=>a+(b-a)*t;
-let art,motion;
+let art,islanders;
 export async function loadPort(){
-  [art,motion]=await Promise.all(['/art/port/fleet.webp','/art/kaldera/motion.webp'].map(async src=>{const i=new Image();i.src=src;await i.decode();return i;}));
+  [art,islanders]=await Promise.all(['/art/port/fleet.webp','/art/port/islanders.webp'].map(async src=>{const i=new Image();i.src=src;await i.decode();return i;}));
 }
-export function paintTerminal(c,s){
-  const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
+export function paintTerminal(c,s,sheet){
   const {width:w,height:h}=s;
-  rect(0,0,w,h,'#674938');
-  for(let y=5;y<h-3;y+=8)for(let x=(y%16?0:-8);x<w;x+=16){
-    rect(x+1,y,15,7,(x+y)%3?'#ba9467':'#c7a478');rect(x+2,y+5,10,1,'#b18b63');
+  const rect=(x,y,width,height,color)=>{c.fillStyle=color;c.fillRect(x,y,width,height);};
+  rect(0,0,w,h,'#958773');
+  for(let y=40;y<h-3;y+=8)for(let x=0;x<w;x+=8){
+    const tile=(x/8+y/8)%2,vein=Math.sin(x*1.7+y*.9);
+    rect(x,y,8,8,tile?'#cdbfa6':'#c9baa0');
+    rect(x+1,y+1,7,7,tile?'#dbcbb0':'#d4c4a8');
+    if(vein>.35)rect(x+3,y+2,3,1,'#e0d2b6');
   }
-  rect(0,0,w,36,'#517b77');rect(0,3,w,3,'#a8bc9d');rect(0,31,w,5,'#355954');
-  function window(x){rect(x,8,30,19,'#273e48');rect(x+2,9,26,15,'#8ab6b9');rect(x+3,11,23,4,'#c7ddd3');rect(x+13,8,2,17,'#e7cb99');rect(x-2,25,34,3,'#deb982');}
-  for(const x of [14,62,198,245])window(x);
-  rect(109,6,69,23,'#e0ba7c');rect(111,8,65,19,'#243d43');
-  c.fillStyle='#f2dfac';c.font='bold 8px monospace';c.fillText('LAYAR TIMUR',116,20);
-  function bench(x,y){rect(x,y+5,55,11,'#855038');rect(x+2,y+3,51,3,'#e4ac65');rect(x+2,y+8,51,2,'#d49050');rect(x+3,y+16,4,3,'#524337');rect(x+48,y+16,4,3,'#524337');}
-  for(const [x,y] of [[24,92],[24,124],[192,84],[192,116]])bench(x,y);
-  rect(24,39,82,16,'#785038');rect(24,38,82,5,'#e2bf87');rect(28,46,73,1,'#b78752');rect(118,38,38,18,'#355854');
-  rect(119,39,36,3,'#edd29a');rect(123,44,10,4,'#efe3bd');rect(138,44,12,5,'#cf8c59');
-  rect(124,h-17,31,15,'#497676');rect(127,h-16,25,12,'#5e9490');rect(1,0,3,h,'#324d4b');rect(w-4,0,3,h,'#324d4b');
+  rect(3,2,w-6,39,'#d4c4a7');rect(3,29,w-6,11,'#425957');
+  for(let x=8;x<w;x+=34){rect(x,3,3,36,'#9a7953');rect(x+1,3,2,36,'#cfae76');}
+  function stamp(i,x,y,sw,sh){const n=sheet.width/3;c.drawImage(sheet,i%3*n,Math.floor(i/3)*n,n,n,x,y,sw,sh);}
+  for(let x=5;x<w-12;x+=66)stamp(8,x,4,31,23);
+  for(const x of [7,19,45,57]){
+    const l=x*8-29;rect(l-1,110,69,141,'#aa9775');rect(l,111,67,139,'#c9b590');rect(l+2,113,63,135,'#968b71');
+    rect(l+3,114,61,133,'#c2b498');
+    for(let y=117;y<245;y+=8)for(let i=0;i<7;i++){rect(l+5+i*8,y,1,1,'#a99c81');rect(l+7+i*8,y+4,2,1,'#dbcaab');}
+  }
+  for(let x=8;x<w-8;x+=8){rect(x,78,6,1,'#aa8e65');rect(x,80,6,1,'#e3c995');}
+  const center=s.exits[0].point[0]*8+4;
+  for(const [width,color] of [[36,'#856a49'],[34,'#cfad70'],[30,'#517c77'],[26,'#58857c']])rect(center-width/2,80,width,h-80,color);
+  for(let y=91;y<h-15;y+=32){c.strokeStyle='#a8ab83';c.beginPath();c.moveTo(center,y-3);c.lineTo(center+4,y);c.lineTo(center,y+3);c.lineTo(center-4,y);c.closePath();c.stroke();}
+  rect(0,0,4,h,'#374841');rect(w-4,0,4,h,'#374841');rect(0,h-5,w,5,'#5f4938');
+  const ids=['ticket','board','bench','cart','luggage','map','security','palm','window'];
+  s.depth=new Uint16Array(w*h);
+  const buffer=document.createElement('canvas'),bc=buffer.getContext('2d',{willReadFrequently:true});
+  let ticket=0;
+  for(const [kind,col,row,sw,sh] of [...s.area.fixtures].sort((a,b)=>a[2]-b[2])){
+    const x=col*8+4-Math.floor(sw/2),base=row*8+7,y=base-sh,i=ids.indexOf(kind),n=sheet.width/3;
+    buffer.width=sw;buffer.height=sh;bc.drawImage(sheet,(i%3)*n,Math.floor(i/3)*n,n,n,0,0,sw,sh);
+    c.drawImage(buffer,x,y);const rgba=bc.getImageData(0,0,sw,sh).data;
+    for(let j=0;j<sh;j++)for(let k=0;k<sw;k++)if(rgba[(j*sw+k)*4+3]>170)s.depth[(y+j)*w+x+k]=base-3;
+    if(kind==='ticket'){rect(x+sw/2-6,y+9,12,8,'#304c52');c.fillStyle='#fff0ba';c.font='bold 7px monospace';c.fillText('0'+ ++ticket,x+sw/2-5,y+16);}
+  }
+  for(const [col,row,label] of [[3,22,'PINTU'],[64,25,'BAGASI'],[28,33,'KELUAR']]){
+    const x=col*8+4,y=row*8;rect(x-1,y-2,2,5,'#775d43');rect(x-13,y-9,26,8,'#435c57');
+    rect(x-13,y-9,26,1,'#c1a070');c.font='bold 6px monospace';c.fillStyle='#ffe6ac';c.fillText(label,x-10,y-3);
+  }
+  rect(center-16,h-20,32,12,'#735e44');rect(center-14,h-19,28,9,'#e1cd92');
+  c.font='bold 7px monospace';c.fillStyle='#324e4a';c.fillText('KELUAR',center-13,h-12);
 }
 function actor(c,style,pose,custom){
-  const img=custom||motion;if(!img)return;
+  const img=custom||islanders;if(!img)return;
   const {row,mirror}=motionView(pose.dx,pose.dy);
   const frame=pose.walking?1+Math.floor(pose.stride*8)%8:0;
   c.save();c.globalAlpha*=pose.alpha;c.translate(Math.round(pose.x),Math.round(pose.y));
@@ -43,7 +67,7 @@ function vessel(c,boat,x,y,time){
   c.fillStyle='#e0e8c9';for(let i=0;i<4;i++)c.fillRect(x-w/2-4-i*4,y+2+(i%2)*2,3,1);
   c.drawImage(art,kind%2*cell,Math.floor(kind/2)*cell,cell,cell,x-w/2,y-h/2,w,h);
 }
-function people(c,boat,count,progress,boarding,boatOffset,hero,ambient=false){
+function people(c,boat,count,progress,boarding,boatOffset,hero,ambient=false,slot=0){
   const poses=[];
   for(let i=0;i<count;i++){
     const p=passengerState(boat,count,i,progress,boarding);
@@ -57,7 +81,8 @@ function people(c,boat,count,progress,boarding,boatOffset,hero,ambient=false){
     }
     poses.push({i,p});
   }
-  const styles=boarding?[21,16,20,17]:[18,19,21,22,0];
+  const base=(slot*7+boat.kind*3+(boarding?11:0))%30;
+  const styles=[12,2,24,8,18].map(offset=>(base+offset+30)%30);
   for(const {i,p} of poses.sort((a,b)=>a.p.y-b.p.y))actor(c,styles[i],p,i===4?hero:null);
 }
 
@@ -77,7 +102,7 @@ export function traffic(c,cx,cy,minutes,ms){
   if(phase>=12&&phase<34)walkway(c);
   const boarding=phase>=23.5;
   const progress=boarding?clamp((phase-23.5)/10.5):clamp((phase-12)/11.5);
-  people(c,boat,count,progress,boarding,x-berthX,null,true);
+  people(c,boat,count,progress,boarding,x-berthX,null,true,Math.floor(minutes/50));
   c.restore();
 }
 export function arrivalShot(c,scene,hero,elapsed,reduced){
@@ -86,12 +111,15 @@ export function arrivalShot(c,scene,hero,elapsed,reduced){
   const berthX=center+boat.width*.32,x=mix(center-235,berthX,docking),y=quay+24;
   const mc=passengerState(boat,5,4,walk);
   const targetX=mix(x,center,ease(progress/.46)),targetY=mc?mc.y-24:y-23;
-  const cx=Math.round(targetX-c.canvas.width/2),cy=Math.round(targetY-c.canvas.height/2);
+  const blend=ease((progress-.78)/.22);
+  const cam=(value,size,view)=>size<=view?(size-view)/2:Math.max(0,Math.min(size-view,value-view/2));
+  const cx=Math.round(mix(targetX-c.canvas.width/2,cam(mc?.x??center,scene.width,c.canvas.width),blend));
+  const cy=Math.round(mix(targetY-c.canvas.height/2,cam((mc?.y??quay)-4,scene.height,c.canvas.height),blend));
   c.save();c.fillStyle='#478f99';c.fillRect(0,0,c.canvas.width,c.canvas.height);
   c.translate(-cx,-cy);c.drawImage(scene,0,0);moored(c,t);vessel(c,boat,x,y,t);
   if(progress>=.27)walkway(c);
   people(c,boat,5,walk,false,x-berthX,hero);
-  c.restore();return progress===1;
+  c.restore();return mc;
 }
 
 export function paintQuay(c,scene){

@@ -6,7 +6,7 @@ export const PROPS={
   falls:['land',0,.85],peak:['land',1,.95],arch:['land',2,.77],palm:['land',3,1],tidepool:['land',4,.6],wharf:['land',5,.68],hotspring:['land',6,.7],crop:['land',7,.63],banyan:['land',8,.95],blossom:['land',9,1],bridge:['land',10,.8],canopy:['land',11,.85],amber:['land',12,1],acacia:['land',13,.87],shrine:['land',14,.92],hedge:['land',15,.55]
 };
 export function shape(kind){
-  if(kind==='terminal')return ['port',4,.73];
+  if(kind==='terminal')return ['terminalFront',0,.275];
   if(kind.startsWith('stall'))return ['port',5,.76];
   if(kind.startsWith('relic'))return ['relics',Number(kind.slice(5)),1];
   if(kind.startsWith('civic'))return ['civic',Number(kind.slice(5)),.82];
@@ -86,7 +86,7 @@ export function layout(world,id){
         continue;
       }
       const canopy=['pine','tree','banyan','acacia','palm','blossom'].includes(kind);
-      const wide=canopy?.12:.36,top=canopy?.80:.52;
+      const wide=kind==='terminal'?.49:canopy?.12:.36,top=canopy?.80:.52;
       for(let y=Math.max(0,Math.floor(t/8));y<Math.min(rows,Math.ceil((t+h)/8));y++)for(let x=Math.max(0,Math.floor(l/8));x<Math.min(cols,Math.ceil((l+w)/8));x++){
         const px=x*8+4,py=y*8+4,g=ground[y*cols+x];
         if((g===4||g===9||g===19||g===2||g===3)&&!kind.startsWith('home')&&!kind.startsWith('civic')&&!['hall','shop','boutique','giftfront'].includes(kind))continue;
@@ -120,6 +120,10 @@ export function interaction(scene,x,y,facing){
   };
   const exit=scene.exits.filter(visible).sort((a,b)=>Math.hypot(a.point[0]*8+4-px,a.point[1]*8+4-py)-Math.hypot(b.point[0]*8+4-px,b.point[1]*8+4-py))[0];
   if(exit)return {exit};
+  if(scene.area.type==='terminal'){
+    const board=scene.area.fixtures.find(([k,x,y])=>['board','map'].includes(k)&&near([x,y+1],14));
+    if(board)return {board:board[0]==='map'?'Petunjuk terminal':board[1]<54?'Papan keberangkatan':'Papan kedatangan'};
+  }
   if(scene.counter&&near(scene.counter,12))return {service:scene.area.type};
   if(scene.area.bed&&near(scene.area.bed,10))return {bed:true};
   return {};
