@@ -1,0 +1,25 @@
+[Unit]
+Description=WaifuMon Rival Kaldera
+After=network.target
+
+[Service]
+DynamicUser=yes
+User=waifumon
+StateDirectory=waifumon
+WorkingDirectory=/opt/waifumon/current
+Environment=PATH=/opt/waifumon/current/bin:/usr/bin:/bin
+Environment=VALLEY_BIND=127.0.0.1:8131
+Environment=VALLEY_PUBLIC=/opt/waifumon/current/public
+Environment=VALLEY_SIMULATOR=/opt/waifumon/current/server/simulator/bridge.cjs
+Environment=VALLEY_DATABASE=/var/lib/waifumon/game.db
+ExecStart=/opt/waifumon/current/bin/waifumon
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

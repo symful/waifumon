@@ -1,4 +1,61 @@
-# Vector Valley - Starter Kit Aljabar Linear (Bab 3)
+# WaifuMon: Rival Kaldera
+
+RPG Pokémon bergilir untuk praktikum aljabar linear. Pemain mulai sebagai trainer cowok di Pusat Kota Kaldera bersama Charizard dan Venusaur. Setiap Pokémon memakai statistik tetap dan pulih saat memulai pertandingan. Di Gua Prisma, enam lantai berurutan memiliki labirin bercabang dengan teras batu, fosil, sungai, es, lava, dan kristal.
+
+### Bermain di Windows
+
+Dari akar proyek, jalankan perintah berikut setelah memasang Rust, wasm-pack dan Node.js 22 atau lebih baru. Node menjalankan simulator di server.
+
+```powershell
+npm ci --prefix server/simulator --omit=optional --ignore-scripts
+cd game_wasm
+cargo test
+wasm-pack build --target web --out-dir ../public/pkg
+cd ../server
+cargo run --locked
+```
+
+Buka [game lokal](http://localhost:3000), tekan layar judul, lalu pilih **Masuk** untuk akun lama atau **Daftar** untuk membuat akun. Gunakan panah atau WASD untuk berjalan, Shift sekali untuk mengganti mode jalan atau lari, dan E untuk memasuki gedung atau memakai konter. Melintasi gerbang jalan akan memindahkan pemain ke kawasan tetangga. Tekan **M** untuk membuka peta, lalu pilih kawasan untuk teleport. Tekan **M** lagi untuk menutupnya. Tombol **Simpan ke SQLite** mencatat posisi serta statistik. Perjalanan antarlokasi dan perubahan inventaris, karakter serta pertandingan tersimpan otomatis.
+
+Empat belas kawasan luar terhubung ke Pusat Kota Kaldera. Kamera mengikuti pemain melalui pantai, lereng, tanah gersang, kebun dan telaga air terjun. Temukan Butik Pita di Kampung Tenun, Kios Kenanga di Pasar Bunga dan Balai Liga di Distrik Liga. Pintu Gua Prisma berada di Hutan Rimbun. [Denah dan konsep lokasi](docs/PETA_KALDERA.md) · [Atlas interaktif](http://localhost:3000/peta.html).
+
+Setiap trainer memiliki rumah pribadi. Tekan **E** untuk berbicara dengan penghuni atau petugas, kemudian pilih aksi. Di alam liar, tanda **!** menandai gerakan setempat. Dekati dan tekan **E** untuk menyelidiki atau lanjutkan berjalan sampai tanda itu menghilang. Posisi dari peta lama dipindahkan satu kali ke titik masuk kawasan yang sama saat basis data diperbarui.
+
+Jam digital memakai format 24 jam. Sepuluh menit permainan berlalu setiap tujuh detik nyata dan malam berganti pagi secara alami. Dekati kasur di rumah, tekan **E**, lalu pilih **Tidur sampai 06:00** untuk memajukan waktu petualanganmu. Jam dan jadwal trainer lain tetap berjalan sendiri. Pagi dimulai pukul 06:00, siang 11:00, sore 16:00, dan malam 19:00. Saat malam, Pak Bima meronda di pusat kota dan Bu Lintang di Pasar Bunga.
+
+Saat peta, menu atau percakapan terbuka, jam, patroli, dan animasi lingkungan tetap berjalan. Di enam kawasan berpenghuni, lentera dan lampu jalan menyala selepas pukul 19:00. Trainer memiliki jam tidur sendiri. Yuzuki sudah tidur pukul 20:30, sedangkan Sienna sesekali menjelajah Domain Bara hingga lewat tengah malam. Kirana terkadang memainkan kendang di alun-alun pada pagi hari. Di pusat kota kamu juga bisa memasuki Kantor Pos Merpati.
+
+Karakter dapat berjalan dan berlari dalam delapan arah. Pada [galeri sprite](http://localhost:3000/trainer.html) kamu bisa memilih trainer dan melihat geraknya dari depan, belakang, samping dan diagonal. [Perbandingan langkah lama dan baru](docs/langkah-kaldera.gif).
+
+### Musik dan efek suara
+
+Musik dan efek suara mulai aktif setelah input pertama di layar judul. Gunakan tombol **♫** untuk mengheningkan game. Di **Menu → Audio**, slider **Volume langkah** mengatur bunyi jalan dan lari. Geser ke 0% jika ingin mendengar musik dan efek lain saja. [Ruang dengar Kaldera](http://localhost:3000/audio.html) dapat dibuka sebelum login. Pilih OST, efek situasi, atau nama jurus untuk memutar rekaman, mengulang, mengunduh, dan menyimpan catatan per audio di browser yang digunakan.
+
+### Pertarungan dan liga
+
+Susun dua Pokémon di menu Tim. Melawan Pokémon liar, anggota pertama langsung turun di Singles dan kedua anggota turun di Doubles. Cari tanda gerakan di rumput tinggi, gua atau medan liar lainnya. Dekati tanda itu atau tekan **E** untuk bertarung. Saat menantang trainer atau masuk ronde liga, pilih pembuka dari koleksimu. Kedua pemain PvP mengunci pilihan sebelum lawan melihat tim mereka.
+
+Simulator Pokémon Showdown menjalankan aturan Champions di server dengan koleksi National Kaldera. Jurus memakai PP. Prioritas, Speed, kategori jurus, tipe, ability, item pegangan dan kondisi lapangan memengaruhi jalannya pertandingan. Obat, upaya tangkap dan upaya kabur memakai giliran di alam liar. Kios Kenanga menjual perlengkapan dengan harga koin Kaldera. Kemenangan memberi 20 koin dari Pokémon liar, 45 dari trainer NPC, dan 60 dari PvP. [Aturan battle dan harga item](docs/ATURAN_BATTLE.md).
+
+Menu **Pokédex** memuat 666 entri dari 575 nomor National. Bentuk yang belum ditemui tampil sebagai siluet dengan nama **???**. Bertemu Pokémon membuka entri, menangkapnya menambahkan tanda kepemilikan. [Sumber, cakupan dan hasil pencocokan](docs/VALIDASI_POKEDEX.md).
+
+Untuk duel privat, satu pemain membuat kode di konter Balai Liga dan lawannya memasukkan kode dari akun serta sesi browser lain. Gym memakai dua peserta, Elite Four empat, dan Masters Eight delapan. Server membentuk braket gugur ketika divisi dan format yang sama penuh. Peserta yang putus koneksi dapat login kembali. Setiap giliran PvP memiliki batas tiga menit. Saat waktu habis, pemain yang sudah mengirim aksi menang. Jika keduanya melewatkan giliran, peserta pertama pada pasangan lolos.
+
+Aruna, Kirana, Laras, Ratih dan Maira sudah mendapat persetujuan desain. Lima trainer baru dan empat karakter tamu menggunakan lembar konsep yang tersedia. Lima desain arsip tersimpan di galeri. Kalahkan trainer dalam duel PvE untuk membuka penampilannya, kemudian berganti di konter **Butik Pita**. Profil lama yang telah membuka Aruna tetap dapat memakainya. [Galeri konsep](docs/concepts/review.html) · [Pratinjau sprite dan animasi](http://localhost:3000/trainer.html).
+
+### Tampilan dunia dan arena
+
+Aset desa ForgeGUI dipadukan dengan tekstur bioma, enam belas rumah pribadi, interior layanan dan sprite baru yang dibuat dengan ImageGen. Latar battle mengikuti lokasi awal pertarungan. Setiap kawasan memiliki beberapa komposisi, dan setiap lantai Gua Prisma memiliki seri arena sendiri. Kedua peserta PvP melihat arena Balai Liga yang sama. [Pratinjau latar battle](docs/arena-kaldera.jpg). Tautan `?visual=forge` dan `?visual=codex` memilih latar battle tertentu. Perbandingan aset desa awal serta kedua arena tersedia di [galeri visual](http://localhost:3000/compare.html).
+
+### Menjalankan pada VPS Linux
+
+Game publik tersedia di [WaifuMon: Rival Kaldera](https://waifumon.kataakhtarnamatimnyaapayah.my.id/). Di VPS Debian, layanan `waifumon` menjalankan rilis dari `/opt/waifumon/current` dan menyimpan akun serta progres di `/var/lib/waifumon/game.db`. Proses game memakai port loopback 8131. Caddy mengelola HTTPS untuk subdomain ini. Konfigurasi yang digunakan tersedia di [unit systemd](deploy/waifumon.service) dan [konfigurasi situs Caddy](deploy/waifumon.caddy).
+
+Pasang dependensi simulator dan bangun WASM seperti di atas, lalu jalankan `cargo build --release --locked` dari direktori `server`. Sertakan direktori `public` dan `server/simulator` dalam struktur yang sama di VPS. Untuk menjalankan biner dari direktori lain, tetapkan `VALLEY_PUBLIC` ke jalur absolut folder `public`, `VALLEY_SIMULATOR` ke jalur absolut `server/simulator/bridge.cjs` dan `VALLEY_DATABASE` ke berkas SQLite pada penyimpanan persisten. Gunakan `VALLEY_BIND=127.0.0.1:3000` jika reverse proxy HTTPS berada di mesin yang sama. Semua peserta menggunakan alamat server yang sama melalui browser Windows.
+
+Sprite Pokémon berasal dari koleksi PokéAPI dan Pokémon Showdown. [Atribusi dan sumber per koleksi](docs/VALIDASI_POKEDEX.md). Latar arena dan lembar konsep dibuat dengan ImageGen. Mesin Rust menggambar bagian dunia yang terlihat kamera, riak arus, kegiatan trainer serta tanda perjumpaan ke framebuffer yang mengikuti ukuran layar.
+
+## Vector Valley - Starter Kit Aljabar Linear (Bab 3)
 
 Proyek pembelajaran berbasis proyek (*Project-Based Learning*) menggunakan game RPG bergaya Game Boy Advance ($240 \times 160$ piksel) yang berjalan di peramban dengan **Rust + WebAssembly (WASM)** dan menggunakan **Axum + SQLite** di sisi server.
 
@@ -41,7 +98,7 @@ Pasang perangkat lunak berikut sebelum mulai. Petunjuk untuk Windows, macOS, dan
 ### Disarankan / Opsional
 - **Visual Studio Code** ([code.visualstudio.com](https://code.visualstudio.com/)) + ekstensi **`rust-analyzer`** (untuk pelengkapan otomatis dan pemeriksaan kesalahan pada kode Rust).
 - **DB Browser for SQLite** ([sqlitebrowser.org/dl](https://sqlitebrowser.org/dl/)) atau ekstensi **SQLite Viewer** di VS Code untuk memeriksa isi berkas `server/game.db`.
-- SQLite dikompilasi bersama server melalui fitur `bundled` di `server/Cargo.toml`. Node.js tidak diperlukan.
+- SQLite dikompilasi bersama server melalui fitur `bundled` di `server/Cargo.toml`. Simulator battle Rival Kaldera berjalan di Node.js.
 
 ---
 
@@ -168,3 +225,13 @@ Unggah hasil pekerjaanmu pada penugasan di **Microsoft Teams** dengan menyertaka
 2. **Berkas `server/game.db`** hasil pengujianmu sendiri di dalam paket pengumpulan (berisi minimal satu akun dengan nama atau NIM-mu, serta kolom baru hasil migrasi SQLite). *(Catatan: apabila kamu juga meng-commit ke Git pribadi, file `.db` ada di `.gitignore`, sehingga perlu ditambahkan eksplisit dengan `git add -f server/game.db`.)*
 3. **Penjelasan singkat (3-5 kalimat)** di bagian bawah `README.md` (dan pada Isian 5.1 di Jobsheet) mengenai **modifikasi vektor** yang kamu buat.
 4. **Berkas [`docs/JOBSHEET_BAB3_VECTOR_VALLEY.docx`](docs/JOBSHEET_BAB3_VECTOR_VALLEY.docx)** yang telah diisi lengkap (potongan kode, tangkapan layar yang menunjukkan terminal, peramban, dan isi `game.db`, serta jawaban analisis).
+
+## Implementasi keempat tantangan vektor
+
+**Opsi 1 — Arus sungai.** Pada tile 3, setiap langkah simulasi menjumlahkan kecepatan kendali dengan vektor arus (0,78 piksel ke kanan, 0 piksel vertikal), sehingga pemain tetap hanyut ketika melepas tombol.
+
+**Opsi 2 — Trainer patroli.** Dua trainer memperbarui arah dengan menormalisasi selisih antara tujuan dan posisi, lalu berbalik saat mencapai ujung lintasan.
+
+**Opsi 3 — Puzzle lantai es.** Di Gua Prisma, es mempertahankan momentum dan menginterpolasi kecepatan menuju arah masukan, tabrakan membuang proyeksi kecepatan pada normal dinding, dan dua penjaga dengan sudut pandang 62° serta 100° mendeteksi pemain melalui dot product.
+
+**Opsi 4 — Sprite AI.** Orientasi vektor gerak memilih baris depan, belakang, kiri atau kanan pada spritesheet. Kolom animasi mengikuti fase langkah, lari, dan kegiatan karakter.

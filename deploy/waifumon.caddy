@@ -1,0 +1,6 @@
+waifumon.kataakhtarnamatimnyaapayah.my.id {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8131 {
+		header_down Set-Cookie "^(.+)$" "$1; Secure"
+	}
+}
