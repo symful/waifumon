@@ -70,13 +70,14 @@ export function fieldSheet(sheet,look,legacy=false){
  }
  ctx.putImageData(im,0,0);return {canvas:c,bytes:d};
 }
-// The bench art and its lossless material map share source coordinates for every hairstyle.
+// Each portrait has a lossless material map in the same coordinates as its artwork.
 const materials=[null,'hair','coat','trousers','scarf','skin'];
 const sourceLight=[0,68,69,55,169,197];
 const masters=new Map(),painted=new Map();
-function benchMaster(id){
+function portraitMaster(pose,model){
+ const id=pose+'/'+model;
  if(!masters.has(id)){
-  const task=Promise.all(['lead-'+id+'.webp','material-'+id+'.png'].map(name=>picture('/art/port/bench/'+name))).then(([art,mask])=>{
+  const task=Promise.all(['lead-'+model+'.webp','material-'+model+'.png'].map(name=>picture('/art/port/'+pose+'/'+name))).then(([art,mask])=>{
    if(art.width!==mask.width||art.height!==mask.height)throw new Error('Ukuran masker karakter berbeda.');
    const surface=canvasOf(art.width,art.height),ctx=surface.getContext('2d',{willReadFrequently:true});
    ctx.drawImage(art,0,0);
@@ -108,10 +109,10 @@ export function tintBenchPixels(output,source,parts,look){
    output[i]=t[l];output[i+1]=t[l+1];output[i+2]=t[l+2];
  }
 }
-export function seatedIllustration(look){
- const id=3*look.gender+look.style,key=[id,...materials.slice(1).map(k=>look[k])].join('/');
+function renderPortrait(pose,look){
+ const id=3*look.gender+look.style,key=[pose,id,...materials.slice(1).map(k=>look[k])].join('/');
  if(painted.has(key))return painted.get(key);
- const task=benchMaster(id).then(({width,height,original,parts})=>{
+ const task=portraitMaster(pose,id).then(({width,height,original,parts})=>{
    const c=canvasOf(width,height),ctx=c.getContext('2d'),img=ctx.createImageData(width,height);
    tintBenchPixels(img.data,original,parts,look);
    ctx.putImageData(img,0,0);return c;
@@ -119,6 +120,8 @@ export function seatedIllustration(look){
  if(painted.size>=12)painted.delete(painted.keys().next().value);
  painted.set(key,task);return task;
 }
+export const seatedIllustration=look=>renderPortrait('bench',look);
+export const standingIllustration=look=>renderPortrait('standing',look);
 export async function dialogueBust(look){
  const full=await seatedIllustration(look);
  // End the dialogue portrait at the belt, above the legs.
