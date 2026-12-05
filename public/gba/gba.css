@@ -96,7 +96,7 @@ body{
 .gba-text,
 #game,#entry,#passport,#game button,#game input,#game select,
 .battle-copy,.battle-choices,.dialogue-board,.console{
-  text-shadow:calc(var(--gba-px) * .5) calc(var(--gba-px) * .5) 0 rgba(0,0,0,.10);
+  text-shadow:calc(var(--gba-px) / 2) calc(var(--gba-px) / 2) 0 rgba(0,0,0,.10);
 }
 
 /* --- nine-slice windows ------------------------------------------------- */
@@ -228,7 +228,7 @@ body{
   color:var(--gba-paper);
   background:var(--gba-teal-deep);
   border:calc(var(--gba-px) * 1) solid var(--gba-outline);
-  text-transform:uppercase;
+  
 }
 
 /* --- the blinking "press start" / continue arrow ------------------------ */

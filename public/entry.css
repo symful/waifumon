@@ -11,7 +11,7 @@
   text-shadow:0 .037em #ff985f,0 .085em #9d405d,.02em .115em #28183f,-.02em .115em #28183f,0 .14em 0 #51367c}
 .brand-sub{display:flex;gap:.65em;align-items:center;padding:.42em 1.2em .45em;margin:.1em 0 0 .75em;
   color:#ffefbb;background:#282044;border-bottom:3px solid #e38a59;box-shadow:3px 3px 0 #101732;
-  font:700 clamp(12px,1.65vw,29px)/1 Consolas,monospace;text-transform:uppercase;letter-spacing:.27em}
+  font:700 clamp(12px,1.65vw,29px)/1 Consolas,monospace;letter-spacing:.27em}
 .brand-sub::before,.brand-sub::after{content:'';display:block;width:.34em;height:.34em;background:#fdaf64;transform:rotate(45deg)}
 .entry-sound{position:absolute;z-index:3;right:1rem;top:1rem;background:#24243d;color:#fff4d8;border:1px solid #eac38a;border-radius:5px;min-width:40px;min-height:36px;cursor:pointer}
 #game .audio-level{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0}
@@ -80,8 +80,8 @@
 .trainer-sheet{display:grid;grid-template-columns:minmax(100px,1.1fr) minmax(100px,.9fr);gap:15px;margin:12px 0;padding:12px;background:linear-gradient(145deg,#efe2bd,#faf2dc);border:1px solid #bba777;border-radius:6px}
 .trainer-sheet>img{width:100%;height:clamp(145px,33dvh,270px);object-fit:contain}
 .trainer-sheet>div{align-self:center;display:grid;justify-items:start;gap:4px}
-.trainer-sheet small,.gift-card small{color:#57675a;font-size:12px}
-.bond-hearts{font-family:Georgia,serif;color:#a63e55;font-size:22px;letter-spacing:.04em}
+.trainer-sheet small,.gift-card small{color:#57675a;font-size:calc(var(--gba-px) * 8)}
+.bond-hearts{font-family:'Kaldera GBA',monospace;color:#a63e55;font-size:calc(var(--gba-px) * 8);letter-spacing:0}
 .trainer-stops ol{list-style:none;padding:0;margin:8px 0}
 .trainer-stops li{border-left:3px solid #cec5a9;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;padding:6px 8px}
 .trainer-stops li[aria-current]{border-color:#2b6a5c;background:#e2ead5}
@@ -150,12 +150,12 @@
   box-shadow:inset 0 0 0 calc(var(--gba-px) * 2) rgba(255,255,255,.55),0 calc(var(--gba-px) * 5) 0 rgba(10,22,20,.35);
   color:var(--gba-ink);
   overflow:hidden;
-  padding:calc(var(--gba-edge) * .55);
+  padding:calc(var(--gba-edge) / 2);
 }
 .account-card::before{
   content:"";
   position:absolute;inset:0;
-  border-style:solid;border-width:calc(var(--gba-edge) * .55);
+  border-style:solid;border-width:calc(var(--gba-edge) / 2);
   border-image:url('/gba/frames/frame-03.png') 8 repeat;
   pointer-events:none;image-rendering:pixelated;
 }
@@ -205,3 +205,24 @@
 }
 #login::after{content:"▶";color:var(--gba-gold)}
 #back-title,.entry-sound{font-family:'Kaldera GBA',monospace;font-size:calc(var(--gba-px) * 8);background:rgba(16,38,34,.9);border:calc(var(--gba-px)) solid var(--gba-gold);border-radius:0}
+
+/* The "press anywhere" surface is the whole screen: it must stay invisible so
+   the key art reads, with only its label carrying the frame. */
+#entry #title-start{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#entry{background-size:cover;background-position:center}
+/* Cincin fokus bawaan memakai jingga lembut; GBA memakai garis emas tegas. */
+#entry button:focus-visible,#entry .account-modes button:focus-visible{
+  outline:calc(var(--gba-px)) solid var(--gba-outline)!important;
+  outline-offset:0!important;
+  box-shadow:0 0 0 calc(var(--gba-px) * 2) var(--gba-gold)!important;
+}
+/* Warisan web: huruf serif dan huruf renggang hanya merusak huruf bitmap. */
+#entry :is(.brand-name,.brand-sub,.account-card header span,.account-card h2,.bond-hearts,.pass-stamp,.trainer-sheet small,.gift-card small){
+  font-family:'Kaldera GBA',monospace!important;
+  letter-spacing:0!important;
+  text-transform:none!important;
+}

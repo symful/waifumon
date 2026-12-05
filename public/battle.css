@@ -13,7 +13,7 @@
    ========================================================================== */
 
 #game.in-battle{
-  --navy:#26384a;
+  --gba-unused-navy:#26384a;
   --ivory:#fffbe6;
   --rim:#3a5a52;
   --command-h:26vh;
@@ -102,7 +102,7 @@
   line-height:1.35;
   margin:0;
 }
-#game .battle-copy small{color:var(--gba-rust);text-transform:uppercase;letter-spacing:calc(var(--gba-px) * .5)}
+#game .battle-copy small{color:var(--gba-rust);}
 #game .battle-copy p{color:var(--gba-ink)}
 #game .battle-copy details{max-height:calc(var(--gba-px) * 44);overflow:auto;font-size:calc(var(--gba-px) * 8)}
 #game .battle-copy details summary{cursor:pointer;color:var(--gba-teal)}
@@ -110,7 +110,7 @@
 
 /* Command belt: 2x2, no boxes, just rows and the ▶ cursor. */
 #game .battle-choices{
-  --gba-frame:var(--gba-frame);
+  
   position:relative;
   display:grid;
   grid-template-columns:1fr;
@@ -135,7 +135,7 @@
 }
 #game [data-stage="main"] .battle-choices{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr)}
 #game [data-stage="main"] .battle-choices button{
-  text-transform:uppercase;
+  
   font-size:calc(var(--gba-px) * 16);
   letter-spacing:0;
   padding-left:calc(var(--gba-px) * 18);
@@ -189,7 +189,7 @@
   --gba-edge:calc(var(--gba-px) * 4);
   position:relative;
   width:100%;
-  padding:calc(var(--gba-edge) + var(--gba-px) * 1.5);
+  padding:calc(var(--gba-edge) + var(--gba-px) * 2);
   display:flex;
   flex-direction:column;
   gap:calc(var(--gba-px) * 2);

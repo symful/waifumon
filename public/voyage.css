@@ -1,101 +1,362 @@
+/* ==========================================================================
+   Paspor penumpang — dibuat sebagai layar GBA.
+   Struktur kelas mengikuti public/voyage.js: .pass-card, .pass-design,
+   .pass-stage, .pass-options, .look-tabs, .look-editor, .pass-next.
+   ========================================================================== */
 #passport[hidden]{display:none}
 #passport{
- --ivory:#f8efd9;--brass:#d0b784;--line:#cdbb923c;--deep:#12292c;
- position:fixed;inset:0;z-index:60;overflow:auto;display:grid;place-items:center;
- background:#263b3b url('/art/port/saloon.webp') 50% 50%/cover no-repeat;
- color:var(--ivory);font-family:"Palatino Linotype",Georgia,serif;
+  position:fixed;inset:0;z-index:60;overflow:auto;display:grid;place-items:center;
+  background:#0f2320 url('/art/port/saloon.webp') 50% 50%/cover no-repeat;
+  color:var(--gba-ink);
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  image-rendering:pixelated;
 }
 #passport *{box-sizing:border-box}
-#passport button{cursor:pointer;box-shadow:none;font-family:inherit;line-height:1.2}
-#passport :focus-visible{outline:2px solid #ffe0a1;outline-offset:3px}
-.pass-card{width:min(40rem,94vw);margin:auto;padding:clamp(24px,4vw,56px);background:linear-gradient(120deg,#172e30fa,#162b2cfa);border:1px solid var(--line);box-shadow:0 14px 80px #0b202775}
-.pass-body h2{font-size:clamp(2rem,3.9vw,3.75rem);font-weight:500;line-height:1.03;margin:.32em 0 .5em}
-.pass-card p,.pass-card label{font-size:1.12rem;line-height:1.6}
-.pass-card input{display:block;width:100%;margin:16px 0 24px;padding:.65rem .8rem;background:#fbf2de;color:#2d3939;border:0;border-bottom:2px solid var(--brass)}
-.pass-stamp{font:600 .73rem/1.4 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f0d39c}
-#passport .pass-next{display:block;border:1px solid #e5c68d;border-radius:1px;background:linear-gradient(110deg,#f4dfb3,#d6b57c);padding:.78em 1.4em;color:#273d38;font-size:1.05rem;font-weight:700}
-.pass-next::after{content:'';display:inline-block;width:.38em;height:.38em;border-top:1.5px solid;border-right:1.5px solid;transform:rotate(45deg);margin-left:.75em;vertical-align:.1em}
-.pass-card.customizing{border:0;padding:0;width:100%;height:100%;box-shadow:none;background:linear-gradient(0deg,#14222265,transparent 24%);margin:0}
-.customizing .pass-body,.pass-design{width:100%;height:100%}
-.pass-design{display:grid;grid-template-columns:minmax(0,1fr) minmax(302px,32%);align-items:stretch}
-.pass-stage{position:relative;display:grid;place-items:center;min-width:0;min-height:0}
-.cabin-name{position:absolute;top:clamp(16px,4.5vh,48px);left:clamp(18px,3.5vw,64px);padding:6px 12px;border-left:2px solid var(--brass);color:white;text-shadow:0 1px 5px #000,0 2px 12px #2a180d;background:linear-gradient(90deg,#26303088,transparent)}
-.cabin-name span{display:block;font-style:italic;font-size:1.1rem}
-.pass-signature{position:absolute;bottom:4.5%;left:clamp(18px,3.5vw,64px);text-shadow:0 2px 6px #211b17,0 2px 18px #211b17}
-.pass-signature h2{margin:0 0 .18em;font-size:clamp(1.65rem,3.4vw,3.75rem);max-width:13ch;overflow-wrap:anywhere}
-#passport .pass-signature button{border:0;border-bottom:1px solid #d9c59a88;padding:.12em 0;background:none;border-radius:0;color:#fff4da;font:500 .8rem system-ui;text-shadow:0 1px 5px #251b13}
-.pass-options{display:flex;flex-direction:column;align-self:center;margin:3vh clamp(12px,2.5vw,48px) 3vh 0;min-height:min(69vh,620px);max-height:92vh;overflow:auto;padding:clamp(17px,2vw,36px);border-block:1px solid #d5bc8099;border-inline:1px solid #d5bc8045;background:linear-gradient(135deg,#10272aee,#182b2af5);box-shadow:0 10px 50px #03151969}
-.pass-options h2{margin:0 0 .6em;font-size:clamp(1.8rem,3.1vw,3rem);color:var(--ivory)}
-.look-tabs{display:flex;border-bottom:1px solid var(--line);gap:1.25em}
-#passport .look-tabs button{font:600 .86rem system-ui;letter-spacing:.025em;border:0;border-radius:0;border-bottom:2px solid transparent;color:#c3c7b7;background:none;padding:.45rem 0 .65rem}
-#passport .look-tabs button[aria-pressed=true]{color:#ffe7b8;border-bottom-color:#d6b579}
-.look-editor{flex:1;margin:1.05rem 0 1.3rem}
-.look-editor fieldset{padding:0;border:0;min-width:0;margin:0 0 1rem}
-.look-editor legend{font:600 .78rem/1.3 system-ui;color:#e4d4b4;margin-bottom:.6rem;letter-spacing:.03em}
-.look-models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-#passport .model-choice{min-width:0;position:relative;overflow:hidden;padding:0;aspect-ratio:1/1.08;border:1px solid #d4bb805e;border-radius:1px;background:radial-gradient(ellipse at 50% 40%,#8e988a,#5b6c63 58%,#445650)}
-.model-choice canvas{display:block;width:100%;height:100%;object-fit:cover}
-#passport .model-choice[aria-pressed=true]{border:2px solid #e6c88a;background:radial-gradient(ellipse at 50% 40%,#ced2ac,#9a9f83 55%,#727d69)}
-.model-choice[aria-pressed=true]::after{content:'✓';position:absolute;right:0;bottom:0;background:#eed49b;color:#23372f;font:bold .7rem system-ui;padding:1px 4px}
-.look-colors{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(3px,.45vw,8px)}
-#passport .swatch{padding:0;min-width:0;min-height:0;width:100%;max-width:38px;aspect-ratio:1;border-radius:50%;border:2px solid #203332;background:var(--ink);box-shadow:inset 0 0 0 1px #ffffff38}
-#passport .swatch[aria-pressed=true]{outline:1.5px solid #ffe1a5;outline-offset:1px}
-#passport .pass-options .pass-next{width:100%;margin-top:auto}
-.pass-error:empty,.scene-caption:empty{display:none}
-@media(max-width:700px) and (orientation:portrait){
- #passport{background-position:32% center}
- .pass-card.customizing{height:auto;min-height:100%;align-self:start}
- .pass-design{min-height:100dvh;height:auto;grid-template-columns:1fr;grid-template-rows:minmax(290px,49dvh) auto}
- .cabin-name{top:14px;left:14px}.cabin-name span{font-size:.88rem}
- .pass-signature{left:15px;bottom:4%}
- .pass-options{align-self:stretch;max-height:none;min-height:0;width:100%;margin:0;padding:14px 20px 18px;border-inline:0}
- .pass-options h2{font-size:1.65rem;margin-bottom:.24em}.look-editor{margin:.65rem 0}
- .look-models{grid-template-columns:repeat(3,minmax(0,76px))}.look-models button{max-height:73px}
- .look-editor fieldset{margin-bottom:.72rem}.look-colors{grid-template-columns:repeat(8,minmax(0,30px));gap:8px}
+#passport button{cursor:pointer;box-shadow:none;font-family:'Kaldera GBA',monospace;line-height:1.2}
+#passport :focus-visible{
+  outline:calc(var(--gba-px)) solid var(--gba-outline);
+  outline-offset:0;
+  box-shadow:0 0 0 calc(var(--gba-px) * 2) var(--gba-gold);
 }
-@media(max-height:580px) and (orientation:landscape){
- .pass-options{align-self:stretch;max-height:100dvh;min-height:0;margin:0;padding:12px 16px}.look-editor{margin:.55rem 0}
- .look-editor fieldset{margin-bottom:.55rem}.pass-options h2{font-size:1.7rem;margin-bottom:.2em}.look-models{grid-template-columns:repeat(3,minmax(0,66px))}
+#passport:has(.customizing){background:#0f2320}
+
+/* Kartu: satu jendela permainan, isi krem sedikit tembus pandang. */
+.pass-card{
+  position:relative;
+  width:min(40rem,94vw);
+  margin:auto;
+  padding:calc(var(--gba-edge) + var(--gba-px) * 6);
+  background:rgba(255,251,230,.93);
+  color:var(--gba-ink);
+  border:0;
+  border-radius:0;
+  box-shadow:0 calc(var(--gba-px) * 4) 0 rgba(8,20,18,.35);
+}
+.pass-card::before{
+  content:"";position:absolute;inset:0;
+  border-style:solid;border-width:var(--gba-edge);
+  border-image:url('/gba/frames/frame-14.png') 8 repeat;
+  pointer-events:none;image-rendering:pixelated;
+}
+.pass-card.customizing{
+  border:0;
+  padding:0;
+  width:100%;
+  height:100%;
+  box-shadow:none;
+  background:transparent;
+  margin:0;
+}
+.customizing::before{display:none}
+.customizing .pass-body,.pass-design{width:100%;height:100%;min-height:100dvh}
+
+.pass-body{position:relative;z-index:1}
+.pass-body h2{
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 24);
+  line-height:1.1;
+  color:var(--gba-teal-deep);
+  text-shadow:calc(var(--gba-px)) calc(var(--gba-px)) 0 var(--gba-shadow);
+  margin:calc(var(--gba-px) * 4) 0 calc(var(--gba-px) * 6);
+}
+.pass-card p,.pass-card label{
+  display:block;
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  line-height:1.5;
+  color:var(--gba-ink);
+  margin:0 0 calc(var(--gba-px) * 5);
+}
+.pass-stamp{
+  display:inline-block;
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  letter-spacing:0;
+  text-transform:none;
+  color:var(--gba-gold);
+  background:var(--gba-teal-deep);
+  border:calc(var(--gba-px)) solid var(--gba-gold);
+  padding:calc(var(--gba-px) * 1) calc(var(--gba-px) * 4);
+}
+.pass-card input{
+  display:block;width:100%;
+  margin:calc(var(--gba-px) * 4) 0 calc(var(--gba-px) * 6);
+  padding:calc(var(--gba-px) * 4);
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  color:var(--gba-ink);
+  background:var(--gba-paper);
+  border:calc(var(--gba-px) * 2) solid var(--gba-outline);
+  border-radius:0;
 }
 
+/* Tombol lanjut: pelat GBA dengan panah ▶, bukan gradien emas. */
+.pass-next{
+  display:inline-block;
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  color:var(--gba-ink);
+  background:var(--gba-paper);
+  border:calc(var(--gba-px) * 2) solid var(--gba-outline);
+  border-radius:0;
+  padding:calc(var(--gba-px) * 4) calc(var(--gba-px) * 7);
+  box-shadow:inset calc(var(--gba-px)) calc(var(--gba-px)) 0 rgba(255,255,255,.65);
+}
+.pass-next::after{
+  content:"▶";
+  display:inline-block;
+  margin-left:calc(var(--gba-px) * 4);
+  color:var(--gba-rust);
+}
+.pass-next:hover,.pass-next:focus-visible{background:var(--gba-gold)}
+#passport .pass-options .pass-next{width:100%;margin-top:auto;text-align:center}
 
-.scene-cover{position:absolute;inset:0;z-index:12;pointer-events:auto;animation:scene-in .35s ease-out}.scene-cover canvas{width:100%;height:100%;image-rendering:pixelated}.scene-caption{position:absolute;bottom:7%;left:20%;right:20%;background:#142d38dd;color:white;text-align:center}.overlay-top,#field-foot,.touch{transition:opacity .4s}.cinematic :is(.overlay-top,#field-foot,.touch,#notice){opacity:0;pointer-events:none}.cinematic .scene-cover{z-index:2}.cinematic .overlay-top,.cinematic #field-foot,.cinematic .touch{z-index:3}@keyframes scene-in{from{opacity:0}to{opacity:1}}
-
-#passport:has(.customizing){background:#1d302e}
-.pass-stage{overflow:hidden;isolation:isolate;background:#49372a}
-.seat-track{position:absolute;top:0;left:0;background:url('/art/port/bench/ferry.webp') center/100% 100% no-repeat;will-change:transform;transition-property:transform;transition-timing-function:cubic-bezier(.46,.035,.19,1)}
-.seat-track{z-index:0;filter:saturate(.78) brightness(.82)}
-.pass-stage::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(0deg,#17201fb5,transparent 23%,transparent 78%,#241a164a),radial-gradient(ellipse at 50% 50%,#dbc8a42b,transparent 63%)}
+/* Panggung: gambar feri tetap, bingkai keras, tanpa gradien cahaya. */
+.pass-design{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(290px,30%,420px);
+  grid-template-rows:1fr;
+  align-items:stretch;
+  min-height:100dvh;
+}
+.pass-stage{
+  position:relative;display:grid;place-items:center;min-width:0;
+  min-height:calc(var(--gba-px) * 140);
+  overflow:hidden;isolation:isolate;
+  background:#49372a;
+  border-right:calc(var(--gba-px) * 2) solid var(--gba-outline);
+  box-shadow:inset 0 calc(var(--gba-px) * -14) 0 rgba(10,20,18,.45),
+             inset 0 calc(var(--gba-px) * 14) 0 rgba(10,20,18,.35);
+}
+.seat-track{
+  position:absolute;top:0;left:0;z-index:0;
+  background:url('/art/port/bench/ferry.webp') center/100% 100% no-repeat;
+  image-rendering:pixelated;
+  will-change:transform;
+  transition-property:transform;
+  transition-timing-function:steps(6,end);
+  filter:saturate(.8) brightness(.86);
+}
 .pass-art{position:absolute;inset:4% 9% 4.5%;z-index:2;pointer-events:none}
-.pass-art::before{content:'';position:absolute;left:50%;bottom:-.8%;width:min(34%,19vh);height:2.4%;transform:translateX(-50%);background:radial-gradient(ellipse,#1917139e 0%,transparent 72%)}
-.pass-illustration{position:relative;display:block;height:100%;width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 3px #201c2155);transform-origin:50% 100%;animation:standing-idle 5.8s ease-in-out infinite}
-@keyframes standing-idle{0%,100%{transform:rotate(-.12deg) scaleY(.998)}53%{transform:rotate(.12deg) scaleY(1.002)}}
-.cabin-name,.pass-signature{z-index:3;max-width:30%}
-.pass-signature h2{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-@media(max-width:700px) and (orientation:portrait){
- .pass-art{inset:5% 2% 3% 9%}
- .cabin-name{max-width:31%}
- .cabin-name .pass-stamp{font-size:.63rem;letter-spacing:.10em}
+.pass-illustration{
+  position:relative;display:block;height:100%;width:100%;
+  object-fit:contain;object-position:center bottom;
+  filter:drop-shadow(calc(var(--gba-px)) calc(var(--gba-px)) 0 rgba(24,20,26,.45));
+  transform-origin:50% 100%;
+  animation:standing-idle 5.8s steps(2,end) infinite;
 }
-.pass-design{grid-template-columns:minmax(0,1fr) clamp(290px,30%,450px)}
-.pass-options{height:100%;min-height:0;max-height:none;margin:0;align-self:stretch;background:linear-gradient(130deg,#223c38,#19312f 67%,#172d2c);padding:clamp(18px,3vmin,44px);border-block:0;border-right:0;border-left:2px solid #a4895d}
-.look-editor{flex:0 0 auto;margin:.95rem 0 .3rem}
-.pixel-view{min-height:95px;flex:1 0 95px;position:relative;margin:0 0 12px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 69%,#52675a,transparent 64%);border-top:1px solid var(--line)}
-.pass-pixel{position:absolute;inset:0;width:100%;height:calc(100% - 20px);object-fit:contain;image-rendering:pixelated}
-.pixel-view figcaption{position:absolute;bottom:2px;color:#e4d9be;font:500 .72rem/1.4 system-ui,sans-serif}
-@media(max-width:700px) and (orientation:portrait){
- .pass-design{grid-template-columns:1fr;grid-template-rows:minmax(235px,48dvh) auto}
- .pass-options{display:grid;grid-template-columns:minmax(0,1fr) minmax(85px,29%);column-gap:14px;padding:14px 20px 18px;border-left:0;border-top:1px solid #a4895d}
- .pass-options h2,.look-tabs,.pass-error,.pass-options .pass-next{grid-column:1/-1}
- .look-editor{min-width:0;grid-column:1}.pixel-view{grid-column:2;align-self:stretch;margin:8px 0;min-height:112px}
- .look-colors{grid-template-columns:repeat(8,minmax(0,24px));gap:4px}
- .pass-signature{bottom:3%}
+@keyframes standing-idle{0%,100%{transform:scaleY(.999)}53%{transform:scaleY(1.002)}}
+
+/* Papan nama kabin dan tanda tangan: pelat tinta seperti HUD. */
+.cabin-name{
+  position:absolute;z-index:3;top:calc(var(--gba-px) * 10);left:calc(var(--gba-px) * 10);
+  max-width:30%;
+  padding:calc(var(--gba-px) * 3) calc(var(--gba-px) * 6);
+  background:rgba(20,54,48,.92);
+  color:var(--gba-paper);
+  border-left:calc(var(--gba-px) * 3) solid var(--gba-gold);
+  box-shadow:inset 0 0 0 calc(var(--gba-px)) rgba(255,255,255,.22);
+}
+.cabin-name span{
+  display:block;
+  font-family:'Kaldera GBA',monospace;
+  font-style:normal;
+  font-size:calc(var(--gba-px) * 8);
+  color:#ffe9b3;
+}
+.pass-signature{
+  position:absolute;z-index:3;bottom:5%;left:calc(var(--gba-px) * 10);
+  max-width:70%;
+  text-shadow:calc(var(--gba-px)) calc(var(--gba-px)) 0 rgba(18,26,24,.75);
+}
+.pass-signature h2{
+  margin:0 0 calc(var(--gba-px) * 2);
+  max-width:13ch;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 16);
+  color:var(--gba-paper);
+  text-shadow:calc(var(--gba-px)) calc(var(--gba-px)) 0 rgba(18,26,24,.8);
+}
+#passport .pass-signature button{
+  border:calc(var(--gba-px)) solid var(--gba-gold);
+  background:rgba(16,40,36,.85);
+  border-radius:0;
+  color:var(--gba-paper);
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  padding:calc(var(--gba-px) * 2) calc(var(--gba-px) * 5);
+}
+
+/* Panel pilihan: jendela kedua dengan daftar, bukan kartu gelap. */
+.pass-options{
+  position:relative;
+  display:flex;flex-direction:column;
+  align-self:stretch;
+  margin:0;
+  padding:calc(var(--gba-edge) + var(--gba-px) * 4);
+  min-height:0;
+  max-height:none;
+  overflow:auto;
+  background:rgba(255,251,230,.94);
+  border:0;
+  border-left:calc(var(--gba-px) * 2) solid var(--gba-outline);
+  color:var(--gba-ink);
+}
+.pass-options::before{
+  content:"";position:absolute;inset:0;
+  border-style:solid;border-width:var(--gba-edge);
+  border-image:url('/gba/frames/frame-04.png') 8 repeat;
+  pointer-events:none;image-rendering:pixelated;
+}
+.pass-options > *{position:relative}
+.pass-options h2{
+  margin:0 0 calc(var(--gba-px) * 3);
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 16);
+  color:var(--gba-teal-deep);
+  text-shadow:calc(var(--gba-px)) calc(var(--gba-px)) 0 var(--gba-shadow);
+}
+
+.look-tabs{display:flex;gap:0;border-bottom:calc(var(--gba-px)) solid rgba(56,56,56,.3);margin-bottom:calc(var(--gba-px) * 3)}
+#passport .look-tabs button{
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  color:var(--gba-ink-soft);
+  background:none;
+  border:0;
+  border-bottom:calc(var(--gba-px) * 2) solid transparent;
+  border-radius:0;
+  padding:calc(var(--gba-px) * 2) calc(var(--gba-px) * 4);
+}
+#passport .look-tabs button[aria-pressed=true]{
+  color:var(--gba-ink);
+  background:rgba(242,196,100,.45);
+  border-bottom-color:var(--gba-rust);
+}
+#passport .look-tabs button[aria-pressed=true]::before{content:"▶ ";color:var(--gba-rust)}
+
+.look-editor{flex:0 0 auto;margin:calc(var(--gba-px) * 4) 0 calc(var(--gba-px) * 2)}
+.look-editor fieldset{
+  min-width:0;margin:0 0 calc(var(--gba-px) * 4);
+  padding:calc(var(--gba-px) * 2) calc(var(--gba-px) * 3);
+  border:calc(var(--gba-px)) solid rgba(56,56,56,.35);
+}
+.look-editor legend{
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  color:var(--gba-teal-deep);
+  padding:0 calc(var(--gba-px) * 2);
+}
+.look-models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--gba-px) * 3)}
+#passport .model-choice{
+  position:relative;min-width:0;overflow:hidden;
+  padding:0;aspect-ratio:1/1.08;
+  background:var(--gba-shadow);
+  border:calc(var(--gba-px)) solid var(--gba-outline);
+  border-radius:0;
+}
+.model-choice canvas{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+#passport .model-choice[aria-pressed=true]{
+  border:calc(var(--gba-px) * 2) solid var(--gba-outline);
+  box-shadow:0 0 0 calc(var(--gba-px)) var(--gba-gold);
+}
+.model-choice[aria-pressed=true]::after{
+  content:"✓";
+  position:absolute;right:0;bottom:0;
+  background:var(--gba-gold);
+  color:var(--gba-ink);
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  padding:0 calc(var(--gba-px) * 1);
+}
+.look-colors{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:calc(var(--gba-px) * 2)}
+#passport .swatch{
+  padding:0;min-width:0;min-height:0;
+  width:100%;max-width:34px;aspect-ratio:1;
+  background:var(--ink);
+  border:calc(var(--gba-px) * 2) solid var(--gba-outline);
+  border-radius:0;
+  box-shadow:inset 0 0 0 calc(var(--gba-px)) rgba(255,255,255,.35);
+}
+#passport .swatch[aria-pressed=true]{
+  box-shadow:0 0 0 calc(var(--gba-px) * 2) var(--gba-gold),inset 0 0 0 calc(var(--gba-px)) #fff;
+}
+
+/* Pratinjau sprite eksplorasi. */
+.pixel-view{
+  position:relative;
+  flex:1 0 calc(var(--gba-px) * 48);
+  min-height:calc(var(--gba-px) * 48);
+  margin:0 0 calc(var(--gba-px) * 3);
+  display:grid;place-items:center;
+  overflow:hidden;
+  background:rgba(20,54,48,.10);
+  border:calc(var(--gba-px)) solid var(--gba-outline);
+}
+.pass-pixel{
+  position:absolute;inset:0;
+  width:100%;height:calc(100% - calc(var(--gba-px) * 10));
+  object-fit:contain;image-rendering:pixelated;
+}
+.pixel-view figcaption{
+  position:absolute;bottom:0;
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  color:var(--gba-ink-soft);
+}
+.pass-error{
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  color:var(--gba-rust);
+  margin:0 0 calc(var(--gba-px) * 3);
+}
+.pass-error:empty,.scene-caption:empty{display:none}
+
+/* Sinematik kedatangan: huruf kapital pada pelat tinta. */
+.scene-cover{
+  position:absolute;inset:0;z-index:12;pointer-events:auto;
+  animation:scene-in .35s steps(2,end);
+}
+.scene-cover canvas{width:100%;height:100%;image-rendering:pixelated}
+.scene-caption{
+  position:absolute;bottom:7%;left:20%;right:20%;
+  background:rgba(16,40,36,.92);
+  color:var(--gba-paper);
+  border:calc(var(--gba-px)) solid var(--gba-gold);
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  text-align:center;
+  padding:calc(var(--gba-px) * 3) calc(var(--gba-px) * 5);
+}
+.overlay-top,#field-foot,.touch{transition:opacity .2s steps(2,end)}
+.cinematic :is(.overlay-top,#field-foot,.touch,#notice){opacity:0;pointer-events:none}
+.cinematic .scene-cover{z-index:2}
+.cinematic .overlay-top,.cinematic #field-foot,.cinematic .touch{z-index:3}
+@keyframes scene-in{from{opacity:0}to{opacity:1}}
+
+/* Layar sempit: panggung di atas, panel di bawah. */
+@media(max-width:700px){
+  #passport{background-position:32% center}
+  .pass-card.customizing{height:auto;min-height:100%;align-self:start}
+  .pass-design{grid-template-columns:1fr;grid-template-rows:minmax(240px,44dvh) auto;height:auto;min-height:100dvh}
+  .pass-stage{border-right:0;border-bottom:calc(var(--gba-px) * 2) solid var(--gba-outline)}
+  .cabin-name{top:calc(var(--gba-px) * 8);left:calc(var(--gba-px) * 8);max-width:46%}
+  .pass-signature{bottom:4%;left:calc(var(--gba-px) * 8);max-width:80%}
+  .pass-options{border-left:0;width:100%;margin:0}
+  .pass-options h2{font-size:calc(var(--gba-px) * 16)}
+  .look-models{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .look-colors{grid-template-columns:repeat(8,minmax(0,1fr))}
 }
 @media(max-height:580px) and (orientation:landscape){
- .pass-design{grid-template-columns:minmax(0,1fr) clamp(275px,33%,420px)}
- .pass-options{height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,26%);column-gap:10px;padding:10px 14px;grid-template-rows:auto auto 1fr auto}
- .pass-options h2,.look-tabs,.pass-error,.pass-options .pass-next{grid-column:1/-1}
- .look-editor{min-width:0;grid-column:1}.pixel-view{grid-column:2;margin:5px 0;min-height:72px}
- .look-tabs{gap:1em}.pixel-view figcaption{font-size:.61rem}.look-colors{gap:2px}
+  .pass-design{grid-template-columns:minmax(0,1fr) clamp(275px,33%,400px)}
+  .pass-options{padding:calc(var(--gba-px) * 10)}
+  .pixel-view{min-height:calc(var(--gba-px) * 32)}
 }
-@media(prefers-reduced-motion:reduce){.seat-track{transition:none!important}.pass-illustration,.scene-cover{animation:none}}
+@media(prefers-reduced-motion:reduce){
+  .seat-track{transition:none!important}
+  .pass-illustration,.scene-cover{animation:none}
+}

@@ -3,7 +3,7 @@
    window: frame 14 (sand), cream fill, glyph-by-glyph text, blinking ▼. */
 
 #dialogue{
-  --page:var(--gba-paper);
+  --gba-unused-page:var(--gba-paper);
   --edge:var(--gba-outline);
   position:fixed;
   inset:0;
@@ -102,7 +102,7 @@
 }
 #game #dialogue button:hover,#game #dialogue button:focus-visible{background:var(--gba-gold);color:var(--gba-ink)}
 #game #dialogue .dialogue-dismiss{
-  position:absolute;top:calc(var(--gba-edge) * .3);right:calc(var(--gba-edge) * .35);
+  position:absolute;top:calc(var(--gba-px) * 3);right:calc(var(--gba-px) * 4);
   padding:calc(var(--gba-px) * 1) calc(var(--gba-px) * 5);
   font-size:calc(var(--gba-px) * 16);
   background:transparent;border:0;color:var(--gba-ink-soft);box-shadow:none;

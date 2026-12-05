@@ -1,0 +1,180 @@
+/* ==========================================================================
+   GBA pages — lembar bersama untuk halaman di luar permainan.
+   Dipakai oleh trainer.html, audio.html, compare.html, dan peta.html supaya
+   keempatnya tidak lagi terasa seperti dashboard terpisah.
+   ========================================================================== */
+body{
+  margin:0;
+  padding:calc(var(--gba-px) * 8);
+  background:#101f1c;
+  color:var(--gba-ink);
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  line-height:1.45;
+}
+main{max-width:1180px;margin:0 auto}
+
+/* Kepala halaman: papan tinta dengan garis emas, seperti layar opsi. */
+body > header,main > header{
+  display:flex;align-items:center;justify-content:space-between;gap:calc(var(--gba-px) * 6);
+  padding:calc(var(--gba-px) * 6) calc(var(--gba-px) * 8);
+  background:rgba(20,54,48,.94);
+  border-bottom:calc(var(--gba-px) * 2) solid var(--gba-gold);
+  color:var(--gba-paper);
+  margin-bottom:calc(var(--gba-px) * 8);
+}
+body > header a,main > header a{
+  color:var(--gba-paper);
+  text-decoration:none;
+  border:calc(var(--gba-px)) solid var(--gba-gold);
+  padding:calc(var(--gba-px) * 3) calc(var(--gba-px) * 6);
+}
+body > header a:hover,main > header a:hover{background:var(--gba-gold);color:var(--gba-ink)}
+body > header a.brand,main > header a.brand{font-size:calc(var(--gba-px) * 16);border:0;padding:0;color:var(--gba-gold)}
+.brand span{font-size:calc(var(--gba-px) * 8);color:var(--gba-paper)}
+
+h1{
+  font-size:calc(var(--gba-px) * 16);
+  margin:0 0 calc(var(--gba-px) * 6);
+  color:var(--gba-gold);
+  text-shadow:calc(var(--gba-px)) calc(var(--gba-px)) 0 rgba(0,0,0,.45);
+}
+h2,h3{font-size:calc(var(--gba-px) * 8);margin:0 0 calc(var(--gba-px) * 4);color:var(--gba-paper)}
+p,li,label,small,figcaption,span{font-size:calc(var(--gba-px) * 8)}
+a{color:var(--gba-gold)}
+strong{color:var(--gba-paper)}
+
+/* Kartu: bingkai jendela permainan, isi krem sedikit tembus pandang. */
+.deck,.library,.layout>section,.plates figure,.detail,.note-label,.list-head{
+  position:relative;
+  background:rgba(255,251,230,.92);
+  color:var(--gba-ink);
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  padding:calc(var(--gba-px) * 12);
+}
+.deck::before,.library::before,.layout>section::before,.plates figure::before,.detail::before{
+  content:"";position:absolute;inset:0;
+  border-style:solid;border-width:calc(var(--gba-px) * 4);
+  border-image:url('/gba/frames/frame-03.png') 8 repeat;
+  pointer-events:none;image-rendering:pixelated;
+}
+.deck h2,.library h2,.layout>section h2,.plates figure h2,.detail h2{color:var(--gba-teal-deep);font-size:calc(var(--gba-px) * 8)}
+.deck p,.library p,.detail p{color:var(--gba-ink)}
+.eyebrow{
+  display:inline-block;
+  background:var(--gba-rust);color:var(--gba-paper);
+  padding:calc(var(--gba-px)) calc(var(--gba-px) * 4);
+  font-size:calc(var(--gba-px) * 8);
+}
+
+/* Tombol dan kendali. */
+button{
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  background:var(--gba-paper);
+  color:var(--gba-ink);
+  border:calc(var(--gba-px)) solid var(--gba-outline);
+  border-radius:0;
+  padding:calc(var(--gba-px) * 4) calc(var(--gba-px) * 7);
+  box-shadow:inset calc(var(--gba-px)) calc(var(--gba-px)) 0 rgba(255,255,255,.6);
+}
+button:hover,button:focus-visible{background:var(--gba-gold);outline:calc(var(--gba-px)) solid var(--gba-outline)}
+button[aria-pressed="true"],button[aria-current]{background:var(--gba-teal);color:var(--gba-paper)}
+input,select,textarea{
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  background:var(--gba-paper);
+  color:var(--gba-ink);
+  border:calc(var(--gba-px)) solid var(--gba-outline);
+  border-radius:0;
+  padding:calc(var(--gba-px) * 3);
+}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:calc(var(--gba-px) * 2) solid var(--gba-gold);outline-offset:0}
+
+/* Daftar dan tabel: garis tipis, tanpa belang lembut. */
+ul,ol{margin:0;padding-left:calc(var(--gba-px) * 8)}
+li{border-bottom:calc(var(--gba-px)) dashed rgba(56,56,56,.35);padding:calc(var(--gba-px) * 2) 0}
+table{border-collapse:collapse;width:100%}
+th,td{border:calc(var(--gba-px)) solid rgba(56,56,56,.45);padding:calc(var(--gba-px) * 3)}
+
+/* Gambar tetap piksel. */
+img{image-rendering:pixelated;max-width:100%}
+
+/* Peta: denah, kompas, dan tautan gua. */
+.layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:calc(var(--gba-px) * 8);align-items:start}
+.layout>section{padding:calc(var(--gba-px) * 12)}
+.compass{
+  display:inline-block;
+  background:var(--gba-teal);color:var(--gba-paper);
+  padding:calc(var(--gba-px) * 2) calc(var(--gba-px) * 6);
+  border:calc(var(--gba-px)) solid var(--gba-gold);
+}
+.approach button{width:100%}
+.cave,.links{display:flex;flex-wrap:wrap;gap:calc(var(--gba-px) * 3)}
+
+/* Ruang dengar: sampul dan pemutar. */
+.cover img{border:calc(var(--gba-px) * 2) solid var(--gba-outline)}
+.player-options label,.note-label{display:flex;align-items:center;gap:calc(var(--gba-px) * 4)}
+
+/* Halaman banding. */
+.plates{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--gba-px) * 8)}
+.plates figure{margin:0}
+.plates .row{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--gba-px) * 4)}
+.plates .picture img{width:100%;border:calc(var(--gba-px)) solid var(--gba-outline)}
+
+/* Sprint layar sempit. */
+@media(max-width:820px){
+  .layout{grid-template-columns:1fr}
+  .plates{grid-template-columns:1fr}
+  body{padding:calc(var(--gba-px) * 4)}
+}
+
+/* Teks di dalam panel harus tinta gelap; beberapa halaman membawa warna krem
+   dari lembar lamanya. Tepi bawaan dimatikan supaya bingkai GBA tunggal.
+   Spesifisitas dinaikkan lewat `body ...` dan selektor kartu yang sama, jadi
+   tidak perlu penanda prioritas lagi. */
+body .deck,body .library,body .layout>section,body .plates figure,body .detail,
+body .note-label,body .list-head{
+  border:0;
+  outline:0;
+  border-radius:0;
+  box-shadow:none;
+}
+body .deck :is(p,li,span,small,figcaption,label),
+body .library :is(p,li,span,small,figcaption,label),
+body .layout>section :is(p,li,span,small,figcaption,label,td,th),
+body .plates figure :is(p,li,span,small,figcaption,label),
+body .detail :is(p,li,span,small,label){
+  color:var(--gba-ink);
+}
+body .deck :is(h2,h3),body .library :is(h2,h3),body .layout>section :is(h2,h3),
+body .plates figure :is(h2,h3),body .detail :is(h2,h3){
+  color:var(--gba-teal-deep);
+}
+/* Label pita (`.eyebrow`) memakai latar karat, jadi tinta krem yang benar. */
+body .deck .eyebrow,body .library .eyebrow,body .layout>section .eyebrow,
+body .plates figure .eyebrow,body .detail .eyebrow{
+  color:var(--gba-paper);
+}
+/* Judul di lembar lama memakai kunci `font` ringkas, jadi keluarga hurufnya
+   harus dijatuhkan ulang di sini. Baris terpilih tetap terbaca: tinta krem di
+   atas teal. */
+body h1,body h2,body h3,body h4,body .brand,body .eyebrow,
+body .deck h2,body .library h2,body .detail h2{
+  font-family:'Kaldera GBA','Kaldera GBA Short',monospace;
+}
+/* `.place` di peta berisi krem, jadi tidak ikut aturan tinta-krem. */
+body :is([aria-current],[aria-selected="true"],button[aria-pressed="true"]):not(.place)
+  :is(span,p,small,strong,li){
+  color:var(--gba-paper);
+}
+input[type="range"]{accent-color:#f2c464;height:calc(var(--gba-px) * 6)}
+input[type="checkbox"]{accent-color:#2c5f57;width:calc(var(--gba-px) * 8);height:calc(var(--gba-px) * 8)}
+/* Tautan di dalam panel: emas di atas krem tidak terbaca, pakai karat. */
+body .deck :is(a),body .library :is(a),body .detail :is(a),
+body .plates figure :is(a),body .layout>section :is(a){
+  color:var(--gba-rust);
+  text-decoration:underline;
+}
