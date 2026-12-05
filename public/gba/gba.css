@@ -1,0 +1,253 @@
+﻿/* ============================================================================
+   Kaldera GBA â€” interface kit
+   ---------------------------------------------------------------------------
+   Every window, button, bar and cursor in WaifuMon is drawn from the Game Boy
+   Advance interface language used by PokÃ©mon Emerald (pret/pokeemerald):
+
+     frames/        graphics/text_window/*.png      24x24 nine-slice borders
+     battle/        graphics/battle_interface/*.png healthboxes, HP bars, balls
+     fonts/         graphics/fonts/*.png            bitmap fonts -> KalderaGBA
+     anim/          graphics/battle_anims/sprites/* battle animation strips
+
+   Rules that keep it honest:
+     - 1 logical pixel = var(--gba-px). Nothing lands on a half pixel.
+     - Nine-slice borders use border-image with 8px slices, repeat.
+     - Colour comes from the GBA palettes, not from taste.
+     - Panels are see-through: the world/frame behind must stay readable,
+       the way Emerald's healthboxes and menu windows blend.
+   ========================================================================== */
+
+@font-face{
+  font-family:'Kaldera GBA';
+  src:url('/gba/fonts/KalderaGBA-Regular.ttf?v=2') format('truetype');
+  font-display:block;
+}
+@font-face{
+  font-family:'Kaldera GBA Short';
+  src:url('/gba/fonts/KalderaGBA-Short.ttf?v=2') format('truetype');
+  font-display:block;
+}
+
+:root{
+  /* GBA text palette (graphics/fonts palette: bg, fg, shadow, box) */
+  --gba-ink:#383838;
+  --gba-ink-soft:#585858;
+  --gba-shadow:#d8d8d8;
+  --gba-paper:#fffbe6;
+  --gba-paper-dim:#f3ecd0;
+  --gba-outline:#282828;
+  --gba-teal:#2c5f57;
+  --gba-teal-deep:#1b3f3a;
+  --gba-jade:#3e8f6d;
+  --gba-gold:#f2c464;
+  --gba-rust:#b34831;
+  --gba-sky:#8fb7d8;
+  --gba-hp-green:#58d080;
+  --gba-hp-gold:#e8c65a;
+  --gba-hp-red:#e0705c;
+  --gba-xp-blue:#65d0ff;
+
+  /* Screen scale: one GBA pixel. Integer steps keep the borders crisp; the
+     world canvas keeps its own 240x160 scale, the UI simply reads at 2x. */
+  --gba-px:2px;
+  --gba-fs:calc(var(--gba-px) * 16);
+  --gba-line:calc(var(--gba-px) * 16);
+
+  /* Borders are eight source pixels thick, scaled by --gba-px * 2. */
+  --gba-edge:calc(var(--gba-px) * 8);
+  --gba-frame:url('/gba/frames/frame-04.png');
+  --gba-frame-sand:url('/gba/frames/frame-14.png');
+  --gba-frame-line:url('/gba/frames/frame-02.png');
+  --gba-frame-leaf:url('/gba/frames/frame-20.png');
+  --gba-frame-royal:url('/gba/frames/frame-03.png');
+  --gba-frame-floral:url('/gba/frames/frame-08.png');
+
+  --gba-fill:rgba(255,251,230,.88);
+  --gba-fill-deep:rgba(28,63,58,.92);
+  --gba-dither:repeating-conic-gradient(from 0deg,rgba(0,0,0,.055) 0% 25%,transparent 0% 50%);
+}
+
+/* --- texture and type --------------------------------------------------- */
+body,
+#game,
+#game button,
+#game input,
+#game select,
+#game h2,
+.console,
+.battle-copy,
+.battle-choices{font-family:'Kaldera GBA','Kaldera GBA Short',monospace!important}
+
+body{
+  background:#e9e2c9;
+  color:var(--gba-ink);
+  font-size:calc(var(--gba-px) * 8);
+  line-height:1;
+  -webkit-font-smoothing:none;
+  text-rendering:geometricPrecision;
+  font-synthesis:none;
+}
+
+#game,
+#entry,
+#passport{font-family:'Kaldera GBA',monospace;image-rendering:pixelated}
+
+/* Every GBA glyph gets the one-pixel shadow the games draw. */
+.gba-text,
+#game,#entry,#passport,#game button,#game input,#game select,
+.battle-copy,.battle-choices,.dialogue-board,.console{
+  text-shadow:calc(var(--gba-px) * .5) calc(var(--gba-px) * .5) 0 rgba(0,0,0,.10);
+}
+
+/* --- nine-slice windows ------------------------------------------------- */
+.gba-window{
+  position:relative;
+  border:0;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:var(--gba-fill)!important;
+  padding:var(--gba-edge);
+  color:var(--gba-ink);
+}
+.gba-window::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-style:solid;
+  border-width:var(--gba-edge);
+  border-color:transparent;
+  border-image:var(--gba-frame) 8 repeat;
+  image-rendering:pixelated;
+  pointer-events:none;
+}
+.gba-window::after{
+  content:"";
+  position:absolute;
+  inset:var(--gba-edge);
+  background:var(--gba-dither);
+  background-size:calc(var(--gba-px) * 2) calc(var(--gba-px) * 2);
+  pointer-events:none;
+  opacity:.7;
+}
+.gba-window--sand{--gba-frame:var(--gba-frame-sand)}
+.gba-window--line{--gba-frame:var(--gba-frame-line)}
+.gba-window--leaf{--gba-frame:var(--gba-frame-leaf)}
+.gba-window--royal{--gba-frame:var(--gba-frame-royal)}
+.gba-window--floral{--gba-frame:var(--gba-frame-floral)}
+.gba-window--dark{background:var(--gba-fill-deep)!important;color:var(--gba-paper)}
+
+/* Panels without a frame still read as GBA surfaces: hard edge, dither. */
+.gba-plate{
+  border:calc(var(--gba-px) * 2) solid var(--gba-outline);
+  background:var(--gba-fill);
+  box-shadow:inset 0 0 0 calc(var(--gba-px) * 2) var(--gba-shadow);
+  border-radius:0;
+}
+
+/* --- controls ----------------------------------------------------------- */
+#game button,
+.gba-button,
+#entry button,
+#passport button{
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 16);
+  line-height:1;
+  color:var(--gba-ink);
+  background:var(--gba-paper);
+  border:calc(var(--gba-px) * 2) solid var(--gba-outline);
+  border-radius:0;
+  box-shadow:inset calc(var(--gba-px) * 2) calc(var(--gba-px) * 2) 0 rgba(255,255,255,.65),
+             inset calc(var(--gba-px) * -2) calc(var(--gba-px) * -2) 0 rgba(56,56,56,.18);
+  padding:calc(var(--gba-px) * 6) calc(var(--gba-px) * 8);
+  min-height:calc(var(--gba-px) * 28);
+  image-rendering:pixelated;
+  transition:none;
+}
+#game button:hover,#game button:focus-visible,
+.gba-button:hover,.gba-button:focus-visible{
+  background:var(--gba-gold);
+  outline:calc(var(--gba-px) * 2) solid var(--gba-outline);
+  outline-offset:calc(var(--gba-px) * -4);
+}
+#game button:active,.gba-button:active{
+  box-shadow:inset calc(var(--gba-px) * 2) calc(var(--gba-px) * 2) 0 rgba(56,56,56,.28);
+  translate:0 calc(var(--gba-px) * 1);
+}
+#game button:disabled{opacity:.45;filter:grayscale(1)}
+
+/* Flat list rows with the â–¶ cursor â€” the only "selection" the GBA knows. */
+.gba-list{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.gba-list>button,.gba-list>li>button{
+  display:flex;align-items:center;gap:calc(var(--gba-px) * 6);
+  width:100%;text-align:left;
+  border:0;background:transparent;box-shadow:none;
+  min-height:calc(var(--gba-px) * 24);
+  padding:calc(var(--gba-px) * 3) calc(var(--gba-px) * 8) calc(var(--gba-px) * 3) calc(var(--gba-px) * 18);
+  position:relative;
+  color:var(--gba-ink);
+}
+.gba-list>button::before,.gba-list>li>button::before{
+  content:"";position:absolute;left:calc(var(--gba-px) * 4);top:50%;
+  width:calc(var(--gba-px) * 6);height:calc(var(--gba-px) * 9);
+  translate:0 -50%;
+  background:var(--gba-rust);
+  clip-path:polygon(0 0,100% 50%,0 100%);
+  opacity:0;
+  animation:gba-cursor-blink 1s steps(2,end) infinite;
+}
+.gba-list>button:focus-visible::before,
+.gba-list>button:hover::before,
+.gba-list>button.is-selected::before,
+.gba-list>li>button:focus-visible::before{opacity:1}
+@keyframes gba-cursor-blink{50%{opacity:.15}}
+
+/* --- bars --------------------------------------------------------------- */
+.gba-bar{
+  --gba-bar-color:var(--gba-hp-green);
+  position:relative;
+  height:calc(var(--gba-px) * 6);
+  background:#4b5a52;
+  border:calc(var(--gba-px) * 1) solid var(--gba-outline);
+  overflow:hidden;
+}
+.gba-bar>i{
+  display:block;height:100%;width:100%;
+  background:var(--gba-bar-color);
+  box-shadow:inset 0 calc(var(--gba-px) * 2) 0 rgba(255,255,255,.42);
+  transform-origin:left center;
+  transition:transform .28s steps(7,end);
+}
+.gba-bar[data-level="gold"]{--gba-bar-color:var(--gba-hp-gold)}
+.gba-bar[data-level="red"]{--gba-bar-color:var(--gba-hp-red)}
+
+.gba-chip{
+  display:inline-block;
+  font-size:calc(var(--gba-px) * 8);
+  line-height:1;
+  padding:calc(var(--gba-px) * 3) calc(var(--gba-px) * 5);
+  color:var(--gba-paper);
+  background:var(--gba-teal-deep);
+  border:calc(var(--gba-px) * 1) solid var(--gba-outline);
+  text-transform:uppercase;
+}
+
+/* --- the blinking "press start" / continue arrow ------------------------ */
+.gba-arrow{
+  display:inline-block;
+  width:calc(var(--gba-px) * 8);height:calc(var(--gba-px) * 8);
+  background:var(--gba-rust);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  animation:gba-bob .6s steps(2,end) infinite;
+}
+@keyframes gba-bob{50%{translate:0 calc(var(--gba-px) * 2)}}
+
+/* --- scrollbars --------------------------------------------------------- */
+#game *{scrollbar-width:thin;scrollbar-color:var(--gba-teal) transparent}
+#game ::-webkit-scrollbar{width:calc(var(--gba-px) * 6);height:calc(var(--gba-px) * 6)}
+#game ::-webkit-scrollbar-thumb{background:var(--gba-teal);border:calc(var(--gba-px)) solid var(--gba-paper)}
+#game ::-webkit-scrollbar-track{background:rgba(56,56,56,.15)}
+
+@media(prefers-reduced-motion:reduce){
+  .gba-list>button::before,.gba-arrow{animation:none}
+  .gba-bar>i{transition:none}
+}

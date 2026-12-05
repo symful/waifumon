@@ -1,85 +1,282 @@
-/* Game Boy Advance command layout. The battle field and command belt share one screen. */
-.dex-tools,.dex-pages{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.dex-tools input{min-width:0;flex:1}
-.dex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:5px;margin:8px 0}
-#game .dex-grid button{position:relative;display:grid;justify-items:center;align-content:start;text-align:center;min-width:0;padding:4px 3px;background:#f3ecd5;border:1px solid #9aab91;border-radius:3px;box-shadow:none;color:#254239}
-#game .dex-grid button.selected{background:#d7ead4;border:2px solid #267058;padding:3px 2px}
-.dex-grid strong{font:700 12px/1.2 Consolas,monospace;overflow-wrap:anywhere}
-.dex-grid small{font:11px Consolas,monospace;color:#516950}
-.dex-grid i{position:absolute;left:3px;top:2px;background:#285d50;color:white;min-width:1.3em;font-style:normal}
-.dex-grid img{height:46px;width:100%;object-fit:contain;image-rendering:pixelated}
-.dex-grid .unknown img{filter:brightness(0);opacity:.78}
-.dex-pages{justify-content:space-between}.dex-pages span{font-size:12px}
-.field-options form{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
-.field-options label{flex:1}.field-options select{max-width:100%}
-#game.in-battle .console:has([data-stage="preview"]){max-height:82%;height:min(80%,610px);overflow:auto}
-#game.in-battle #panel[data-stage="preview"]{height:100%;grid-template-columns:minmax(160px,.7fr) minmax(210px,1.3fr);align-items:stretch}
-#game [data-stage="preview"] .battle-copy{align-items:start;gap:8px}
-#game [data-stage="preview"] .battle-choices{display:block;overflow:auto;align-content:start}
-@media(max-width:600px){#game.in-battle #panel[data-stage="preview"]{display:flex;flex-direction:column}.dex-grid{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}}
-#battlefield{image-rendering:pixelated}
-#game.in-battle {--navy:#28324b;--ivory:#fffae6;--rim:#54566b;--command-h:22vh}
+/* ============================================================================
+   Battle screen — GBA command layout
+   ---------------------------------------------------------------------------
+   Layout copied from the GBA games (Pokémon Emerald / FireRed):
+     - opponent status box      top-left, thin cream plate
+     - player status box        above the command belt, cream plate with tail
+     - message window           bottom-left, window frame, text printed glyph
+                                by glyph
+     - command belt             bottom-right, 2x2 grid, ▶ cursor on the
+                                selected entry
+   Every plate is slightly see-through so the arena reads behind it, the way
+   Emerald's healthboxes blend over the battlefield.
+   ========================================================================== */
+
+#game.in-battle{
+  --navy:#26384a;
+  --ivory:#fffbe6;
+  --rim:#3a5a52;
+  --command-h:26vh;
+}
+
+/* --- command area ------------------------------------------------------- */
 #game.in-battle .location{display:none}
 #game.in-battle .overlay-top{justify-content:flex-end}
+#game.in-battle #start-menu,
+#game.in-battle #world-clock{display:none}
+
 #game.in-battle .console{
-  bottom:0;left:0;right:0;top:auto;width:100%;max-height:43%;min-height:18%;padding:5px;
-  border:4px solid #303345;border-radius:0;background:#bfa875;
-  box-shadow:inset 0 0 0 2px #f5d99a,0 -3px #383e4d;
+  inset:auto 0 0 0;
+  top:auto;
+  width:100%;
+  height:var(--command-h);
+  max-height:none;
+  min-height:0;
+  padding:calc(var(--gba-px) * 2);
+  display:grid;
+  grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
+  gap:calc(var(--gba-px) * 2);
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  overflow:visible;
+  z-index:5;
 }
-#game.in-battle #panel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:stretch;gap:4px;min-height:16vh}
-.battle-copy,.battle-choices{border:3px solid #444959;min-width:0}
-#game .battle-copy{display:flex;flex-direction:column;justify-content:center;padding:clamp(8px,2vmin,25px) clamp(12px,3vmin,42px);background:#285566;color:#fff9db;box-shadow:inset 0 0 0 3px #73979a}
-#game .battle-copy h2{color:#fff9db;text-shadow:2px 2px #263b50;font:700 clamp(17px,3.2vmin,36px)/1.22 Consolas,monospace;letter-spacing:-.045em;margin:3px 0}
-#game .battle-copy p,#game .battle-copy small,#game .battle-copy details{color:#f0ecce}
-#game .battle-copy small{font-size:clamp(9px,1.4vmin,14px);text-transform:uppercase;letter-spacing:.08em}
-#game .battle-copy p{font-size:clamp(12px,1.9vmin,19px);margin:2px 0}
-#game .battle-copy details{font-size:12px;max-height:8vh;overflow:auto}
-#game .battle-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(29px,1fr);align-content:center;gap:0;background:var(--ivory);box-shadow:inset 0 0 0 3px #ceceb3;padding:clamp(5px,1vmin,13px)}
-#game .battle-choices button{position:relative;text-align:left;border:0;border-radius:0;box-shadow:none;outline:0;background:transparent;color:#293646;padding:.25em .25em .25em 1.24em;font:700 clamp(14px,2.6vmin,29px)/1.15 Consolas,monospace;letter-spacing:-.045em}
-#game [data-stage="main"] .battle-choices button{text-transform:uppercase}
-#game .battle-choices button:focus,#game .battle-choices button:hover{background:#f3e9cf;color:#263248}
-#game .battle-choices button:focus:before,#game .battle-choices button:hover:before{content:"";position:absolute;left:.28em;top:calc(50% - .31em);width:.46em;height:.64em;background:#3e3b49;clip-path:polygon(0 0,40% 0,40% 18%,70% 18%,70% 34%,100% 34%,100% 66%,70% 66%,70% 82%,40% 82%,40% 100%,0 100%)}
-#game .battle-choices button:disabled{opacity:.38}
-#game #battlefield .health{position:absolute;z-index:2;width:clamp(136px,25vw,355px);padding:5px 14px;background:#fff9da;color:var(--navy);border:3px solid #3e4d4b;border-radius:0;box-shadow:inset 0 -3px #b8bba0,4px 4px #34404baa;line-height:1.08}
-#battlefield .health strong{font:700 clamp(13px,2.1vmin,23px) Consolas,monospace}
-#battlefield .enemy-hp{left:4%;top:calc(5% + var(--slot)*9%)}
-#battlefield .ally-hp{right:4%;bottom:calc(var(--command-h,19vh) + 1.5vh + var(--slot)*10vh)}
-#battlefield .hp-track{display:flex;align-items:center;margin-left:auto;width:82%;background:#495359;padding:1px 4px;gap:4px}
-#battlefield .hp-track b{color:#f9bb58;font:900 clamp(9px,1.4vmin,14px) Consolas,monospace}
-#battlefield .health progress{appearance:none;display:block;width:100%;height:clamp(5px,1vmin,10px);border:0;background:#333f44}
-#battlefield progress::-webkit-progress-bar{background:#333f44}
-#battlefield progress::-webkit-progress-value{background:#55c383;border-top:2px solid #8adca3}
-#battlefield progress[data-level="gold"]::-webkit-progress-value{background:#dcb858}
-#battlefield progress[data-level="red"]::-webkit-progress-value{background:#d86e60}
-#battlefield .health small{display:block;text-align:right;font:bold clamp(10px,1.6vmin,16px) Consolas,monospace}
-#battlefield .battle-trainer i{background-size:1100% 7600%}
-.trainer-portrait{background-size:880px 4864px}
-#game #panel[data-stage="fight"] .battle-choices{order:0}
-#game.in-battle .console:has(.short-roster){height:auto;max-height:62%}
-#game [data-stage="preview"] .short-roster .dex-pages,#game [data-stage="preview"] .short-roster .dex-tools{display:none}
-#game [data-stage="preview"] .dex-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
-#game [data-stage="preview"] .dex-grid button{background:#f2ecd3;border:1px solid #a3ad97;padding:5px;text-align:center}
-#game [data-stage="preview"] .dex-grid button.selected{border:2px solid #34735f;background:#d7ead4;padding:4px}
-#game [data-stage="preview"] .dex-grid img{height:60px}
-#game [data-stage="preview"] .short-roster .dex-grid{grid-template-columns:repeat(auto-fit,minmax(95px,170px));align-items:stretch;justify-content:center}
-#game #panel[data-stage="fight"] .battle-copy{order:1;background:#fff9df;color:#324353;box-shadow:inset 0 0 0 3px #c5c6ac}
-#game #panel[data-stage="fight"] .battle-copy h2,#game #panel[data-stage="fight"] .battle-copy p,#game #panel[data-stage="fight"] .battle-copy small,#game #panel[data-stage="fight"] .battle-copy details{color:#324353;text-shadow:none}
-#game.encounter-start:after{content:"";pointer-events:none;position:absolute;z-index:8;inset:0;background:repeating-linear-gradient(0deg,#263043 0 7px,#35384b 7px 14px);animation:encounter-iris .42s steps(12,end) forwards;transform-origin:center}
-@keyframes encounter-iris{from{clip-path:inset(50% 0)}to{clip-path:inset(0)}}
-@media(max-width:640px){#game.in-battle #panel{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:2px}#game .battle-copy{padding:7px 9px}#game .battle-choices{padding:4px}#game .battle-choices button{font-size:clamp(12px,3.5vw,17px)}#game .battle-copy h2{font-size:clamp(15px,4vw,20px)}#game #battlefield .health{width:39%;padding:3px 6px}}
-@media(prefers-reduced-motion:reduce){#game.encounter-start:after{animation:none;opacity:0}}
+#game.in-battle #panel{display:contents}
+#game.in-battle .console:has([data-stage="preview"]){
+  height:auto;
+  max-height:78%;
+  grid-template-columns:1fr;
+  overflow:auto;
+}
 
+/* Message window: frame 02 (the plain double-line GBA border). */
+#game .battle-copy{
+  --gba-frame:var(--gba-frame-line);
+  --gba-fill:rgba(255,251,230,.9);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  gap:calc(var(--gba-px) * 2);
+  padding:calc(var(--gba-edge) + var(--gba-px) * 3);
+  border:0;
+  background:var(--gba-fill);
+  color:var(--gba-ink);
+  box-shadow:inset 0 0 0 calc(var(--gba-px) * 2) rgba(255,255,255,.55);
+  min-width:0;
+  overflow:hidden;
+}
+#game .battle-copy::before{
+  content:"";
+  position:absolute;inset:0;
+  border-style:solid;
+  border-width:var(--gba-edge);
+  border-image:url('/gba/frames/frame-02.png') 8 repeat;
+  pointer-events:none;
+  image-rendering:pixelated;
+}
+#game .battle-copy::after{
+  content:"";
+  position:absolute;inset:var(--gba-edge);
+  background:repeating-conic-gradient(from 0deg,rgba(120,110,80,.06) 0% 25%,transparent 0% 50%);
+  background-size:calc(var(--gba-px) * 2) calc(var(--gba-px) * 2);
+  pointer-events:none;
+}
+#game .battle-copy h2{
+  position:relative;
+  margin:0;
+  color:var(--gba-ink);
+  font-size:calc(var(--gba-px) * 16);
+  line-height:1.1;
+  text-shadow:calc(var(--gba-px)) calc(var(--gba-px)) 0 rgba(216,216,216,.9);
+  letter-spacing:0;
+}
+#game .battle-copy small,
+#game .battle-copy p,
+#game .battle-copy details{
+  position:relative;
+  color:var(--gba-ink-soft);
+  font-size:calc(var(--gba-px) * 16);
+  line-height:1.35;
+  margin:0;
+}
+#game .battle-copy small{color:var(--gba-rust);text-transform:uppercase;letter-spacing:calc(var(--gba-px) * .5)}
+#game .battle-copy p{color:var(--gba-ink)}
+#game .battle-copy details{max-height:calc(var(--gba-px) * 44);overflow:auto;font-size:calc(var(--gba-px) * 8)}
+#game .battle-copy details summary{cursor:pointer;color:var(--gba-teal)}
+#game .battle-copy .gba-arrow{position:absolute;right:calc(var(--gba-edge) + var(--gba-px) * 4);bottom:calc(var(--gba-edge) + var(--gba-px) * 4)}
 
-#battlefield .battle-trainer i,.trainer-portrait{background-image:url('/art/kaldera/trainer-detail.png')}
-#battlefield .health em{float:right;font:700 clamp(9px,1.35vmin,14px) Consolas,monospace;color:#627163;text-transform:uppercase}
-#game #battlefield .health{border-radius:2px 12px 2px 12px;border-bottom-width:4px}
-#game #battlefield .ally-hp{border-radius:12px 2px 12px 2px}
-#battlefield .party-health{position:absolute;z-index:2;display:flex;flex-direction:column;gap:4px;width:clamp(136px,25vw,355px);pointer-events:none}
-#battlefield .opposing-party{top:5%;left:4%}
-#battlefield .allied-party{bottom:calc(var(--command-h,19vh) + 1vh);right:4%;flex-direction:column-reverse}
-#game #battlefield .party-health .health{position:static;width:100%}
-#game #battlefield .fighter.far{top:6%;bottom:auto}
-#game #battlefield .fighter.far.slot1{top:13%;bottom:auto}
-@media(max-height:480px){#game #battlefield .party-health .health{padding:1px 7px;border-width:2px}#battlefield .health strong{font-size:12px}#battlefield .health small{font-size:9px}#battlefield .hp-track b{font-size:8px}#battlefield .party-health{gap:3px}}
-@media(max-width:650px) and (orientation:portrait){#battlefield .party-health{width:40%}#battlefield .opposing-party{left:2%}#battlefield .allied-party{right:2%}#game #battlefield .fighter.far{top:13%}#game #battlefield .fighter.far.slot1{top:20%}}
-@media(max-width:650px) and (orientation:portrait){#battlefield .enemy-hp{left:2%}#battlefield .ally-hp{right:2%}#game .battle-copy small{font-size:10px}}
+/* Command belt: 2x2, no boxes, just rows and the ▶ cursor. */
+#game .battle-choices{
+  --gba-frame:var(--gba-frame);
+  position:relative;
+  display:grid;
+  grid-template-columns:1fr;
+  grid-auto-rows:minmax(0,1fr);
+  align-content:center;
+  gap:0;
+  padding:calc(var(--gba-edge)) calc(var(--gba-px) * 6);
+  background:rgba(255,251,230,.9);
+  border:0;
+  box-shadow:inset 0 0 0 calc(var(--gba-px) * 2) rgba(255,255,255,.5);
+  min-width:0;
+  overflow:hidden;
+}
+#game .battle-choices::before{
+  content:"";
+  position:absolute;inset:0;
+  border-style:solid;
+  border-width:var(--gba-edge);
+  border-image:url('/gba/frames/frame-04.png') 8 repeat;
+  pointer-events:none;
+  image-rendering:pixelated;
+}
+#game [data-stage="main"] .battle-choices{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr)}
+#game [data-stage="main"] .battle-choices button{
+  text-transform:uppercase;
+  font-size:calc(var(--gba-px) * 16);
+  letter-spacing:0;
+  padding-left:calc(var(--gba-px) * 18);
+  min-height:0;
+}
+#game .battle-choices button{
+  position:relative;
+  display:flex;
+  align-items:center;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:transparent;
+  color:var(--gba-ink);
+  font-size:calc(var(--gba-px) * 16);
+  line-height:1.15;
+  text-align:left;
+  padding:calc(var(--gba-px) * 3) calc(var(--gba-px) * 4) calc(var(--gba-px) * 3) calc(var(--gba-px) * 16);
+  text-shadow:none;
+  overflow:hidden;
+  white-space:normal;
+  min-height:0;
+}
+#game .battle-choices button::before{
+  content:"";
+  position:absolute;
+  left:calc(var(--gba-px) * 3);
+  top:50%;
+  width:calc(var(--gba-px) * 6);
+  height:calc(var(--gba-px) * 9);
+  translate:0 -50%;
+  background:var(--gba-rust);
+  clip-path:polygon(0 0,100% 50%,0 100%);
+  opacity:0;
+  animation:gba-cursor-blink 1s steps(2,end) infinite;
+}
+#game .battle-choices button:focus,
+#game .battle-choices button:hover{background:rgba(242,196,100,.35);color:var(--gba-ink)}
+#game .battle-choices button:focus::before,
+#game .battle-choices button:hover::before{opacity:1}
+#game .battle-choices button:disabled{opacity:.4}
+#game .battle-choices button[data-back]{color:var(--gba-teal)}
+#game .battle-choices .dex-grid button::before{display:none}
+
+/* --- status plates on the arena ----------------------------------------- */
+/* Emerald draws HP plates as flat cream plates with a two-line border; the
+   border comes from the game's own window frame set (frame 02), the fill is
+   slightly see-through so the arena reads behind the plate. */
+#battlefield{image-rendering:pixelated;overflow:hidden}
+#battlefield .gba-hpbox{
+  --gba-edge:calc(var(--gba-px) * 4);
+  position:relative;
+  width:100%;
+  padding:calc(var(--gba-edge) + var(--gba-px) * 1.5);
+  display:flex;
+  flex-direction:column;
+  gap:calc(var(--gba-px) * 2);
+  color:var(--gba-ink);
+  background:rgba(255,251,230,.87);
+  box-shadow:inset 0 0 0 calc(var(--gba-px) * 2) rgba(255,255,255,.55),
+             0 calc(var(--gba-px) * 2) 0 rgba(20,32,28,.26);
+  line-height:1.05;
+  min-height:calc(var(--gba-px) * 30);
+}
+#battlefield .gba-hpbox::before{
+  content:"";
+  position:absolute;inset:0;
+  border-style:solid;
+  border-width:var(--gba-edge);
+  border-image:url('/gba/frames/frame-02.png') 8 repeat;
+  pointer-events:none;
+  image-rendering:pixelated;
+}
+#battlefield .gba-hpbox-top{display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--gba-px) * 4)}
+#battlefield .gba-name{
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  color:var(--gba-ink);
+  text-shadow:calc(var(--gba-px)) calc(var(--gba-px)) 0 rgba(216,216,216,.85);
+  white-space:nowrap;
+  overflow:hidden;
+}
+#battlefield .gba-level{font-family:'Kaldera GBA',monospace;font-size:calc(var(--gba-px) * 8);color:var(--gba-ink-soft)}
+#battlefield .gba-hpbox-bar{display:flex;align-items:center;gap:calc(var(--gba-px) * 4)}
+#battlefield .gba-hpbox-bar>b{
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  color:var(--gba-gold);
+  text-shadow:calc(var(--gba-px)) 0 0 #7a5a20;
+}
+#battlefield .gba-hpbox .gba-bar{flex:1;height:calc(var(--gba-px) * 5)}
+#battlefield .gba-hp-num{
+  display:block;
+  text-align:right;
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  color:var(--gba-ink-soft);
+  font-variant-numeric:tabular-nums;
+}
+#battlefield .gba-hpbox .gba-chip{font-size:calc(var(--gba-px) * 8);padding:calc(var(--gba-px) * 1) calc(var(--gba-px) * 3)}
+
+/* Party columns hold the GBA plates. */
+#battlefield .party-health{
+  position:absolute;z-index:2;display:flex;flex-direction:column;gap:calc(var(--gba-px) * 4);
+  width:clamp(190px,34%,400px);pointer-events:none;
+}
+#battlefield .party-health .gba-hpbox{width:100%}
+#battlefield .opposing-party{left:3%;top:4%}
+#battlefield .allied-party{right:3%;bottom:calc(var(--command-h) + 2vh);flex-direction:column-reverse}
+/* GBA hit feedback: white palette flash + short step-back. */
+#battlefield .gba-hit-flash img{filter:brightness(0) invert(1) contrast(1.2);animation:none}
+#battlefield .fighter.faint{animation:gba-faint .5s steps(6,end) forwards}
+@keyframes gba-faint{
+  0%{opacity:1;translate:0 0}
+  60%{opacity:.55;translate:0 8%}
+  100%{opacity:0;translate:0 22%}
+}
+#battlefield .fighter.lunge{animation:gba-lunge .28s steps(3,end)}
+@keyframes gba-lunge{
+  0%{translate:0 0}
+  50%{translate:var(--lunge-x,6%) var(--lunge-y,-4%)}
+  100%{translate:0 0}
+}
+#battlefield .move-fx{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;image-rendering:pixelated}
+
+/* Screen shake is applied to the whole arena, like setCameraPanning on GBA. */
+#battlefield[data-shake]{transform:translate(var(--gba-shake-x,0),var(--gba-shake-y,0)) scale(1.012)}
+
+/* Waiting / preview / roster stages */
+#game .battle-choices .dex-grid{grid-template-columns:repeat(auto-fill,minmax(calc(var(--gba-px) * 46),1fr));gap:calc(var(--gba-px) * 3)}
+#game .battle-choices .dex-grid button{background:var(--gba-paper);border:calc(var(--gba-px)) solid var(--gba-outline)}
+#game .battle-choices .dex-grid button.selected{background:var(--gba-gold);border-width:calc(var(--gba-px) * 2)}
+#game #panel[data-stage="preview"] .battle-copy{grid-column:1/-1}
+#game #panel[data-stage="preview"] .battle-choices{grid-template-columns:repeat(auto-fill,minmax(calc(var(--gba-px) * 90),1fr))}
+
+@media(max-width:760px){
+  #game.in-battle{--command-h:30vh}
+  #game.in-battle .console{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+  #game .battle-copy h2{font-size:calc(var(--gba-px) * 16)}
+  #game .battle-choices button{font-size:calc(var(--gba-px) * 8)}
+  #battlefield .party-health{width:52%}
+  #battlefield .opposing-party{left:2%}
+  #battlefield .allied-party{right:2%}
+}

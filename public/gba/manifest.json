@@ -1,0 +1,769 @@
+{
+ "frames": [
+  {
+   "id": 2,
+   "file": "frames/frame-02.png",
+   "size": [
+    24,
+    24
+   ]
+  },
+  {
+   "id": 3,
+   "file": "frames/frame-03.png",
+   "size": [
+    24,
+    24
+   ]
+  },
+  {
+   "id": 4,
+   "file": "frames/frame-04.png",
+   "size": [
+    24,
+    24
+   ]
+  },
+  {
+   "id": 8,
+   "file": "frames/frame-08.png",
+   "size": [
+    24,
+    24
+   ]
+  },
+  {
+   "id": 9,
+   "file": "frames/frame-09.png",
+   "size": [
+    24,
+    24
+   ]
+  },
+  {
+   "id": 12,
+   "file": "frames/frame-12.png",
+   "size": [
+    24,
+    24
+   ]
+  },
+  {
+   "id": 14,
+   "file": "frames/frame-14.png",
+   "size": [
+    24,
+    24
+   ]
+  },
+  {
+   "id": 20,
+   "file": "frames/frame-20.png",
+   "size": [
+    24,
+    24
+   ]
+  }
+ ],
+ "battle": [
+  {
+   "file": "battle/healthbox-player.png",
+   "size": [
+    128,
+    64
+   ]
+  },
+  {
+   "file": "battle/healthbox-foe.png",
+   "size": [
+    128,
+    32
+   ]
+  },
+  {
+   "file": "battle/healthbox-player-double.png",
+   "size": [
+    128,
+    32
+   ]
+  },
+  {
+   "file": "battle/healthbox-foe-double.png",
+   "size": [
+    128,
+    32
+   ]
+  },
+  {
+   "file": "battle/hpbar.png",
+   "size": [
+    96,
+    8
+   ]
+  },
+  {
+   "file": "battle/hpbar-anim.png",
+   "size": [
+    144,
+    8
+   ]
+  },
+  {
+   "file": "battle/expbar.png",
+   "size": [
+    72,
+    8
+   ]
+  },
+  {
+   "file": "battle/status.png",
+   "size": [
+    24,
+    40
+   ]
+  },
+  {
+   "file": "battle/status2.png",
+   "size": [
+    24,
+    40
+   ]
+  },
+  {
+   "file": "battle/ball-display.png",
+   "size": [
+    32,
+    8
+   ]
+  },
+  {
+   "file": "battle/ball-status.png",
+   "size": [
+    128,
+    8
+   ]
+  },
+  {
+   "file": "battle/numbers1.png",
+   "size": [
+    88,
+    8
+   ]
+  },
+  {
+   "file": "battle/textbox.png",
+   "size": [
+    128,
+    128
+   ]
+  },
+  {
+   "file": "battle/misc.png",
+   "size": [
+    88,
+    8
+   ]
+  },
+  {
+   "file": "battle/shadow.png",
+   "size": [
+    32,
+    8
+   ]
+  }
+ ],
+ "anim": {
+  "impact": {
+   "file": "anim/impact.png",
+   "w": 32,
+   "h": 32,
+   "frames": 1,
+   "cell": 32
+  },
+  "impact_2": {
+   "file": "anim/impact_2.png",
+   "w": 32,
+   "h": 192,
+   "frames": 6,
+   "cell": 32
+  },
+  "impact_3": {
+   "file": "anim/impact_3.png",
+   "w": 32,
+   "h": 208,
+   "frames": 6,
+   "cell": 32
+  },
+  "circle_impact": {
+   "file": "anim/circle_impact.png",
+   "w": 8,
+   "h": 8,
+   "frames": 1,
+   "cell": 8
+  },
+  "punch_impact": {
+   "file": "anim/punch_impact.png",
+   "w": 32,
+   "h": 32,
+   "frames": 1,
+   "cell": 32
+  },
+  "slam_hit": {
+   "file": "anim/slam_hit.png",
+   "w": 32,
+   "h": 256,
+   "frames": 8,
+   "cell": 32
+  },
+  "slash": {
+   "file": "anim/slash.png",
+   "w": 32,
+   "h": 128,
+   "frames": 4,
+   "cell": 32
+  },
+  "claw_slash": {
+   "file": "anim/claw_slash.png",
+   "w": 32,
+   "h": 160,
+   "frames": 5,
+   "cell": 32
+  },
+  "claw_slash_2": {
+   "file": "anim/claw_slash_2.png",
+   "w": 32,
+   "h": 128,
+   "frames": 4,
+   "cell": 32
+  },
+  "cut": {
+   "file": "anim/cut.png",
+   "w": 32,
+   "h": 128,
+   "frames": 4,
+   "cell": 32
+  },
+  "swipe": {
+   "file": "anim/swipe.png",
+   "w": 32,
+   "h": 160,
+   "frames": 5,
+   "cell": 32
+  },
+  "fury_swipes": {
+   "file": "anim/fury_swipes.png",
+   "w": 32,
+   "h": 128,
+   "frames": 4,
+   "cell": 32
+  },
+  "scratch": {
+   "file": "anim/scratch.png",
+   "w": 32,
+   "h": 160,
+   "frames": 5,
+   "cell": 32
+  },
+  "fire": {
+   "file": "anim/fire.png",
+   "w": 32,
+   "h": 256,
+   "frames": 8,
+   "cell": 32
+  },
+  "small_ember": {
+   "file": "anim/small_ember.png",
+   "w": 32,
+   "h": 160,
+   "frames": 5,
+   "cell": 32
+  },
+  "fire_plume": {
+   "file": "anim/fire_plume.png",
+   "w": 32,
+   "h": 160,
+   "frames": 5,
+   "cell": 32
+  },
+  "spinning_fire": {
+   "file": "anim/spinning_fire.png",
+   "w": 32,
+   "h": 128,
+   "frames": 4,
+   "cell": 32
+  },
+  "blue_flames": {
+   "file": "anim/blue_flames.png",
+   "w": 32,
+   "h": 64,
+   "frames": 2,
+   "cell": 32
+  },
+  "wisp_fire": {
+   "file": "anim/wisp_fire.png",
+   "w": 32,
+   "h": 128,
+   "frames": 4,
+   "cell": 32
+  },
+  "water_column": {
+   "file": "anim/water_column.png",
+   "w": 16,
+   "h": 128,
+   "frames": 8,
+   "cell": 16
+  },
+  "bubble": {
+   "file": "anim/bubble.png",
+   "w": 16,
+   "h": 48,
+   "frames": 3,
+   "cell": 16
+  },
+  "small_bubbles": {
+   "file": "anim/small_bubbles.png",
+   "w": 16,
+   "h": 40,
+   "frames": 2,
+   "cell": 16
+  },
+  "splash": {
+   "file": "anim/splash.png",
+   "w": 64,
+   "h": 64,
+   "frames": 1,
+   "cell": 64
+  },
+  "water_droplet": {
+   "file": "anim/water_droplet.png",
+   "w": 32,
+   "h": 256,
+   "frames": 8,
+   "cell": 32
+  },
+  "water_impact": {
+   "file": "anim/water_impact.png",
+   "w": 32,
+   "h": 32,
+   "frames": 1,
+   "cell": 32
+  },
+  "bubble_burst": {
+   "file": "anim/bubble_burst.png",
+   "w": 16,
+   "h": 112,
+   "frames": 7,
+   "cell": 16
+  },
+  "leaf": {
+   "file": "anim/leaf.png",
+   "w": 16,
+   "h": 144,
+   "frames": 9,
+   "cell": 16
+  },
+  "petal": {
+   "file": "anim/petal.png",
+   "w": 16,
+   "h": 112,
+   "frames": 7,
+   "cell": 16
+  },
+  "razor_leaf": {
+   "file": "anim/razor_leaf.png",
+   "w": 32,
+   "h": 16,
+   "frames": 1,
+   "cell": 32
+  },
+  "seed": {
+   "file": "anim/seed.png",
+   "w": 16,
+   "h": 48,
+   "frames": 3,
+   "cell": 16
+  },
+  "sprout": {
+   "file": "anim/sprout.png",
+   "w": 32,
+   "h": 224,
+   "frames": 7,
+   "cell": 32
+  },
+  "vine": {
+   "file": "anim/vine.png",
+   "w": 32,
+   "h": 160,
+   "frames": 5,
+   "cell": 32
+  },
+  "rocks": {
+   "file": "anim/rocks.png",
+   "w": 32,
+   "h": 192,
+   "frames": 6,
+   "cell": 32
+  },
+  "flat_rock": {
+   "file": "anim/flat_rock.png",
+   "w": 16,
+   "h": 80,
+   "frames": 5,
+   "cell": 16
+  },
+  "dirt_mound": {
+   "file": "anim/dirt_mound.png",
+   "w": 32,
+   "h": 32,
+   "frames": 1,
+   "cell": 32
+  },
+  "mud_sand_0": {
+   "file": "anim/mud_sand_0.png",
+   "w": 8,
+   "h": 8,
+   "frames": 1,
+   "cell": 8
+  },
+  "bone": {
+   "file": "anim/bone.png",
+   "w": 32,
+   "h": 32,
+   "frames": 1,
+   "cell": 32
+  },
+  "spikes": {
+   "file": "anim/spikes.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "cell": 16
+  },
+  "electricity": {
+   "file": "anim/electricity.png",
+   "w": 32,
+   "h": 128,
+   "frames": 4,
+   "cell": 32
+  },
+  "lightning": {
+   "file": "anim/lightning.png",
+   "w": 32,
+   "h": 160,
+   "frames": 5,
+   "cell": 32
+  },
+  "shock_2": {
+   "file": "anim/shock_2.png",
+   "w": 32,
+   "h": 96,
+   "frames": 3,
+   "cell": 32
+  },
+  "shock_3": {
+   "file": "anim/shock_3.png",
+   "w": 32,
+   "h": 96,
+   "frames": 3,
+   "cell": 32
+  },
+  "spark_0": {
+   "file": "anim/spark_0.png",
+   "w": 8,
+   "h": 64,
+   "frames": 8,
+   "cell": 8
+  },
+  "spark_1": {
+   "file": "anim/spark_1.png",
+   "w": 16,
+   "h": 64,
+   "frames": 4,
+   "cell": 16
+  },
+  "spark_2": {
+   "file": "anim/spark_2.png",
+   "w": 16,
+   "h": 48,
+   "frames": 3,
+   "cell": 16
+  },
+  "pink_orb": {
+   "file": "anim/pink_orb.png",
+   "w": 8,
+   "h": 8,
+   "frames": 1,
+   "cell": 8
+  },
+  "orb": {
+   "file": "anim/orb.png",
+   "w": 16,
+   "h": 64,
+   "frames": 4,
+   "cell": 16
+  },
+  "gray_orb": {
+   "file": "anim/gray_orb.png",
+   "w": 8,
+   "h": 24,
+   "frames": 3,
+   "cell": 8
+  },
+  "red_orb": {
+   "file": "anim/red_orb.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "cell": 16
+  },
+  "glowy_red_orb": {
+   "file": "anim/glowy_red_orb.png",
+   "w": 8,
+   "h": 8,
+   "frames": 1,
+   "cell": 8
+  },
+  "sparkle_1": {
+   "file": "anim/sparkle_1.png",
+   "w": 32,
+   "h": 256,
+   "frames": 8,
+   "cell": 32
+  },
+  "sparkle_3": {
+   "file": "anim/sparkle_3.png",
+   "w": 16,
+   "h": 64,
+   "frames": 4,
+   "cell": 16
+  },
+  "sparkle_4": {
+   "file": "anim/sparkle_4.png",
+   "w": 32,
+   "h": 160,
+   "frames": 5,
+   "cell": 32
+  },
+  "sparkle_6": {
+   "file": "anim/sparkle_6.png",
+   "w": 16,
+   "h": 32,
+   "frames": 2,
+   "cell": 16
+  },
+  "yellow_star": {
+   "file": "anim/yellow_star.png",
+   "w": 32,
+   "h": 32,
+   "frames": 1,
+   "cell": 32
+  },
+  "blue_star": {
+   "file": "anim/blue_star.png",
+   "w": 32,
+   "h": 224,
+   "frames": 7,
+   "cell": 32
+  },
+  "gold_stars": {
+   "file": "anim/gold_stars.png",
+   "w": 16,
+   "h": 24,
+   "frames": 1,
+   "cell": 16
+  },
+  "gold_ring": {
+   "file": "anim/gold_ring.png",
+   "w": 16,
+   "h": 32,
+   "frames": 2,
+   "cell": 16
+  },
+  "ring": {
+   "file": "anim/ring.png",
+   "w": 16,
+   "h": 48,
+   "frames": 3,
+   "cell": 16
+  },
+  "rainbow_rings": {
+   "file": "anim/rainbow_rings.png",
+   "w": 8,
+   "h": 48,
+   "frames": 6,
+   "cell": 8
+  },
+  "shadow_ball": {
+   "file": "anim/shadow_ball.png",
+   "w": 32,
+   "h": 32,
+   "frames": 1,
+   "cell": 32
+  },
+  "black_smoke": {
+   "file": "anim/black_smoke.png",
+   "w": 32,
+   "h": 16,
+   "frames": 1,
+   "cell": 32
+  },
+  "smoke": {
+   "file": "anim/smoke.png",
+   "w": 16,
+   "h": 32,
+   "frames": 2,
+   "cell": 16
+  },
+  "void_lines": {
+   "file": "anim/void_lines.png",
+   "w": 64,
+   "h": 64,
+   "frames": 1,
+   "cell": 64
+  },
+  "purple_flame": {
+   "file": "anim/purple_flame.png",
+   "w": 16,
+   "h": 128,
+   "frames": 8,
+   "cell": 16
+  },
+  "ice_chunk": {
+   "file": "anim/ice_chunk.png",
+   "w": 32,
+   "h": 160,
+   "frames": 5,
+   "cell": 32
+  },
+  "icicle_spear": {
+   "file": "anim/icicle_spear.png",
+   "w": 32,
+   "h": 32,
+   "frames": 1,
+   "cell": 32
+  },
+  "ice_crystals_0": {
+   "file": "anim/ice_crystals_0.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "cell": 16
+  },
+  "ice_crystals_1": {
+   "file": "anim/ice_crystals_1.png",
+   "w": 8,
+   "h": 16,
+   "frames": 2,
+   "cell": 8
+  },
+  "snowball": {
+   "file": "anim/snowball.png",
+   "w": 8,
+   "h": 48,
+   "frames": 6,
+   "cell": 8
+  },
+  "hail": {
+   "file": "anim/hail.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "cell": 16
+  },
+  "poison_bubble": {
+   "file": "anim/poison_bubble.png",
+   "w": 16,
+   "h": 48,
+   "frames": 3,
+   "cell": 16
+  },
+  "toxic_bubble": {
+   "file": "anim/toxic_bubble.png",
+   "w": 16,
+   "h": 128,
+   "frames": 8,
+   "cell": 16
+  },
+  "poison_powder": {
+   "file": "anim/poison_powder.png",
+   "w": 8,
+   "h": 128,
+   "frames": 16,
+   "cell": 8
+  },
+  "purple_droplet": {
+   "file": "anim/purple_droplet.png",
+   "w": 16,
+   "h": 192,
+   "frames": 12,
+   "cell": 16
+  },
+  "air_slash": {
+   "file": "anim/air_slash.png",
+   "w": 16,
+   "h": 48,
+   "frames": 3,
+   "cell": 16
+  },
+  "whirlwind": {
+   "file": "anim/whirlwind.png",
+   "w": 64,
+   "h": 64,
+   "frames": 1,
+   "cell": 64
+  },
+  "gust": {
+   "file": "anim/gust.png",
+   "w": 32,
+   "h": 64,
+   "frames": 2,
+   "cell": 32
+  },
+  "hit": {
+   "file": "anim/hit.png",
+   "w": 32,
+   "h": 160,
+   "frames": 5,
+   "cell": 32
+  },
+  "explosion": {
+   "file": "anim/explosion.png",
+   "w": 32,
+   "h": 128,
+   "frames": 4,
+   "cell": 32
+  },
+  "explosion_4": {
+   "file": "anim/explosion_4.png",
+   "w": 32,
+   "h": 160,
+   "frames": 5,
+   "cell": 32
+  },
+  "torn_metal": {
+   "file": "anim/torn_metal.png",
+   "w": 128,
+   "h": 32,
+   "frames": 1,
+   "cell": 128
+  },
+  "music_notes": {
+   "file": "anim/music_notes.png",
+   "w": 16,
+   "h": 96,
+   "frames": 6,
+   "cell": 16
+  },
+  "confetti": {
+   "file": "anim/confetti.png",
+   "w": 8,
+   "h": 96,
+   "frames": 12,
+   "cell": 8
+  }
+ },
+ "fonts": [
+  "fonts/KalderaGBA-Regular.ttf",
+  "fonts/KalderaGBA-Short.ttf"
+ ]
+}

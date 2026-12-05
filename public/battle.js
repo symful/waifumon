@@ -8,7 +8,8 @@ function battleUniform(look){
  }));
  return uniforms.get(key);
 }
-import {animateMove} from './effects.js';
+import {animateMove} from './battle-anim.js';
+import {setBar, printText} from './gba/gba.js';
 import {speciesPicker} from './field-guide.js';
 import {cue,moveSound,stopBattleSounds} from './game-audio.js';
 const field = document.querySelector('#battlefield');
@@ -61,7 +62,7 @@ export function drawField(b,dex){
     for (const [slot,u] of team.entries()){
       const mon=dex[u.species];
       const item=document.createElement('div');
-      item.className=['fighter',side===b.side?'near':'far','slot'+slot,team.length===2?'double':'',u.hp?'':'out'].join(' ');
+      item.className=['fighter',side===b.side?'near':'far','slot'+slot,team.length===2?'double':'',u.hp?'':'out',u.hp?'':'faint'].join(' ');
       item.dataset.unit=side+'-'+slot;
       const img=new Image();
       const mega=megaArt[(u.form||'').toLowerCase().replace(/[^a-z0-9]/g,'')];
@@ -69,15 +70,22 @@ export function drawField(b,dex){
       img.alt=mon.name;
       const health=document.createElement('div');
       const friendly=side===b.side;
-      health.className='health '+(friendly?'ally-hp':'enemy-hp');
-      health.style.setProperty('--slot',slot);
-      const name=document.createElement('strong');name.textContent=u.form?.includes('Mega')?u.form:mon.name;
-      const bar=document.createElement('div');bar.className='hp-track';
-      const mark=document.createElement('b');mark.textContent='HP';
+      health.className=['gba-hpbox',friendly?'ally':'foe',team.length===2?'double':'',slot?'slot1':''].join(' ');
       const max=u.maxhp||mon.hp;
-      const hp=document.createElement('progress');hp.max=max;hp.value=u.hp;hp.setAttribute('aria-label','HP '+mon.name);
-      hp.dataset.level=u.hp/max>.5?'green':u.hp/max>.2?'gold':'red';bar.append(mark,hp);const type=document.createElement('em');type.textContent=u.status?u.status.toUpperCase():u.types?.map(t=>typeLabels[t]||t).join(' / ')||mon.element;health.append(name,type,bar);
-      if(friendly){const number=document.createElement('small');number.textContent=u.hp+' / '+max;health.append(number);}
+      const top=document.createElement('div');top.className='gba-hpbox-top';
+      const name=document.createElement('strong');name.className='gba-name';
+      name.textContent=(u.form?.includes('Mega')?u.form:mon.name).toUpperCase();
+      const lvl=document.createElement('span');lvl.className='gba-level';lvl.textContent='Lv'+(u.level||50);
+      top.append(name,lvl);
+      const barrow=document.createElement('div');barrow.className='gba-hpbox-bar';
+      const mark=document.createElement('b');mark.textContent='HP';
+      const bar=document.createElement('div');bar.className='gba-bar';bar.setAttribute('role','progressbar');
+      bar.setAttribute('aria-label','HP '+mon.name);
+      const fill=document.createElement('i');bar.append(fill);barrow.append(mark,bar);
+      health.append(top,barrow);
+      setBar(bar,u.hp,max);
+      if(friendly){const number=document.createElement('small');number.className='gba-hp-num';number.textContent=u.hp+' / '+max;health.append(number);}
+      if(u.status){const chip=document.createElement('span');chip.className='gba-chip';chip.textContent=u.status.toUpperCase();top.append(chip);}
       item.append(img);info.append(health);
       field.append(item);
     }
