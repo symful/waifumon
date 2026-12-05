@@ -134,7 +134,17 @@ function flashMon(el, frames = 8) {
   setTimeout(() => el.classList.remove('gba-hit-flash'), frames * FRAME_MS);
 }
 
+// One token per field, bumped by every call: a call whose sprites arrive after
+// the battlefield was rebuilt must not paint into the new turn.
+const runs = new WeakMap();
+
+/** Warm the sheet cache so the first move of a match does not wait online. */
+export function preloadAnimations() {
+  loadManifest().catch(() => {});
+}
+
 export function clearAnimations(field) {
+  runs.set(field, (runs.get(field) || 0) + 1);
   stopShake(field);
   field.querySelectorAll('.move-fx').forEach(canvas => canvas.remove());
 }
@@ -148,7 +158,12 @@ export function clearAnimations(field) {
  * @param {object} move       {type, category, power}
  */
 export async function animateMove(field, source, target, effect, move) {
+  const token = (runs.get(field) || 0) + 1;
+  runs.set(field, token);
   await loadManifest();
+  // Sprites arrive over the network; a battlefield that was rebuilt while they
+  // loaded belongs to another turn now.
+  if (runs.get(field) !== token || !field.isConnected || !field.contains(source) || !field.contains(target)) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const script = scriptFor(effect, move);
@@ -231,6 +246,7 @@ export async function animateMove(field, source, target, effect, move) {
     shots.push({ sheet: burst, t0: 18, t1: 30, from: to, to: to, at: true, scale: script.beam ? 1.4 : 1.5, blend: 'lighter', grow: 1 });
   }
 
+  if (runs.get(field) !== token) { canvas.remove(); return; }
   if (script.shake) shakeField(field, script.shake * 2, 10);
   if (script.flash && document.startViewTransition === undefined) {
     // Palette flash on the defender, the way GBA sets the mon's palette white.

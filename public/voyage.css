@@ -360,3 +360,8 @@
   .seat-track{transition:none!important}
   .pass-illustration,.scene-cover{animation:none}
 }
+
+/* Pemulihan aturan yang hilang saat konversi: tombol paspor dan model tampilan. */
+#passport .pass-next{display:block;margin-top:calc(var(--gba-px) * 4)}
+.look-models button{max-height:calc(var(--gba-px) * 36)}
+.cabin-name .pass-stamp{font-size:calc(var(--gba-px) * 8)}

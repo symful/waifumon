@@ -138,3 +138,9 @@
   #game #dialogue .dialogue-next::after{animation:none}
   .dialogue-portrait{transition:none}
 }
+
+/* Tinggi potret per karakter; hilang saat konversi dan membuat potret terpotong. */
+.dialogue-portrait[data-portrait="trainer-13"]{--portrait-height:100%}
+.dialogue-portrait[data-portrait="trainer-12"]{--portrait-height:97%}
+.dialogue-portrait[data-portrait="town-6"]{--portrait-height:79%}
+.dialogue-portrait[data-portrait="town-14"]{--portrait-height:73%}

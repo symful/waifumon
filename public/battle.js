@@ -8,7 +8,7 @@ function battleUniform(look){
  }));
  return uniforms.get(key);
 }
-import {animateMove} from './battle-anim.js';
+import {animateMove,clearAnimations,preloadAnimations} from './battle-anim.js';
 import {setBar, printText} from './gba/gba.js';
 import {speciesPicker} from './field-guide.js';
 import {cue,moveSound,stopBattleSounds} from './game-audio.js';
@@ -32,6 +32,7 @@ export function setMegaArt(forms){megaArt=forms;}
 export function clearField(){
   if(seen)stopBattleSounds();
   field.hidden = true;
+  clearAnimations(field);
   field.replaceChildren();
   animation++;
   clearTimers();
@@ -44,6 +45,10 @@ export function drawField(b,dex){
   seen=key;
   const cycle=++animation;
   clearTimers();
+  // Sheets arrive over the network; warm them now so the first move of the
+  // match does not spend its frames waiting on 84 image requests.
+  preloadAnimations();
+  clearAnimations(field);
   field.replaceChildren();
   const coaches=(b.avatars||[]).map((avatar,side)=>{
     if(avatar==null)return null;

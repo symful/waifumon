@@ -16,7 +16,11 @@
   --gba-unused-navy:#26384a;
   --ivory:#fffbe6;
   --rim:#3a5a52;
-  --command-h:26vh;
+  /* The command belt is a fixed GBA window, 60 screen pixels tall. It must never
+     be derived from the viewport: app.js mirrors the console height back into
+     this variable through a ResizeObserver, so a height that follows the screen
+     turns into a feedback loop (the panel that grew 180 -> 1308 px). */
+  --command-h:calc(var(--gba-px) * 84);
 }
 
 /* --- command area ------------------------------------------------------- */
@@ -29,27 +33,28 @@
   inset:auto 0 0 0;
   top:auto;
   width:100%;
-  height:var(--command-h);
-  max-height:none;
+  height:var(--command-h, calc(var(--gba-px) * 84));
+  max-height:var(--command-h, calc(var(--gba-px) * 84));
   min-height:0;
   padding:calc(var(--gba-px) * 2);
   display:grid;
-  grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr);
   gap:calc(var(--gba-px) * 2);
   background:transparent;
   border:0;
   border-radius:0;
   box-shadow:none;
-  overflow:visible;
+  overflow:hidden;
   z-index:5;
 }
-#game.in-battle #panel{display:contents}
-#game.in-battle .console:has([data-stage="preview"]){
-  height:auto;
-  max-height:78%;
-  grid-template-columns:1fr;
-  overflow:auto;
-}
+#game.in-battle .console::before{display:none;border-image:none;background:none}
+#game.in-battle #panel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:stretch;gap:calc(var(--gba-px) * 2);min-height:0}
+#game.in-battle .battle-copy,#game.in-battle .battle-choices{min-height:0;min-width:0}
+#game.in-battle .console:has([data-stage="preview"]){background:transparent;box-shadow:none;height:var(--command-h);max-height:var(--command-h)}
+#game.in-battle #panel[data-stage="preview"]{grid-template-columns:minmax(calc(var(--gba-px) * 80),.7fr) minmax(calc(var(--gba-px) * 105),1.3fr);align-items:stretch}
+#game [data-stage="preview"] .battle-copy{align-items:start;gap:calc(var(--gba-px) * 2)}
+#game [data-stage="preview"] .battle-choices{display:block;overflow:auto;align-content:start}
+#game.in-battle .console:has(.short-roster){height:var(--command-h);max-height:var(--command-h)}
 
 /* Message window: frame 02 (the plain double-line GBA border). */
 #game .battle-copy{
@@ -58,9 +63,9 @@
   position:relative;
   display:flex;
   flex-direction:column;
-  justify-content:flex-start;
-  gap:calc(var(--gba-px) * 2);
-  padding:calc(var(--gba-edge) + var(--gba-px) * 3);
+  justify-content:center;
+  gap:calc(var(--gba-px));
+  padding:calc(var(--gba-px) * 10);
   border:0;
   background:var(--gba-fill);
   color:var(--gba-ink);
@@ -82,6 +87,7 @@
   position:absolute;inset:var(--gba-edge);
   background:repeating-conic-gradient(from 0deg,rgba(120,110,80,.06) 0% 25%,transparent 0% 50%);
   background-size:calc(var(--gba-px) * 2) calc(var(--gba-px) * 2);
+  opacity:0;
   pointer-events:none;
 }
 #game .battle-copy h2{
@@ -129,7 +135,7 @@
   position:absolute;inset:0;
   border-style:solid;
   border-width:var(--gba-edge);
-  border-image:url('/gba/frames/frame-04.png') 8 repeat;
+  border-image:url('/gba/frames/frame-02.png') 8 repeat;
   pointer-events:none;
   image-rendering:pixelated;
 }
@@ -243,8 +249,18 @@
   width:clamp(190px,34%,400px);pointer-events:none;
 }
 #battlefield .party-health .gba-hpbox{width:100%}
+/* Medan pertarungan berhenti di atas bar perintah: bar itu pita tetap setinggi
+   --command-h, jadi petarung dan pelat nyawa dihitung dari medan yang sudah
+   dipendekkan, bukan dari layar penuh. */
+#game.in-battle #battlefield{inset:0 0 var(--command-h) 0;height:auto}
+#game.in-battle #battlefield .fighter{height:30%;max-height:calc(var(--gba-px) * 130)}
+#game.in-battle #battlefield .fighter img{max-height:100%;max-width:100%;object-fit:contain}
+#game.in-battle #battlefield .fighter.far{top:6%;bottom:auto;right:8%}
+#game.in-battle #battlefield .fighter.far.slot1{top:10%;bottom:auto;right:30%}
+#game.in-battle #battlefield .fighter.near{top:auto;bottom:2%;left:8%}
+#game.in-battle #battlefield .fighter.near.slot1{top:auto;bottom:6%;left:30%}
 #battlefield .opposing-party{left:3%;top:4%}
-#battlefield .allied-party{right:3%;bottom:calc(var(--command-h) + 2vh);flex-direction:column-reverse}
+#battlefield .allied-party{right:3%;bottom:4%;flex-direction:column-reverse}
 /* GBA hit feedback: white palette flash + short step-back. */
 #battlefield .gba-hit-flash img{filter:brightness(0) invert(1) contrast(1.2);animation:none}
 #battlefield .fighter.faint{animation:gba-faint .5s steps(6,end) forwards}
@@ -265,18 +281,179 @@
 #battlefield[data-shake]{transform:translate(var(--gba-shake-x,0),var(--gba-shake-y,0)) scale(1.012)}
 
 /* Waiting / preview / roster stages */
+/* The roster is a grid of cards. Without this the cards fall into normal block
+   flow: one full-width card per line, so the roster height grows without bound
+   (18 cards × ~75px ≈ 1.300px at 1366px wide) and pushes the battle window. */
+#game .dex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--gba-px) * 47),1fr));grid-auto-rows:max-content;gap:calc(var(--gba-px) * 3);margin:calc(var(--gba-px) * 4) 0}
+/* Card inside the cell: sprite over the number and the name, like the GBA
+   Pokédex list. Without it the cards inherit the command belt's flex row, so
+   the sprite overflows the card and the name breaks one glyph per line. */
+#game .dex-grid button{position:relative;display:grid;justify-items:center;align-content:start;gap:calc(var(--gba-px));text-align:center;min-width:0;padding:calc(var(--gba-px) * 2) calc(var(--gba-px))}
+/* Selection badge: an overlay on the card, so picking a partner does not add a
+   line of text to every chosen card and change the roster's row heights. */
+#game .dex-grid i{position:absolute;left:calc(var(--gba-px));top:calc(var(--gba-px));min-width:calc(var(--gba-px) * 11);font:normal calc(var(--gba-px) * 8)/1 'Kaldera GBA',monospace;text-align:center;background:var(--gba-teal);color:var(--gba-paper);border:calc(var(--gba-px)) solid var(--gba-outline)}
+#game .dex-grid img{width:100%;height:calc(var(--gba-px) * 23);max-height:calc(var(--gba-px) * 23);object-fit:contain;image-rendering:pixelated}
+#game [data-stage="preview"] .dex-grid img{height:calc(var(--gba-px) * 30);max-height:calc(var(--gba-px) * 30)}
+#game .battle-choices{max-height:100%;overflow:auto;overscroll-behavior:contain}
+#game .battle-copy{max-height:100%;overflow:hidden}
+#game .dex-grid strong{font-size:calc(var(--gba-px) * 8);line-height:1.2;overflow-wrap:anywhere}
+#game .dex-grid small{font-size:calc(var(--gba-px) * 8);color:var(--gba-outline)}
 #game .battle-choices .dex-grid{grid-template-columns:repeat(auto-fill,minmax(calc(var(--gba-px) * 46),1fr));gap:calc(var(--gba-px) * 3)}
 #game .battle-choices .dex-grid button{background:var(--gba-paper);border:calc(var(--gba-px)) solid var(--gba-outline)}
 #game .battle-choices .dex-grid button.selected{background:var(--gba-gold);border-width:calc(var(--gba-px) * 2)}
-#game #panel[data-stage="preview"] .battle-copy{grid-column:1/-1}
-#game #panel[data-stage="preview"] .battle-choices{grid-template-columns:repeat(auto-fill,minmax(calc(var(--gba-px) * 90),1fr))}
+#game [data-stage="preview"] .short-roster .dex-grid{grid-template-columns:repeat(auto-fit,minmax(calc(var(--gba-px) * 47),calc(var(--gba-px) * 85)));align-items:stretch;justify-content:center}
+#game [data-stage="preview"] .short-roster .dex-pages,#game [data-stage="preview"] .short-roster .dex-tools{display:none}
+#game .dex-tools,#game .dex-pages{display:flex;align-items:center;gap:calc(var(--gba-px) * 4);flex-wrap:wrap}
+#game .dex-tools input{min-width:0;flex:1}
+#game .dex-pages{justify-content:space-between}
+#game .dex-pages span{font-size:calc(var(--gba-px) * 8)}
+#game .dex-grid .unknown img{filter:brightness(0);opacity:.78}
+#game .dex-detail{display:grid;gap:calc(var(--gba-px) * 2);font-size:calc(var(--gba-px) * 8);line-height:1.35}
+
+/* Layar mulai pertarungan: tirai iris khas GBA. */
+#game.encounter-start:after{
+  content:"";pointer-events:none;position:absolute;z-index:8;inset:0;
+  background:repeating-linear-gradient(0deg,#263043 0 calc(var(--gba-px) * 3.5),#35384b calc(var(--gba-px) * 3.5) calc(var(--gba-px) * 7));
+  animation:encounter-iris .42s steps(12,end) forwards;transform-origin:center;
+}
+@keyframes encounter-iris{from{clip-path:inset(50% 0)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){#game.encounter-start:after{animation:none;opacity:0}}
 
 @media(max-width:760px){
-  #game.in-battle{--command-h:30vh}
-  #game.in-battle .console{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+  #game.in-battle .console{grid-template-columns:minmax(0,1fr)}
+  #game.in-battle #panel{grid-template-columns:minmax(0, 360px) minmax(0, 1fr)}
   #game .battle-copy h2{font-size:calc(var(--gba-px) * 16)}
   #game .battle-choices button{font-size:calc(var(--gba-px) * 8)}
   #battlefield .party-health{width:52%}
   #battlefield .opposing-party{left:2%}
   #battlefield .allied-party{right:2%}
+}
+
+/* --- Penutup: konsistensi bingkai dan tahap pemilihan tim --------------- */
+/* Latar arena tetap ada saat battlefield belum digambar, jadi tidak ada layar hitam. */
+#game.in-battle{background:var(--gba-paper)}
+/* Tahap pemilihan tim memakai lembar kertas penuh, bukan sabuk perintah. */
+#game.in-battle #panel[data-stage="preview"]{
+  position:fixed;left:0;right:0;bottom:0;z-index:6;
+  height:min(80%,610px);max-height:82%;
+  background:var(--gba-paper);
+  padding:calc(var(--gba-px) * 3);
+  overflow:auto;
+  box-shadow:inset 0 0 0 calc(var(--gba-px) * 2) var(--gba-outline);
+}
+/* Semua kotak battle memakai bingkai yang sama dan cukup tinggi agar irisan sudut tidak jadi garis. */
+#game.in-battle .battle-copy,
+#game.in-battle .battle-choices{
+  --gba-frame:var(--gba-frame-line);
+  min-height:calc(var(--gba-px) * 26);
+  border:0;
+}
+#game.in-battle .battle-copy::before,
+#game.in-battle .battle-choices::before{
+  border-style:solid;
+  border-width:calc(var(--gba-px) * 4);
+  border-image:url('/gba/frames/frame-02.png') 8 repeat;
+}
+
+/* Kotak pesan: beri jarak atas dan batasi lebarnya agar tidak melar penuh. */
+#game.in-battle .battle-copy{
+  padding-top:calc(var(--gba-px) * 14);
+  max-width:calc(var(--gba-px) * 260);
+  width:100%;
+  justify-self:start;
+}
+
+/* Kotak penanda pilihan: outline global terpotong `overflow:hidden` sehingga
+   tampil sebagai garis. Di dalam daftar jurus, penanda digambar dengan
+   box-shadow ke dalam agar utuh empat sisi. */
+#game .battle-choices button{overflow:visible}
+#game .battle-choices button:focus-visible,
+#game .battle-choices button:focus,
+#game .battle-choices button:hover{
+  outline:none;
+  box-shadow:inset 0 0 0 calc(var(--gba-px)) var(--gba-outline);
+}
+#game .battle-choices button:focus-visible::before,
+#game .battle-choices button:focus::before,
+#game .battle-choices button:hover::before{opacity:1}
+
+/* Lebar maksimum untuk kotak pesan dan kotak pilihan, lalu dipusatkan. */
+#game.in-battle #panel{
+  grid-template-columns:minmax(0, calc(var(--gba-px) * 260)) minmax(0, 1fr);
+  justify-content:start;
+  align-items:stretch;
+  padding-top:calc(var(--gba-px) * 5);
+}
+#game.in-battle #panel > .battle-copy,
+#game.in-battle #panel > .battle-choices{height:100%;align-self:stretch;margin:0}
+#game.in-battle .battle-copy{max-width:calc(var(--gba-px) * 260);width:100%}
+#game.in-battle .battle-choices{max-width:none;width:100%}
+
+/* Batas lebar kotak kiri, dipaksa di akhir berkas supaya tidak ada aturan lain
+   yang menimpanya. 520 px = 260 x --gba-px. */
+#game.in-battle .console{grid-template-columns:minmax(0,1fr)}
+#game.in-battle #panel{
+  grid-template-columns:minmax(0, 520px) minmax(0, 1fr) !important;
+  justify-content:start !important;
+}
+#game.in-battle #panel > .battle-copy{
+  max-width:520px !important;
+  width:520px !important;
+  box-sizing:border-box;
+}
+#game.in-battle #panel > .battle-choices{max-width:none !important;width:100% !important}
+
+/* Kotak KIRI dibatasi berdasarkan posisi, bukan nama kelas: anak pertama panel
+   selalu kotak kiri. Anak kedua mengisi sisa sampai sudut kanan. */
+#game.in-battle #panel{
+  grid-template-columns:minmax(0, 520px) minmax(0, 1fr) !important;
+  justify-content:start !important;
+}
+#game.in-battle #panel > *:first-child{
+  max-width:520px !important;
+  width:520px !important;
+  box-sizing:border-box;
+}
+#game.in-battle #panel > *:last-child{
+  max-width:none !important;
+  width:100% !important;
+  box-sizing:border-box;
+}
+
+/* Sabuk: kotak Giliran (kiri) mengambil SELURUH sisa lebar, kotak jurus (kanan)
+   hanya selebar isinya lalu menempel ke sudut kanan. */
+#game.in-battle .console{grid-template-columns:minmax(0,1fr) !important}
+#game.in-battle #panel{
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:stretch !important;
+  justify-content:flex-start !important;
+  gap:calc(var(--gba-px) * 2);
+  width:100% !important;
+  grid-template-columns:none !important;
+}
+#game.in-battle #panel > *:first-child{
+  flex:1 1 auto !important;
+  width:auto !important;
+  max-width:none !important;
+  min-width:0;
+  box-sizing:border-box;
+}
+#game.in-battle #panel > *:last-child{
+  flex:0 0 calc(var(--gba-px) * 200) !important;
+  width:calc(var(--gba-px) * 200) !important;
+  max-width:calc(var(--gba-px) * 200) !important;
+  min-width:0;
+  box-sizing:border-box;
+}
+
+/* Latar battle mengisi seluruh layar. Arena tetap punya ukuran sendiri supaya
+   posisi petarung dan pelat HP tidak bergeser. */
+
+/* Latar battle digambar mesin sebagai gambar pada #battlefield. Tanpa ini
+   gambar diulang tiga kali karena ukuran aslinya lebih kecil dari lapangan. */
+#game.in-battle #battlefield{
+  background-repeat:no-repeat !important;
+  background-size:cover !important;
+  background-position:center center !important;
 }

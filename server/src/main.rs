@@ -35,7 +35,7 @@ use tower_http::{services::ServeDir, timeout::TimeoutLayer};
 const SESSION_COOKIE: &str = "vector_valley_session";
 const SESSION_TTL: Duration = Duration::from_secs(8 * 60 * 60);
 const MAX_REQUEST_BODY: usize = 256 * 1024;
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
 const MIN_PASSWORD_CHARS: usize = 8;
 const MAX_USERNAME_CHARS: usize = 32;
 /// Hash Argon2id sungguhan untuk kata sandi sentinel. Login dengan nama yang

@@ -496,6 +496,9 @@ function render(){
   refreshAlbum=null;
   if(state.battle){
     mask=0;
+    // The belt takes its height from --command-h in battle.css, so a value
+    // measured off the belt must never stay behind as an inline override.
+    screen.style.removeProperty('--command-h');
     const origin=state.battle.area??(state.battle.kind==='pvp'?17:area);
     const backdrop=arenaStyle==='forge'?'/art/forge/arena.png':arenaStyle==='codex'?'/art/kaldera.png':battleBackdrop(origin,state.battle.id,world.data.areas[origin]);
     $('battlefield').style.backgroundImage='url("'+backdrop+'"), url("/art/kaldera.png")';
@@ -741,7 +744,16 @@ $('fullscreen').onclick=async()=>{
   catch{notice('Gunakan mode layar penuh peramban (F11).');}
 };
 document.addEventListener('fullscreenchange',()=>$('fullscreen').setAttribute('aria-label',document.fullscreenElement?'Keluar layar penuh':'Aktifkan layar penuh'));
-const menuObserver=new ResizeObserver(()=>screen.style.setProperty('--command-h',(menu.offsetHeight+12)+'px'));
+// --command-h is how tall the command belt is, so the near fighter can stand
+// above it. battle.css derives the belt's own height from the same variable, so
+// measuring the belt and writing the measurement back feeds its size into its
+// own size: every observation adds another 12px and the belt grows for as long
+// as it is on screen. While a battle is up the stylesheet owns the value.
+const menuObserver=new ResizeObserver(()=>{
+  if(state?.battle)return;
+  const wanted=(menu.offsetHeight+12)+'px';
+  if(screen.style.getPropertyValue('--command-h')!==wanted)screen.style.setProperty('--command-h',wanted);
+});
 menuObserver.observe(menu);
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(giftTarget!=null){releaseSpeakers();giftTarget=null;}bindings.cancel();tab=b.dataset.tab;mask=0;selected=[...state.profile.team];render();cue('select');});
 window.addEventListener('keydown',e=>{
@@ -776,8 +788,7 @@ window.addEventListener('keydown',e=>{
       e.preventDefault();if(!e.repeat)(items[index]||items[0]).click();
     }else if(directions[action]){
       e.preventDefault();const delta=['down','right'].includes(action)?1:-1;
-      const step=state.battle&&['up','down'].includes(action)&&items.length>=4?2:1;
-      items[(index+delta*step+items.length)%items.length].focus();
+      items[(index+delta+items.length)%items.length].focus();
     }
     return;
   }
