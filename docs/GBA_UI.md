@@ -9,6 +9,7 @@ tanpa merusak kisi piksel.
 ```
 public/gba/
   gba.css          sistem desain: palet, jendela sembilan-potong, daftar, bar
+  gba-pages.css    tata halaman luar permainan (trainer, audio, compare, peta)
   gba.js           pencetak huruf, kursor ▶, pengatur bar, penggambar strip
   frames/          8 bingkai text_window dari pokeemerald
   fonts/           KalderaGBA-Regular.ttf, KalderaGBA-Short.ttf
@@ -52,7 +53,10 @@ digambar **di dalam** kotak elemen.
 
 `latin_normal.png` adalah atlas 16×16 sel berukuran 16 px. Setiap byte dari
 `charmap.txt` menunjuk satu sel. Huruf dibangun menjadi TTF oleh
-`_incoming/build_font.py`:
+`_incoming/build_font.py`, skrip yang berada **di luar repo** dan tidak ikut
+di-commit. Yang tersimpan di repo hanya hasilnya (`public/gba/fonts/*.ttf`) dan
+`public/gba/manifest.json`; jangan menuliskan skrip itu sebagai berkas proyek.
+Aturan bangun yang dipakai skrip tersebut:
 
 - `unitsPerEm = 16`, satu piksel sel = satu unit;
 - garis dasar dideteksi otomatis (12 untuk normal, 11 untuk short);
@@ -90,7 +94,36 @@ menambah serangan cukup dengan menambah baris tabel.
 - `setBar(bar, value, max)` mengatur `transform:scaleX()` dan kelas warna pada
   ambang 50% dan 20%.
 
+## Halaman luar
+
+Halaman di luar `index.html` memakai dua lembar, bukan satu. Urutan pemuatan
+penting karena `gba-pages.css` membaca token dari `gba.css`.
+
+```html
+<link rel="stylesheet" href="/gba/gba.css">
+<link rel="stylesheet" href="/gba/gba-pages.css">
+```
+
+| Halaman | Isi | Lembar |
+| --- | --- | --- |
+| `public/index.html` | permainan | `gba.css` saja |
+| `public/trainer.html` | galeri sprite dan gerak | `gba.css` + `gba-pages.css` |
+| `public/audio.html` | ruang dengar | `gba.css` + `gba-pages.css` |
+| `public/compare.html` | perbandingan visual | `gba.css` + `gba-pages.css` |
+| `public/peta.html` | atlas kawasan | `gba.css` + `gba-pages.css` |
+| `public/gba-preview.html` | ruang uji manual | `gba.css` + lembar permainan lain |
+
+`gba-pages.css` mengatur badan halaman, kepala papan tinta, kartu, tabel, dan
+tombol untuk halaman luar. Jangan memuatnya di `index.html` dan jangan menyalin
+aturannya ke `<style>` per halaman. `gba-preview.html` bukan halaman rilis:
+`public/` adalah akar `ServeDir` di `server/src/main.rs`, jadi berkas itu ikut
+tersaji bila tidak dihapus sebelum rilis.
+
 ## Menambah aset baru
+
+Skrip penyusun aset `_incoming/stage_gba.py` berada **di luar repo** dan tidak
+ikut di-commit. Bila skrip itu tersedia di workspace kerja, jalankan dari akar
+workspace:
 
 ```powershell
 python _incoming/stage_gba.py
@@ -98,4 +131,23 @@ python _incoming/stage_gba.py
 
 Skrip mengunduh dari `pret/pokeemerald`, membuat latar hitam menjadi
 transparan, menulis ulang `public/gba/manifest.json`, dan melaporkan aset yang
-404. Strip animasi selalu vertikal: `cell = lebar`, `frames = tinggi / lebar`.
+404. Bila skrip tidak tersedia, tambahkan berkas ke `frames/`, `battle/`, atau
+`anim/` lalu tulis entri `manifest.json` dengan tangan; jumlah bingkai strip
+dihitung dari berkas (`frames = tinggi / lebar`), bukan dari angka hafalan.
+
+## Cara memverifikasi dengan server hidup
+
+1. Bangun modul WASM bila `public/pkg/` kosong (folder itu `.gitignore`):
+   `cd game_wasm && wasm-pack build --target web --out-dir ../public/pkg`.
+2. Jalankan server dari `server/`: `cargo run --locked`. Port bawaan
+   `0.0.0.0:3000` (variabel `VALLEY_BIND`); set `VALLEY_BIND=127.0.0.1:3000`
+   bila ingin loopback saja.
+3. Buka `http://127.0.0.1:3000/gba-preview.html`. Periksa jendela sembilan-potong,
+   pelat HP, percakapan yang dicetak per huruf, dan satu serangan di kanvas
+   240×160.
+4. Buka DevTools → Network, muat ulang. Tidak boleh ada 404 untuk
+   `/gba/manifest.json`, `/gba/frames/*`, `/gba/fonts/*.ttf`, `/gba/anim/*`, atau
+   `/gba/battle/*`.
+5. Buka `http://127.0.0.1:3000/trainer.html` dan `audio.html` untuk memastikan
+   `gba-pages.css` termuat setelah `gba.css`.
+6. Hapus atau blokir `gba-preview.html` sebelum menyalin `public/` ke `deploy/`.

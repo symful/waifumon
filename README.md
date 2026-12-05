@@ -4,10 +4,11 @@ RPG Pokémon bergilir untuk praktikum aljabar linear. Pemain mulai sebagai train
 
 ### Bermain di Windows
 
-Dari akar proyek, jalankan perintah berikut setelah memasang Rust, wasm-pack dan Node.js 22 atau lebih baru. Node menjalankan simulator di server.
+Dari akar proyek, jalankan perintah berikut setelah memasang Rust (`cargo` dan `rustc`), target `wasm32-unknown-unknown`, `wasm-pack`, dan **Node.js 18 atau lebih baru**. Node dipanggil di dua tempat: `server/build.rs` menyusun `journeys.json` dan `habitats.json` saat kompilasi, dan `server/src/simulation.rs` menjalankan `server/simulator/bridge.cjs` saat battle. `server/simulator/package.json` mensyaratkan `node >= 18`.
 
 ```powershell
 npm ci --prefix server/simulator --omit=optional --ignore-scripts
+rustup target add wasm32-unknown-unknown
 cd game_wasm
 cargo test
 wasm-pack build --target web --out-dir ../public/pkg
@@ -15,7 +16,9 @@ cd ../server
 cargo run --locked
 ```
 
-Buka [game lokal](http://localhost:3000), tekan layar judul, lalu pilih **Masuk** untuk akun lama atau **Daftar** untuk membuat akun. Gunakan panah atau WASD untuk berjalan, Shift sekali untuk mengganti mode jalan atau lari, dan E untuk memasuki gedung atau memakai konter. Melintasi gerbang jalan akan memindahkan pemain ke kawasan tetangga. Tekan **M** untuk membuka peta, lalu pilih kawasan untuk teleport. Tekan **M** lagi untuk menutupnya. Tombol **Simpan ke SQLite** mencatat posisi serta statistik. Perjalanan antarlokasi dan perubahan inventaris, karakter serta pertandingan tersimpan otomatis.
+`public/pkg/` masuk `.gitignore`, jadi klon bersih belum punya `pkg/game_wasm.js` maupun `pkg/game_wasm_bg.wasm`. `public/app.js` mengimpor modul itu tepat setelah login; tanpa langkah `wasm-pack` di atas, permainan berhenti di layar masuk. Bila `rustup target list --installed` belum memuat `wasm32-unknown-unknown` atau `wasm-pack --version` gagal, pasang keduanya lebih dulu.
+
+Buka [game lokal](http://localhost:3000) — port bawaan `VALLEY_BIND` adalah `0.0.0.0:3000`, ditetapkan di `server/src/main.rs` — tekan layar judul, lalu pilih **Masuk** untuk akun lama atau **Daftar** untuk membuat akun. Gunakan panah atau WASD untuk berjalan, Shift sekali untuk mengganti mode jalan atau lari, dan E untuk memasuki gedung atau memakai konter. Melintasi gerbang jalan akan memindahkan pemain ke kawasan tetangga. Tekan **M** untuk membuka peta, lalu pilih kawasan untuk teleport. Tekan **M** lagi untuk menutupnya. Tombol **Simpan ke SQLite** mencatat posisi serta statistik. Perjalanan antarlokasi dan perubahan inventaris, karakter serta pertandingan tersimpan otomatis.
 
 Empat belas kawasan luar terhubung ke Pusat Kota Kaldera. Kamera mengikuti pemain melalui pantai, lereng, tanah gersang, kebun dan telaga air terjun. Temukan Butik Pita di Kampung Tenun, Kios Kenanga di Pasar Bunga dan Balai Liga di Distrik Liga. Pintu Gua Prisma berada di Hutan Rimbun. [Denah dan konsep lokasi](docs/PETA_KALDERA.md) · [Atlas interaktif](http://localhost:3000/peta.html).
 
@@ -47,11 +50,22 @@ Aruna, Kirana, Laras, Ratih dan Maira sudah mendapat persetujuan desain. Lima tr
 
 Aset desa ForgeGUI dipadukan dengan tekstur bioma, enam belas rumah pribadi, interior layanan dan sprite baru yang dibuat dengan ImageGen. Latar battle mengikuti lokasi awal pertarungan. Setiap kawasan memiliki beberapa komposisi, dan setiap lantai Gua Prisma memiliki seri arena sendiri. Kedua peserta PvP melihat arena Balai Liga yang sama. [Pratinjau latar battle](docs/arena-kaldera.jpg). Tautan `?visual=forge` dan `?visual=codex` memilih latar battle tertentu. Perbandingan aset desa awal serta kedua arena tersedia di [galeri visual](http://localhost:3000/compare.html).
 
+### Antarmuka GBA
+
+Layar permainan memakai aset `pret/pokeemerald` yang disalin ke `public/gba/`: 8 bingkai jendela sembilan-potong (`frames/`), 15 panel battle (`battle/`), 84 strip animasi serangan (`anim/`), dan 2 huruf bitmap TTF (`fonts/`). Lembar `public/gba/gba.css` menyediakan palet, bingkai, dan komponen; `public/gba/gba.js` menyediakan `printText`, `gbaCursor`, `setBar`, dan `drawStrip`. Halaman di luar permainan (`trainer.html`, `audio.html`, `compare.html`, `peta.html`) menambah `public/gba/gba-pages.css`. Rincian aturan dan cara menambah aset ada di [catatan teknis GBA](docs/GBA_UI.md); peta lapis kode ada di [arsitektur](docs/ARSITEKTUR.md). `public/gba-preview.html` adalah ruang uji manual, bukan halaman rilis.
+
 ### Menjalankan pada VPS Linux
 
-Game publik tersedia di [WaifuMon: Rival Kaldera](https://waifumon.kataakhtarnamatimnyaapayah.my.id/). Di VPS Debian, layanan `waifumon` menjalankan rilis dari `/opt/waifumon/current` dan menyimpan akun serta progres di `/var/lib/waifumon/game.db`. Proses game memakai port loopback 8131. Caddy mengelola HTTPS untuk subdomain ini. Konfigurasi yang digunakan tersedia di [unit systemd](deploy/waifumon.service) dan [konfigurasi situs Caddy](deploy/waifumon.caddy).
+Game publik tersedia di [WaifuMon: Rival Kaldera](https://waifumon.kataakhtarnamatimnyaapayah.my.id/). Di VPS Debian, layanan `waifumon` menjalankan rilis dari `/opt/waifumon/current` dan menyimpan akun serta progres di `/var/lib/waifumon/game.db`. Proses game memakai port loopback 8131 (`VALLEY_BIND=127.0.0.1:8131`, [unit systemd](deploy/waifumon.service) baris 10), berbeda dari port lokal bawaan 3000. Caddy mengelola HTTPS untuk subdomain ini. Konfigurasi yang digunakan tersedia di [unit systemd](deploy/waifumon.service) dan [konfigurasi situs Caddy](deploy/waifumon.caddy).
 
 Pasang dependensi simulator dan bangun WASM seperti di atas, lalu jalankan `cargo build --release --locked` dari direktori `server`. Sertakan direktori `public` dan `server/simulator` dalam struktur yang sama di VPS. Untuk menjalankan biner dari direktori lain, tetapkan `VALLEY_PUBLIC` ke jalur absolut folder `public`, `VALLEY_SIMULATOR` ke jalur absolut `server/simulator/bridge.cjs` dan `VALLEY_DATABASE` ke berkas SQLite pada penyimpanan persisten. Gunakan `VALLEY_BIND=127.0.0.1:3000` jika reverse proxy HTTPS berada di mesin yang sama. Semua peserta menggunakan alamat server yang sama melalui browser Windows.
+
+Unit systemd mengeksekusi `/opt/waifumon/current/bin/waifumon` (`deploy/waifumon.service:10`), sedangkan `server/Cargo.toml` menamai paket dan biner `server`. Samakan nama lewat langkah penyalinan berikut; jangan mengubah unit di repo.
+
+```bash
+cargo build --release --locked
+install -m 755 target/release/server /opt/waifumon/current/bin/waifumon
+```
 
 Sprite Pokémon berasal dari koleksi PokéAPI dan Pokémon Showdown. [Atribusi dan sumber per koleksi](docs/VALIDASI_POKEDEX.md). Latar arena dan lembar konsep dibuat dengan ImageGen. Mesin Rust menggambar bagian dunia yang terlihat kamera, riak arus, kegiatan trainer serta tanda perjumpaan ke framebuffer yang mengikuti ukuran layar.
 
@@ -69,7 +83,7 @@ Mahasiswa bertugas mengimplementasikan fondasi matematika **Bab 3: Ruang Vektor 
 | **Media** | Luring atau daring (pengembangan lokal dengan Cargo dan `rust-analyzer`) |
 | **Program Studi / Jurusan** | Sarjana Terapan (D4) Teknik Informatika - Teknik Komputer & Informatika |
 | **Penyusun** | Muhammad Rizqi Sholahuddin |
-| **Repositori Starter (GitHub)** | **[`kyeiki/25ti2103-alin`](https://github.com/kyeiki/25ti2103-alin.git)** (branch `main`) |
+| **Repositori Proyek** | **`WaifuMon-Rival-Kaldera`** (branch `main`; kode Kaldera, bukan starter kelas `kyeiki/25ti2103-alin`) |
 | **Pengumpulan & Penilaian** | **Microsoft Teams (Assignments - LMS Kampus)** |
 
 ---
@@ -92,35 +106,43 @@ Pasang perangkat lunak berikut sebelum mulai. Petunjuk untuk Windows, macOS, dan
    ```bash
    cargo install wasm-pack
    ```
-5. **Git:** Unduh di [git-scm.com/downloads](https://git-scm.com/downloads) untuk `git clone https://github.com/kyeiki/25ti2103-alin.git` (pengumpulan tugas & penilaian dilakukan melalui **Microsoft Teams**, bukan GitHub Classroom).
-6. **Peramban modern** (Chrome, Edge, Firefox, atau Safari) dan **koneksi internet saat kompilasi pertama** agar crate Rust dan `wasm-opt` dapat diunduh secara otomatis.
+5. **Node.js 18 atau lebih baru:** Unduh di [nodejs.org](https://nodejs.org/). Wajib karena `server/build.rs` memanggil `node journeys.mjs` dan `node habitats.mjs`, dan `server/src/simulation.rs` menjalankan `server/simulator/bridge.cjs` untuk Pokémon Showdown. Setelah Node terpasang, jalankan `npm ci --prefix server/simulator --omit=optional --ignore-scripts`.
+6. **Git:** Unduh di [git-scm.com/downloads](https://git-scm.com/downloads) untuk mengkloning repositori proyek Kaldera. Jangan memakai starter kelas `kyeiki/25ti2103-alin`; starter itu tidak memuat `deploy/`, `scripts/`, `tests/`, maupun `public/gba/`.
+7. **Peramban modern** (Chrome, Edge, Firefox, atau Safari) dan **koneksi internet saat kompilasi pertama** agar crate Rust dan `wasm-opt` dapat diunduh secara otomatis.
 
 ### Disarankan / Opsional
 - **Visual Studio Code** ([code.visualstudio.com](https://code.visualstudio.com/)) + ekstensi **`rust-analyzer`** (untuk pelengkapan otomatis dan pemeriksaan kesalahan pada kode Rust).
 - **DB Browser for SQLite** ([sqlitebrowser.org/dl](https://sqlitebrowser.org/dl/)) atau ekstensi **SQLite Viewer** di VS Code untuk memeriksa isi berkas `server/game.db`.
-- SQLite dikompilasi bersama server melalui fitur `bundled` di `server/Cargo.toml`. Simulator battle Rival Kaldera berjalan di Node.js.
+- SQLite dikompilasi bersama server melalui fitur `bundled` di `server/Cargo.toml`. Simulator battle Rival Kaldera berjalan di Node.js 18+ (butir 5 di atas).
 
 ---
 
 ## 2. Struktur Proyek
 
 ```text
-25ti2103-alin/
-├── migrations/
-│   └── 01_init.sql           # Skema SQLite awal (buat 02_xxx.sql untuk pembaruan)
-├── game_wasm/
+WaifuMon-Rival-Kaldera/
+├── deploy/                  unit systemd dan situs Caddy
+├── game_wasm/               crate Rust -> WASM (engine 240x160, linalg)
 │   ├── Cargo.toml
 │   └── src/
-│       ├── linalg.rs         # [AREA KERJA UTAMA] Implementasi dan uji unit Bab 3
-│       └── lib.rs            # Engine GBA 240x160 (boleh dimodifikasi untuk tantangan)
-├── server/
-│   ├── Cargo.toml
-│   └── src/
-│       └── main.rs           # Backend Axum + koneksi SQLite (game.db)
-├── public/
-│   └── index.html            # Tampilan GBA responsif (Laptop & HP)
+│       ├── linalg.rs        # [AREA KERJA UTAMA] Implementasi dan uji unit Bab 3
+│       └── lib.rs           # Engine GBA 240x160 (boleh dimodifikasi untuk tantangan)
+├── migrations/              01_init.sql, 02_add_stats.sql, 03_seen.sql
+├── public/                  klien statis yang disajikan ServeDir
+│   ├── app.js               # loop permainan di peramban
+│   ├── world.json           # peta, NPC, jadwal
+│   ├── gba/                 # gba.css, gba-pages.css, gba.js, frames/, battle/, anim/, fonts/, manifest.json
+│   └── pkg/                 # hasil wasm-pack (masuk .gitignore)
+├── scripts/                 pokemon_catalog.py, mega_sprites.py, audio/
+├── server/                  Axum + SQLite
+│   ├── build.rs             # memanggil node untuk journeys.json dan habitats.json
+│   ├── simulator/           bridge.cjs (Showdown) + package.json (node >= 18)
+│   └── src/                 main.rs, expedition.rs, arena.rs, simulation.rs, world_time.rs, voyage.rs, field_input.rs
+├── tests/                   uji node --test (*.test.mjs)
 └── docs/
     ├── PANDUAN_INSTALASI.md           # Panduan instalasi (Windows, macOS, Linux)
+    ├── GBA_UI.md                      # Catatan teknis antarmuka GBA
+    ├── ARSITEKTUR.md                  # Peta lapis klien, server, simulator
     └── JOBSHEET_BAB3_VECTOR_VALLEY.docx  # Lembar kerja mahasiswa (kode, tangkapan layar, dan analisis)
 ```
 
@@ -128,16 +150,20 @@ Pasang perangkat lunak berikut sebelum mulai. Petunjuk untuk Windows, macOS, dan
 
 ## 3. Alur Kerja & Cara Menjalankan
 
-### Langkah 0: Klon Starter Kit dari GitHub
+### Langkah 0: Klon repositori proyek
+
+Klon repositori proyek Kaldera dari alamat yang diberikan pengelola kelas, lalu masuk ke akar proyek — folder yang memuat `server/`, `game_wasm/`, `public/`, `deploy/`, `scripts/`, dan `tests/`.
 
 ```bash
-git clone https://github.com/kyeiki/25ti2103-alin.git
-cd 25ti2103-alin
+git clone <URL repositori proyek>
+cd WaifuMon-Rival-Kaldera
 ```
+
+Jangan memakai `https://github.com/kyeiki/25ti2103-alin.git`; itu starter tugas, bukan kode Kaldera.
 
 ### Langkah 1: Implementasikan dan Uji Fungsi Vektor (`cargo test`)
 
-Buka `game_wasm/src/linalg.rs` dan lengkapi seluruh fungsi bertanda `todo!()`. Jalankan perintah berikut untuk menguji implementasimu.
+Buka `game_wasm/src/linalg.rs`. Di repo ini keenam fungsi sudah terisi dan tidak ada `todo!()` tersisa, jadi langkah ini hanya menjalankan uji unitnya. Jalankan perintah berikut untuk menguji implementasimu.
 
 ```bash
 cd game_wasm
@@ -167,9 +193,32 @@ Buka **`http://localhost:3000`** di peramban laptop. Untuk mencoba tombol arah v
 
 Isi nama pengguna dan kata sandi akun uji, misalnya `uji-vector` dan `Vector-Uji-2026!`. Kedua kolom wajib diisi. SQLite menyimpan hash kata sandi yang dihasilkan dengan Argon2id. Klik **Simpan ke SQLite**, nyalakan ulang server, lalu login kembali dengan kredensial yang sama untuk memulai sesi baru dan memuat posisi terakhir.
 
+### Lingkungan server (`VALLEY_*`)
+
+Server membaca empat variabel lingkungan. Semuanya opsional; nilai bawaan berlaku bila variabel tidak diset.
+
+| Variabel | Nilai bawaan | Isi |
+| --- | --- | --- |
+| `VALLEY_BIND` | `0.0.0.0:3000` (`server/src/main.rs`) | Alamat dan port dengar. |
+| `VALLEY_DATABASE` | `server/game.db` (atau `game.db` bila dijalankan dari `server/`) | Berkas SQLite akun dan progres. |
+| `VALLEY_PUBLIC` | `../public` relatif terhadap direktori kerja atau crate | Akar berkas statis untuk `ServeDir`. |
+| `VALLEY_SIMULATOR` | `server/simulator/bridge.cjs` (dicari juga di `simulator/bridge.cjs` dan sekitar `CARGO_MANIFEST_DIR`) | Skrip Node simulator Pokémon Showdown. |
+
+Contoh menjalankan biner hasil `cargo build` dari direktori lain:
+
+```powershell
+$env:VALLEY_BIND='127.0.0.1:3000'
+$env:VALLEY_DATABASE='C:\WaifuMon\data\game.db'
+$env:VALLEY_PUBLIC='C:\WaifuMon\public'
+$env:VALLEY_SIMULATOR='C:\WaifuMon\server\simulator\bridge.cjs'
+.\server\target\debug\server.exe
+```
+
 ---
 
 ## 4. Daftar Tugas Wajib (Sprint 1 - Bab 3)
+
+> Catatan repo ini: pekerjaan pada bagian 4 dan 5 sudah terisi. `game_wasm/src/linalg.rs` tidak lagi memuat `todo!()`, `migrations/02_add_stats.sql` dan `migrations/03_seen.sql` sudah ada, dan uji unit Rust berjumlah 12. Bagian di bawah dipertahankan sebagai lembar tugas asal.
 
 ### Bagian A: Implementasi Vektor (`game_wasm/src/linalg.rs`)
 

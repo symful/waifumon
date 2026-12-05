@@ -74,18 +74,48 @@ buram. Aturannya:
 
 ## 7. Batas teknis
 
-- Toolchain Rust tidak tersedia di mesin kerja ini. Jangan menyentuh
-  `game_wasm/` dan jangan menganggap `cargo` ada.
-- `public/pkg/game_wasm_bg.wasm` adalah artefak jadi: jangan dibangun ulang,
-  jangan dihapus.
-- Setiap aset baru harus masuk `public/gba/manifest.json` lewat
-  `_incoming/stage_gba.py`, supaya bisa dilacak dan dipasang ulang.
+- Toolchain Rust **tersedia** di mesin kerja ini: `cargo 1.96.0` dan
+  `rustc 1.96.0` di `C:\Users\user\.cargo\bin`. `cargo test` di `game_wasm/` dan
+  `cargo build`/`cargo run` di `server/` boleh dipakai.
+- Target `wasm32-unknown-unknown` **belum terpasang** (`rustup target list
+  --installed` hanya memuat `x86_64-pc-windows-msvc`) dan `wasm-pack` belum ada.
+  Jangan menjanjikan build WASM sebelum keduanya dipasang dengan
+  `rustup target add wasm32-unknown-unknown` lalu memasang `wasm-pack`.
+- `public/pkg/` masuk `.gitignore`, tetapi `public/app.js` mengimpor
+  `./pkg/game_wasm.js` tepat setelah login. Klon bersih karena itu tidak bisa
+  langsung dimainkan: bangun ulang dengan `wasm-pack build --target web
+  --out-dir ../public/pkg` dari `game_wasm/`, dan jangan menghapus artefak yang
+  sudah ada.
+- `server/build.rs` memanggil `node journeys.mjs` dan `node habitats.mjs`, dan
+  `server/src/simulation.rs` menjalankan `server/simulator/bridge.cjs`. Node 18+
+  wajib ada sebelum `cargo build`/`cargo run` di `server/`.
+- Skrip `_incoming/stage_gba.py` dan `_incoming/build_font.py` berada **di luar
+  repo**. `public/gba/manifest.json` adalah indeks yang di-commit; bila skrip itu
+  tidak tersedia, tambahkan entri manifes dengan tangan dan jangan mengarang
+  jumlah bingkai.
 
 ## 8. Sebelum commit
 
 1. `public/gba-preview.html` harus tampil benar (jendela, pelat HP, percakapan,
    satu serangan).
 2. Tidak ada berkas uji (`font-test.html`, `*-preview.html`) yang ikut ke
-   `deploy/`.
+   `deploy/`. `public/` adalah akar `ServeDir` di `server/src/main.rs`, jadi
+   `public/gba-preview.html` ikut tersaji di produksi bila tidak dihapus atau
+   diblokir sebelum rilis. Jangan menautkannya dari halaman rilis.
 3. Pesan commit memakai bentuk `area(lingkup): kalimat perintah` seperti 61
-   commit sebelumnya, ditulis dalam bahasa Indonesia.
+   commit lama, ditulis dalam bahasa Indonesia.
+
+## 9. Halaman luar permainan
+
+Halaman di luar `index.html` — `trainer.html`, `audio.html`, `compare.html`,
+`peta.html` — memuat dua lembar dengan urutan ini:
+
+```html
+<link rel="stylesheet" href="/gba/gba.css">
+<link rel="stylesheet" href="/gba/gba-pages.css">
+```
+
+`gba.css` menyediakan token, jendela, dan komponen; `gba-pages.css` menyediakan
+tata halaman (kepala papan tinta, kartu, tabel, tombol). Jangan menyalin aturan
+itu ke `<style>` halaman, jangan memuat `gba-pages.css` di `index.html`, dan
+jangan menambah berkas CSS halaman baru selama dua lembar ini cukup.

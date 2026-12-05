@@ -1,6 +1,6 @@
 # Panduan Instalasi Prasyarat - Vector Valley
 
-Sebelum mulai mengerjakan **Starter Kit Bab 3 (Vector Valley)**, pastikan seluruh perangkat lunak wajib di bawah ini sudah terpasang di laptopmu.
+Sebelum mulai mengerjakan **WaifuMon: Rival Kaldera** (turunan Starter Kit Bab 3 Vector Valley), pastikan seluruh perangkat lunak wajib di bawah ini sudah terpasang di laptopmu.
 
 ---
 
@@ -12,15 +12,32 @@ Sebelum mulai mengerjakan **Starter Kit Bab 3 (Vector Valley)**, pastikan seluru
 | **Toolchain Rust** | **Rustup (`rustc` & `cargo`)** | **Wajib** | Menjalankan uji dengan `cargo test` dan server dengan `cargo run` |
 | **Target Kompilasi** | **`wasm32-unknown-unknown`** (via `rustup`) | **Wajib** | Target kompilasi kode Rust menjadi WebAssembly (`.wasm`) |
 | **Pengemas WASM** | **`wasm-pack`** | **Wajib** | Mengemas hasil kompilasi Rust menjadi modul JavaScript dan WASM untuk peramban |
-| **Kontrol Versi** | **Git** | **Wajib** | `git clone https://github.com/kyeiki/25ti2103-alin.git` (pengumpulan & penilaian via Microsoft Teams) |
+| **Runtime Node.js** | **Node.js 18 atau lebih baru** | **Wajib** | `server/build.rs` menjalankan `node journeys.mjs` dan `node habitats.mjs` saat kompilasi; `server/src/simulation.rs` menjalankan `server/simulator/bridge.cjs` untuk simulator Showdown. Batas versi ada di `server/simulator/package.json` (`"node": ">=18"`) |
+| **Kontrol Versi** | **Git** | **Wajib** | Mengkloning repositori proyek Kaldera (bukan starter `kyeiki/25ti2103-alin`) |
 | **Peramban** | Chrome / Edge / Firefox / Safari versi terbaru | **Wajib** | Menjalankan game WebAssembly di `http://localhost:3000` |
 | **Editor Kode** | **VS Code** + ekstensi `rust-analyzer` | **Disarankan** | Pelengkapan otomatis, pemeriksaan tipe data, dan deteksi kesalahan Rust |
 | **Penampil Basis Data** | **DB Browser for SQLite** (atau ekstensi VS Code *SQLite Viewer*) | **Opsional** | Memeriksa isi tabel `users` dan `player_saves` di `server/game.db` |
 
 > **Komponen yang tidak perlu diunduh secara manual**
 > - **SQLite:** SQLite dikompilasi secara otomatis karena server memakai `rusqlite` dengan fitur `bundled`.
-> - **Node.js / npm:** Server Axum menyajikan `public/index.html` langsung ke peramban.
 > - **Pustaka Rust (`axum`, `tokio`, `wasm-bindgen`, `serde`, `rusqlite`) & `wasm-opt`:** Akan diunduh otomatis oleh Cargo dan `wasm-pack` saat kompilasi pertama. **Pastikan koneksi internet aktif.**
+
+---
+
+## Node.js (wajib)
+
+Node dipanggil dari dua berkas Rust, bukan dari peramban:
+
+- `server/build.rs` menjalankan `node journeys.mjs` dan `node habitats.mjs` untuk menyusun `journeys.json` dan `habitats.json` di `OUT_DIR`. Tanpa Node, `cargo build` di `server/` berhenti dengan pesan `Jadwal perjalanan Kaldera` atau `Node.js diperlukan untuk atlas habitat`.
+- `server/src/simulation.rs` menjalankan `node` dengan `server/simulator/bridge.cjs --stream` saat pertarungan dimulai. Tanpa Node, battle gagal dengan pesan `Simulator pertarungan gagal dimulai.`
+
+Pasang Node.js 18 atau lebih baru dari [nodejs.org](https://nodejs.org/) (pilih LTS). Setelah itu pasang dependensi simulator dari akar proyek:
+
+```bash
+npm ci --prefix server/simulator --omit=optional --ignore-scripts
+```
+
+Periksa versi dengan `node --version`; angka mayor harus 18 atau lebih.
 
 ---
 
@@ -104,6 +121,41 @@ Unduh dan pasang **Git for Windows** dari [git-scm.com/downloads](https://git-sc
 
 ---
 
+## Artefak WASM dan `public/pkg/`
+
+`public/pkg/` masuk `.gitignore`, jadi hasil klon bersih tidak memuat `pkg/game_wasm.js` maupun `pkg/game_wasm_bg.wasm`. Berkas itu diimpor `public/app.js` tepat setelah login. Bangun sendiri dari `game_wasm/`:
+
+```bash
+cd game_wasm
+cargo test
+wasm-pack build --target web --out-dir ../public/pkg
+```
+
+Ulangi setiap kali kode di `game_wasm/` berubah. Bila target atau pengemas belum ada, `wasm-pack` gagal sebelum menulis `public/pkg/`; pasang `wasm32-unknown-unknown` dan `wasm-pack` lebih dulu seperti di bagian per sistem operasi.
+
+---
+
+## Variabel Lingkungan Server
+
+Server membaca variabel berikut saat mulai. Semuanya opsional.
+
+| Variabel | Nilai bawaan | Keterangan |
+| :--- | :--- | :--- |
+| `VALLEY_BIND` | `0.0.0.0:3000` | Alamat dan port dengar. Unit produksi memakai `127.0.0.1:8131` (`deploy/waifumon.service:10`). |
+| `VALLEY_DATABASE` | `server/game.db` | Berkas SQLite untuk akun dan progres. |
+| `VALLEY_PUBLIC` | `../public` | Akar berkas statis yang disajikan `ServeDir` (`server/src/main.rs`). |
+| `VALLEY_SIMULATOR` | `server/simulator/bridge.cjs` (dicari juga di `simulator/bridge.cjs` dan sekitar `CARGO_MANIFEST_DIR`) | Skrip Node simulator Pokémon Showdown. |
+
+Contoh PowerShell dari direktori `server`:
+
+```powershell
+$env:VALLEY_BIND='127.0.0.1:3000'
+$env:VALLEY_PUBLIC='C:\WaifuMon\public'
+cargo run --locked
+```
+
+---
+
 ## Perangkat Lunak Tambahan
 
 1. **Visual Studio Code:** [code.visualstudio.com](https://code.visualstudio.com/)
@@ -125,28 +177,31 @@ rustc --version
 cargo --version
 rustup target list --installed
 wasm-pack --version
+node --version
 ```
 
 **Keluaran yang diharapkan**
-- `git`, `rustc`, `cargo`, dan `wasm-pack` masing-masing menampilkan nomor versi tanpa kesalahan.
+- `git`, `rustc`, `cargo`, `wasm-pack`, dan `node` masing-masing menampilkan nomor versi tanpa kesalahan.
 - `rustup target list --installed` menampilkan `wasm32-unknown-unknown` di dalam daftarnya.
+- `node --version` menampilkan `v18` atau lebih tinggi.
 
 ---
 
 ## Pemeriksaan Awal Proyek
 
-Cargo memerlukan koneksi internet untuk mengunduh dependensi saat pemeriksaan pertama. Jalankan perintah berikut untuk memeriksa kedua paket Rust.
+Cargo memerlukan koneksi internet untuk mengunduh dependensi saat pemeriksaan pertama. Klon repositori proyek Kaldera dari alamat yang diberikan pengelola, lalu jalankan perintah berikut dari akarnya. Jangan memakai starter `https://github.com/kyeiki/25ti2103-alin.git`; starter itu tidak memuat `deploy/`, `scripts/`, `tests/`, maupun `public/gba/`.
 
 ```bash
-git clone https://github.com/kyeiki/25ti2103-alin.git
-cd 25ti2103-alin/game_wasm
+git clone <URL repositori proyek>
+cd WaifuMon-Rival-Kaldera
+cd game_wasm
 cargo check --tests
 
 cd ../server
 cargo check
 ```
 
-Jika kedua perintah `cargo check` selesai tanpa kesalahan, lingkungan kerjamu sudah siap untuk mulai mengisi `game_wasm/src/linalg.rs`.
+Jika kedua perintah `cargo check` selesai tanpa kesalahan, lingkungan kerjamu siap menjalankan server. Isi `game_wasm/src/linalg.rs` di repo ini sudah lengkap, jadi `cargo check --tests` hanya memastikan toolchain dan dependensi bekerja.
 
 ---
 
@@ -156,11 +211,13 @@ Jika kedua perintah `cargo check` selesai tanpa kesalahan, lingkungan kerjamu su
   Tutup semua jendela terminal dan VS Code, lalu buka lagi agar `PATH` terbaru terbaca. Di Windows pastikan folder `%USERPROFILE%\.cargo\bin` ada; di macOS/Linux pastikan `~/.cargo/bin` ada di `$PATH`.
 - **Error `linker 'link.exe' not found` saat `cargo test` atau `cargo run` di Windows:**
   **Microsoft C++ Build Tools** belum terpasang atau beban kerja **"Desktop development with C++"** belum dicentang saat instalasi Visual Studio Build Tools.
-- **Pesan `WASM belum dikompilasi.` saat membuka `http://localhost:3000`:**
-  Pastikan modul WASM tersedia di folder `public/pkg/` dengan menjalankan perintah berikut dari folder utama proyek.
+- **Setelah menekan tombol Masuk, permainan tidak lanjut dan konsol peramban menyebut `./pkg/game_wasm.js` gagal dimuat:**
+  `public/pkg/` belum dibangun (folder itu masuk `.gitignore`). Impor dinamis di `public/app.js` membutuhkannya. Bangun modulnya dari folder utama proyek.
   ```bash
   cd game_wasm
   wasm-pack build --target web --out-dir ../public/pkg
   ```
-- **Pesan `Eksekusi WASM terhenti.` di bawah area permainan:**
-  Pesan ini dapat muncul jika masih ada fungsi bertanda `todo!()` di `game_wasm/src/linalg.rs`. Lengkapi keenam fungsi dan pastikan semua uji unit lulus dengan `cargo test`, lalu jalankan ulang `wasm-pack build`.
+- **`cargo build` di `server/` berhenti dengan `Jadwal perjalanan Kaldera` atau `Node.js diperlukan untuk atlas habitat`:**
+  `server/build.rs` tidak menemukan `node`. Pasang Node.js 18+ dan pastikan `node --version` berhasil di terminal yang sama.
+- **Pesan `Simulator pertarungan gagal dimulai.` saat battle:**
+  Dependensi simulator belum terpasang. Jalankan `npm ci --prefix server/simulator --omit=optional --ignore-scripts` dari akar proyek, lalu ulangi battle.
