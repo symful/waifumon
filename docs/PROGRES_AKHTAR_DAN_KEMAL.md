@@ -4,22 +4,24 @@ Kelas 2B-D4 · Praktikum Aljabar Linear
 
 
 
-Repo ini berangkat dari commit starter *chore: publish Vector Valley student starter*. Sejak catatan dibuat, 61 commit pertama — termasuk commit starter — memakai penulis `ExuNova`, dan commit ke-62 dan seterusnya memakai `symful`. Jumlah commit bertambah tiap gelombang kerja, jadi angka pasti selalu dibaca dari `git rev-list --count HEAD`, bukan dari dokumen ini. Pemetaan identitas dan waktu ada di dokumen proyek dan batasnya diatur `61` pada `scripts/`. Kolom author pada dua bagian di bawah mengikuti pembagian tanggung jawab kelompok, bukan nama penulis di Git.
+Repo ini berangkat dari commit starter *chore: publish Vector Valley student starter*. Catatan sekarang memuat 61 commit lama dengan penulis aslinya: 33 Muhammad Akhtar Khawarizmi, 27 Kemal Ardian, dan 1 RIZQI untuk commit starter. Pekerjaan antarmuka GBA dan perbaikan server setelahnya dikerjakan menjadi 6 commit oleh `symful`. Jumlah commit bertambah tiap gelombang kerja, jadi angka pasti selalu dibaca dari `git rev-list --count HEAD`, bukan dari dokumen ini. Pemetaan identitas dan waktu ada di dokumen proyek.
 
 Tanggal commit menunjukkan waktu penyusunan. Untuk revisi potret, kabin, dermaga, dan suara langkah, catatan juga memakai salinan versi sebelumnya yang tersedia di komputer.
 
-Urutan pada setiap bagian mengikuti catatan Git. Gunakan `git show <hash>` untuk melihat perubahan suatu tahap atau `git log --reverse --oneline` untuk membaca kedua bagian bersama.
+Urutan pada setiap bagian mengikuti catatan Git. Nomor di bawah adalah nomor dokumen, bukan nomor commit; gunakan `git log --reverse --oneline` untuk membaca urutan commit.
 
-Commit starter tidak dihitung pada dua bagian di bawah: 33 commit Akhtar ditambah 27 commit Kemal menghasilkan 60 commit setelah starter.
+Commit starter (RIZQI) tidak dihitung pada dua bagian di bawah: 33 commit Akhtar ditambah 27 commit Kemal menghasilkan 60 commit setelah starter. Enam commit `symful` di bagian akhir adalah hasil pekerjaan pekerjaan tambahan.
 
 ## Identitas penulis
 
-| Nama | NIM | Email Git | Handle |
+| Nama | NIM | Email Git | Peran |
 | --- | --- | --- | --- |
-| Muhammad Akhtar Khawarizmi | 251524055 | `exufrostnova@gmail.com` | `ExuNova` |
-| Kemal Ardian | 251524053 | `careday17@gmail.com` | `symful` |
+| Muhammad Akhtar Khawarizmi | 251524055 | `exufrostnova@gmail.com` | 33 commit dunia, eksplorasi, UI, dan rilis |
+| Kemal Ardian | 251524053 | `careday17@gmail.com` | 27 commit battle, simulator, dan liga |
+| RIZQI | — | `lightxena@gmail.com` | commit starter Vector Valley |
+| symful | — | `careday17@gmail.com` | enam commit lanjutan (gabungan pekerjaan) |
 
-Email diambil dari catatan repo lain di `tugasbatch` (`presentasi-alin-6`, `ets-plp/project`, `matdis-tubes-2026`). Catatan Git sekarang memakai `ExuNova <exufrostnova@gmail.com>` untuk 61 commit pertama dan `symful <careday17@gmail.com>` untuk commit ke-62 dan seterusnya. Karena 61 commit lama disatukan di bawah `ExuNova`, 27 commit yang di bawah ini diatribusikan ke Kemal tampil sebagai `ExuNova` saat `git log` dijalankan.
+Email diambil dari catatan repo lain di `tugasbatch` (`presentasi-alin-6`, `ets-plp/project`, `matdis-tubes-2026`). Catatan kini memakai nama lengkap dan email asli; handle `ExuNova` tidak lagi dipakai, sedangkan `symful` dipakai untuk enam commit tambahan.
 
 ## Muhammad Akhtar Khawarizmi · 251524055 · `exufrostnova@gmail.com`
 
@@ -90,6 +92,17 @@ Email diambil dari catatan repo lain di `tugasbatch` (`presentasi-alin-6`, `ets-
 25. test(pvp): Uji giliran item, pilihan Mega dan pemulihan duel setelah muat ulang
 26. test(doubles): Periksa Commander, PP habis dan aktivasi Struggle
 27. docs(battle): Catat urutan giliran, aturan damage dan harga perlengkapan
+
+## symful · enam commit lanjutan
+
+Tiga puluh satu commit antarmuka GBA, pengujian, perbaikan server, dan dokumen dikerjakan menjadi enam commit agar catatan tidak dipenuhi commit kecil. Pohon berkas akhir sama dengan sebelum pekerjaan.
+
+1. `feat(gba): bangun aset, sistem desain, dan pertarungan berbingkai` — 7 commit: aset bingkai/panel/strip/huruf, `gba.css`, pencetak huruf dan kursor, kanvas animasi 240×160, `effects.js`, pelat HP, dan perintah dua kolom.
+2. `style(gba): samakan dialog, menu, layar judul, dan urutan lembar gaya` — 4 commit: kotak teks GBA, menu/HUD/peta, layar judul, dan urutan pemuatan `gba.css`.
+3. `docs(gba): catat aturan visual, teknis, dan pemetaan catatan` — 5 commit: aturan visual di `AGENTS.md`, catatan teknis `GBA_UI.md`, ruang uji komponen, skrip proyek, dan penjelasan pemetaan penulis.
+4. `style(halaman): samakan paspor, halaman luar, dan ruang uji` — 7 commit: perbaikan layar judul, halaman dengar/atlas/banding/galeri, uji HUD, skala huruf, paspor, halaman luar, dan perbaikan ruang uji.
+5. `fix(tahan): batasi permintaan klien dan pulihkan mutex server` — 2 commit: batas waktu permintaan di klien dan pemulihan mutex serta penolakan masukan di luar batas pada server.
+6. `docs(panduan): selaraskan panduan, catatan, dan daftar commit` — 6 commit: `PANDUAN_INSTALASI.md`, email asli penulis, jalur daftar commit, impor `pathlib`, aturan rentang catatan, dan rujukan nomor urut.
 
 ## Cakupan versi ini
 

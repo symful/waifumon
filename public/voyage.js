@@ -147,27 +147,45 @@ export async function playScene(game,shots,onEnd){
  cover.append(screen,caption);game.append(cover);
  const hud=[...game.querySelectorAll(':scope > header,:scope > footer,:scope > .touch,:scope > #menu,:scope > #notice')];
  game.classList.add('cinematic');hud.forEach(el=>el.inert=true);
+ // Tab yang tidak aktif tidak pernah memajukan requestAnimationFrame, jadi
+ // tiap adegan juga harus bisa selesai lewat jam dinding; tanpa itu penutup
+ // sinematik menahan lapangan selamanya.
+ const impatient=document.hidden||!document.hasFocus();
  let lastPose;
  try{
   for(const shot of shots){
    screen.setAttribute('aria-label',shot.description);
    caption.textContent=shot.dialogue?[shot.dialogue.speaker,shot.dialogue.text].filter(Boolean).join(' · '):'';
    await new Promise(resolve=>{
-    let elapsed=0,last=null;
-    function frame(ts){
-     if(last!==null&&!document.hidden)elapsed+=Math.min(ts-last,100)/1000;last=ts;
+    let elapsed=0,last=null,settled=false;
+    const size=()=>{
      const w=game.clientWidth,h=game.clientHeight,scale=Math.min(240/Math.min(w,h),640/Math.max(w,h));
-     const cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));if(screen.width!==cw||screen.height!==ch){screen.width=cw;screen.height=ch;}
+     const cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
+     if(screen.width!==cw||screen.height!==ch){screen.width=cw;screen.height=ch;}
+    };
+    const finish=()=>{if(settled)return;settled=true;clearTimeout(limit);resolve();};
+    const limit=setTimeout(finish,shot.duration*1000+600);
+    if(impatient){
+     size();
+     const idle=screen.getContext('2d');idle.imageSmoothingEnabled=false;
+     lastPose=shot.draw(idle,1);
+     finish();
+     return;
+    }
+    function frame(ts){
+     if(settled)return;
+     if(last!==null&&!document.hidden)elapsed+=Math.min(ts-last,100)/1000;last=ts;
+     size();
      const ctx=screen.getContext('2d');ctx.imageSmoothingEnabled=false;
      lastPose=shot.draw(ctx,Math.min(1,elapsed/shot.duration));
-     if(elapsed>=shot.duration){resolve();return;}requestAnimationFrame(frame);
+     if(elapsed>=shot.duration||document.hidden){finish();return;}requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
    });
   }
   await onEnd?.(lastPose);
   const transition=cover.animate([{opacity:1},{opacity:0}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?30:320,fill:'forwards'});
-  await transition.finished;
+  await Promise.race([transition.finished.catch(()=>{}),new Promise(r=>setTimeout(r,700))]);
  }finally{cover.remove();hud.forEach(el=>el.inert=false);game.classList.remove('cinematic');}
 }
 export function playArrival(game,scene,hero,land){
