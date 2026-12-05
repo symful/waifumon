@@ -114,3 +114,94 @@
 .dex-field-sprite{display:block;width:80px;height:64px;background-image:url('/art/kaldera/motion.webp');background-repeat:no-repeat;background-size:1360px 7680px;image-rendering:pixelated}
 @media(prefers-reduced-motion:no-preference){.dex-field-sprite{animation:dex-walk 1.12s steps(8,end) infinite}}
 @keyframes dex-walk{from{background-position-x:-80px}to{background-position-x:-720px}}
+
+/* ==========================================================================
+   GBA pass — title screen and trainer card.
+   The key art stays; its frame becomes a GBA window and the prompts print in
+   the game's bitmap font with the blinking ▶ the games use.
+   ========================================================================== */
+#entry{
+  font-family:'Kaldera GBA',monospace;
+  --gba-frame:var(--gba-frame-royal);
+}
+#title-start span{
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  letter-spacing:0;
+  color:var(--gba-paper);
+  background:rgba(16,38,34,.86);
+  border:calc(var(--gba-px)) solid var(--gba-gold);
+  border-radius:0;
+  box-shadow:none;
+  padding:calc(var(--gba-px) * 6) calc(var(--gba-px) * 10);
+  animation:gba-title-blink 1.4s steps(2,end) infinite;
+}
+#title-start span::before{content:"";display:inline-block;width:calc(var(--gba-px) * 6);height:calc(var(--gba-px) * 8);margin-right:calc(var(--gba-px) * 6);background:var(--gba-gold);clip-path:polygon(0 0,100% 50%,0 100%);vertical-align:-1px}
+@keyframes gba-title-blink{50%{opacity:.55}}
+
+.account-card{
+  --gba-frame:var(--gba-frame-royal);
+  position:relative;
+  font-family:'Kaldera GBA',monospace;
+  background:rgba(255,251,230,.92);
+  border:0;
+  border-radius:0;
+  outline:0;
+  box-shadow:inset 0 0 0 calc(var(--gba-px) * 2) rgba(255,255,255,.55),0 calc(var(--gba-px) * 5) 0 rgba(10,22,20,.35);
+  color:var(--gba-ink);
+  overflow:hidden;
+  padding:calc(var(--gba-edge) * .55);
+}
+.account-card::before{
+  content:"";
+  position:absolute;inset:0;
+  border-style:solid;border-width:calc(var(--gba-edge) * .55);
+  border-image:url('/gba/frames/frame-03.png') 8 repeat;
+  pointer-events:none;image-rendering:pixelated;
+}
+.account-card header{
+  background:rgba(28,60,54,.92);
+  border-bottom:calc(var(--gba-px) * 2) solid var(--gba-gold);
+  border-radius:0;
+  padding:calc(var(--gba-px) * 8) calc(var(--gba-px) * 10);
+}
+.account-card header span{font-family:'Kaldera GBA',monospace;font-size:calc(var(--gba-px) * 8);letter-spacing:calc(var(--gba-px));color:var(--gba-gold)}
+.account-card h2{
+  font-family:'Kaldera GBA',monospace!important;
+  font-size:calc(var(--gba-px) * 16);
+  letter-spacing:0;
+  color:var(--gba-paper);
+  text-shadow:calc(var(--gba-px)) calc(var(--gba-px)) 0 rgba(0,0,0,.4);
+  margin:calc(var(--gba-px) * 1) 0 0;
+}
+.account-emblem{
+  width:calc(var(--gba-px) * 18);height:calc(var(--gba-px) * 18);
+  border:calc(var(--gba-px) * 2) solid var(--gba-gold);
+  border-radius:0;
+  transform:rotate(0);
+  background:
+    radial-gradient(circle at 50% 50%,var(--gba-paper) 0 22%,transparent 23%),
+    linear-gradient(var(--gba-rust) 0 44%,var(--gba-outline) 44% 56%,var(--gba-paper) 56%);
+}
+.account-emblem::after{inset:calc(var(--gba-px) * 6);border:calc(var(--gba-px)) solid var(--gba-outline);border-radius:0;background:var(--gba-paper)}
+.account-modes{border-bottom:calc(var(--gba-px) * 2) solid rgba(56,56,56,.3);gap:0}
+#entry .account-modes button{
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  background:transparent;border:0;border-radius:0;
+  color:var(--gba-ink-soft);
+  padding:calc(var(--gba-px) * 4);
+  box-shadow:none;
+}
+#entry .account-modes button[aria-pressed="true"]{background:rgba(242,196,100,.5);color:var(--gba-ink);border-bottom:calc(var(--gba-px) * 2) solid var(--gba-rust)}
+#entry #login-form label{font-family:'Kaldera GBA',monospace;font-size:calc(var(--gba-px) * 8);color:var(--gba-ink)}
+#entry #login-form input{font-family:'Kaldera GBA',monospace;font-size:calc(var(--gba-px) * 8);border-radius:0;border:calc(var(--gba-px)) solid var(--gba-outline);background:var(--gba-paper)}
+#entry #login-form #login{
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  background:var(--gba-teal);color:var(--gba-paper);
+  border:calc(var(--gba-px) * 2) solid var(--gba-outline);
+  border-radius:0;box-shadow:none;
+}
+#login::after{content:"▶";color:var(--gba-gold)}
+#back-title,.entry-sound{font-family:'Kaldera GBA',monospace;font-size:calc(var(--gba-px) * 8);background:rgba(16,38,34,.9);border:calc(var(--gba-px)) solid var(--gba-gold);border-radius:0}

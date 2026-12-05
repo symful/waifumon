@@ -100,3 +100,137 @@ body.playing {overflow:hidden;background:#24483b}
 }
 
 .binding-grid{display:grid;grid-template-columns:minmax(6rem,1.25fr) repeat(2,minmax(4rem,1fr));gap:.4rem;align-items:center;margin:1rem 0}.binding-grid button{min-height:2.35rem;padding:.35rem;overflow-wrap:anywhere}
+
+/* ==========================================================================
+   GBA pass — appended by the interface perbaikan.
+   The rules above built a web dashboard. These rules put the GBA back:
+   nine-slice window frames, bitmap type, dithered translucency, hard edges.
+   ========================================================================== */
+#game{
+  color:var(--gba-ink);
+  font-family:'Kaldera GBA',monospace;
+  background:#0e1a18;
+}
+#game button{
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  border:calc(var(--gba-px)) solid var(--gba-outline);
+  border-radius:0;
+  background:var(--gba-paper);
+  box-shadow:inset calc(var(--gba-px)) calc(var(--gba-px)) 0 rgba(255,255,255,.6),
+             inset calc(var(--gba-px) * -1) calc(var(--gba-px) * -1) 0 rgba(56,56,56,.18);
+  color:var(--gba-ink);
+  padding:calc(var(--gba-px) * 5) calc(var(--gba-px) * 7);
+}
+#game button:hover,#game button:focus-visible{background:var(--gba-gold);color:var(--gba-ink);outline:calc(var(--gba-px)) solid var(--gba-outline)}
+#game button[aria-pressed="true"],#game button.selected{background:var(--gba-teal);color:var(--gba-paper)}
+
+/* HUD: name plate + clock, both hard-edged GBA surfaces. */
+.location{
+  background:rgba(20,54,48,.9);
+  color:var(--gba-paper);
+  border-left:calc(var(--gba-px) * 3) solid var(--gba-gold);
+  box-shadow:inset 0 0 0 calc(var(--gba-px)) rgba(255,255,255,.25);
+  padding:calc(var(--gba-px) * 4) calc(var(--gba-px) * 8);
+}
+#area-title{font-family:'Kaldera GBA',monospace;font-size:calc(var(--gba-px) * 16);text-shadow:calc(var(--gba-px)) calc(var(--gba-px)) 0 rgba(0,0,0,.35)}
+#hud{font-family:'Kaldera GBA',monospace;font-size:calc(var(--gba-px) * 8);color:#ffe9b3}
+#world-clock{background:rgba(20,54,48,.9);border-bottom:calc(var(--gba-px) * 2) solid var(--gba-gold);border-radius:0;box-shadow:none}
+#world-clock time{font-family:'Kaldera GBA',monospace;font-size:calc(var(--gba-px) * 16)}
+#clock-phase{font-family:'Kaldera GBA',monospace;font-size:calc(var(--gba-px) * 8);color:#ffd98b}
+#field-foot #coords{font-family:'Kaldera GBA',monospace;background:rgba(16,40,36,.82);font-size:calc(var(--gba-px) * 8)}
+#notice{
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  background:rgba(20,54,48,.94);
+  color:var(--gba-paper);
+  border:calc(var(--gba-px)) solid var(--gba-gold);
+  border-radius:0;
+}
+
+/* Menu: one GBA window (frame 04) with a translucent body. */
+.console{
+  --gba-frame:var(--gba-frame);
+  font-family:'Kaldera GBA',monospace;
+  background:rgba(255,251,230,.9);
+  border:0;
+  border-radius:0;
+  box-shadow:inset 0 0 0 calc(var(--gba-px) * 2) rgba(255,255,255,.5),
+             0 calc(var(--gba-px) * 4) 0 rgba(16,28,24,.35);
+  padding:calc(var(--gba-edge) + var(--gba-px) * 3);
+  overflow:auto;
+  position:absolute;
+}
+.console::before{
+  content:"";
+  position:absolute;inset:0;
+  border-style:solid;border-width:var(--gba-edge);
+  border-image:url('/gba/frames/frame-04.png') 8 repeat;
+  pointer-events:none;image-rendering:pixelated;
+}
+.console h2,.console h3{
+  font-family:'Kaldera GBA',monospace!important;
+  font-size:calc(var(--gba-px) * 16);
+  color:var(--gba-teal-deep);
+  text-shadow:calc(var(--gba-px)) calc(var(--gba-px)) 0 var(--gba-shadow);
+  margin:calc(var(--gba-px) * 4) 0;
+}
+.console p,.console small,.console label,.console li,.console summary{
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  line-height:1.4;
+  color:var(--gba-ink);
+}
+.console strong{font-family:'Kaldera GBA',monospace}
+#menu-header{border-bottom:calc(var(--gba-px)) solid rgba(56,56,56,.35);padding-bottom:calc(var(--gba-px) * 2)}
+#menu-header strong{font-size:calc(var(--gba-px) * 16);color:var(--gba-teal-deep)}
+#wallet{font-family:'Kaldera GBA',monospace;font-size:calc(var(--gba-px) * 8);color:var(--gba-rust)}
+#close-menu{border:0;background:transparent;box-shadow:none;font-size:calc(var(--gba-px) * 16);padding:calc(var(--gba-px)) calc(var(--gba-px) * 4)}
+
+/* Tabs behave like a GBA list: no pills, ▶ on the active entry. */
+.tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:calc(var(--gba-px)) solid rgba(56,56,56,.25);margin:calc(var(--gba-px) * 3) 0}
+#game .tabs button{
+  background:transparent;border:0;box-shadow:none;
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  padding:calc(var(--gba-px) * 3) calc(var(--gba-px) * 6);
+  color:var(--gba-ink-soft);
+  position:relative;
+}
+#game .tabs button[aria-selected="true"],#game .tabs button.selected,#game .tabs button:focus-visible{
+  background:rgba(242,196,100,.4);color:var(--gba-ink);
+}
+#game .tabs button[aria-selected="true"]::after{
+  content:"";position:absolute;left:50%;bottom:calc(var(--gba-px) * -1);translate:-50% 0;
+  width:calc(var(--gba-px) * 8);height:calc(var(--gba-px) * 2);background:var(--gba-rust);
+}
+
+/* Inputs follow the GBA option screens: boxed, flat, no rounding. */
+.console input,.console select,#entry input{
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  border:calc(var(--gba-px)) solid var(--gba-outline);
+  border-radius:0;
+  background:var(--gba-paper);
+  color:var(--gba-ink);
+  padding:calc(var(--gba-px) * 4);
+}
+.console input:focus-visible,.console select:focus-visible,#entry input:focus-visible{outline:calc(var(--gba-px) * 2) solid var(--gba-gold);outline-offset:0}
+
+/* Region map, pickers, gift racks: keep the layout, drop the softness. */
+#game .region-map button,.picker button,.gift-card,.trainer-sheet,.wardrobe button{
+  border-radius:0;
+  border:calc(var(--gba-px)) solid var(--gba-outline);
+  box-shadow:none;
+  background:var(--gba-paper);
+  font-family:'Kaldera GBA',monospace;
+}
+#game .region-map button{font-size:calc(var(--gba-px) * 8);padding:calc(var(--gba-px) * 2)}
+#game .region-map button:is([aria-current],:hover,:focus-visible){background:var(--gba-teal);color:var(--gba-paper)}
+
+/* The 3D-ish glow of the old HUD is gone; night tint stays. */
+#game[data-outside="true"][data-phase="night"] #gba{filter:brightness(.66) saturate(.7) contrast(1.04)}
+#game[data-outside="true"][data-phase="evening"] #gba{filter:sepia(.3) saturate(1.1) brightness(.94) hue-rotate(-8deg)}
+
+/* Touch controls: chunky GBA D-pad buttons. */
+.touch button{border-radius:0;background:rgba(255,251,230,.86);border:calc(var(--gba-px)) solid var(--gba-outline);box-shadow:inset 0 0 0 calc(var(--gba-px)) #fff}

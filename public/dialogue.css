@@ -1,51 +1,140 @@
-#dialogue {
-  --page: #fff4d9; --edge: #292c3d;
-  position: fixed; inset: 0; margin: 0; padding: 0 max(12px,3vw) max(12px,env(safe-area-inset-bottom));
-  width: 100%; height: 100%; max-width: none; max-height: none; box-sizing: border-box;
-  border: 0; overflow: hidden; color: var(--edge); background: transparent;
-}
-#dialogue[open] { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
-#dialogue::backdrop { background: linear-gradient(to bottom, transparent 10%, #19192915 42%, #111322a8 100%); }
-.in-dialogue :is(.touch,#field-foot,#notice) { visibility: hidden; }
-.dialogue-cast { display: flex; isolation: isolate; align-items: stretch; justify-content: space-evenly; width: min(98%, 980px); height: min(54dvh, 480px); margin-bottom: clamp(-15px, -1.8dvh, -7px); min-height: 0; flex: 0 1 auto; pointer-events: none; }
-.dialogue-portrait { flex: 1 1 0; min-width: 0; padding-inline: clamp(2px, .6vw, 8px); display: flex; align-items: flex-end; justify-content: center; filter: brightness(.47) saturate(.74); transform: translateY(4px); transition: filter .16s, transform .16s; }
-.dialogue-portrait.speaking { filter: none; transform: none; z-index: 1; }
-.dialogue-portrait img { display: block; width: 100%; height: var(--portrait-height, 92%); object-fit: contain; object-position: center bottom; filter: drop-shadow(1px 2px 0 #28243a99); }
-.dialogue-portrait[data-portrait="trainer-13"] { --portrait-height: 100%; }
-.dialogue-portrait[data-portrait="trainer-12"] { --portrait-height: 97%; }
-.dialogue-portrait[data-portrait="town-6"] { --portrait-height: 79%; }
-.dialogue-portrait[data-portrait="town-14"] { --portrait-height: 73%; }
-.dialogue-portrait[data-facing="right"] img { transform: scaleX(-1); }
-.dialogue-board { box-sizing: border-box; position: relative; z-index: 2; width: min(100%, 980px); padding: 14px clamp(15px,3.2vw,38px) 11px;
-  border: 3px solid var(--edge); border-radius: 4px 14px 4px 14px; outline: 2px solid #cba669; outline-offset: -6px;
-  background: linear-gradient(100deg,#fff8e6 0%,var(--page) 76%,#f0e0ba); box-shadow: 0 5px 0 #282637,0 9px 20px #1113;
-  font: 600 clamp(16px,2.4vmin,23px)/1.4 'Trebuchet MS',sans-serif;
-}
-#dialogue[open] .dialogue-board { animation: dialogue-rise .22s cubic-bezier(.2,.75,.22,1) both; }
-@keyframes dialogue-rise { from { transform: translateY(38px); opacity: .2; } to { transform: none; opacity: 1; } }
-.dialogue-heading { display: flex; align-items: center; gap: 10px; margin: -2px 37px 5px 0; flex-wrap: wrap; }
-.dialogue-name { font: bold clamp(17px,2.7vmin,25px)/1.15 Georgia,serif; color: #234f48; }
-.dialogue-hearts { display: inline-flex; gap: 2px; color: #aa3452; font: bold clamp(17px,2.4vmin,23px)/1 Georgia,serif; }
-.dialogue-line { margin: 0; min-height: 2.8em; max-height: 29dvh; overflow-y: auto; }
-.dialogue-controls { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
-.dialogue-actions { display: flex; gap: 5px; flex-wrap: wrap; }
-#game #dialogue button { font: bold clamp(12px,1.8vmin,16px)/1.1 Consolas,monospace; border: 1px solid #386458; border-radius: 4px; box-shadow: none; padding: 7px 11px; color: #fff4d9; background: #24554c; }
-#game #dialogue .dialogue-dismiss { position: absolute; top: 9px; right: 10px; padding: 3px 8px; font-size: 18px; background: transparent; border: 0; color: #39554c; }
-#game #dialogue .dialogue-next { background: transparent; border-color: transparent; color: #24554c; }
-@media (max-width:520px) {
-  #dialogue { padding-inline: 6px; }
-  .dialogue-cast { width: 100%; height: min(45dvh,88vw); }
-  .dialogue-board { padding: 12px 14px 8px; }
-  .dialogue-line { min-height: 4.2em; }
-}
-@media (max-height:420px) {
-  .dialogue-cast { height: 52dvh; }
-  .dialogue-board { padding-block: 8px; }
-  .dialogue-line { min-height: 1.4em; }
-  .dialogue-controls { margin-top: 3px; }
-}
-@media (prefers-reduced-motion:reduce) {
-  #dialogue[open] .dialogue-board { animation: none; }
-  .dialogue-portrait { transition: none; }
-}
+/* Dialogue — GBA textbox.
+   Portraits stay (they are the game's cast art) but the board is now a real GBA
+   window: frame 14 (sand), cream fill, glyph-by-glyph text, blinking ▼. */
 
+#dialogue{
+  --page:var(--gba-paper);
+  --edge:var(--gba-outline);
+  position:fixed;
+  inset:0;
+  margin:0;
+  padding:0 max(8px,2vw) max(8px,env(safe-area-inset-bottom));
+  width:100%;height:100%;max-width:none;max-height:none;
+  border:0;overflow:hidden;
+  color:var(--gba-ink);
+  background:transparent;
+}
+#dialogue[open]{display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+#dialogue::backdrop{background:linear-gradient(to bottom,transparent 8%,rgba(16,28,26,.18) 44%,rgba(10,20,18,.62) 100%)}
+.in-dialogue :is(.touch,#field-foot,#notice){visibility:hidden}
+.dialogue-cast{
+  display:flex;isolation:isolate;align-items:stretch;justify-content:space-evenly;
+  width:min(98%,980px);height:min(50dvh,470px);margin-bottom:calc(var(--gba-px) * -6);
+  min-height:0;flex:0 1 auto;pointer-events:none;
+}
+.dialogue-portrait{
+  flex:1 1 0;min-width:0;padding-inline:clamp(2px,.6vw,8px);
+  display:flex;align-items:flex-end;justify-content:center;
+  filter:brightness(.5) saturate(.7) contrast(1.05);
+  transform:translateY(calc(var(--gba-px) * 2));
+  transition:filter .12s steps(2,end),transform .12s steps(2,end);
+}
+.dialogue-portrait.speaking{filter:none;transform:none;z-index:1}
+.dialogue-portrait img{
+  display:block;width:100%;height:var(--portrait-height,92%);
+  object-fit:contain;object-position:center bottom;
+  image-rendering:pixelated;
+  filter:drop-shadow(calc(var(--gba-px) * 1) calc(var(--gba-px) * 2) 0 rgba(24,32,30,.35));
+}
+.dialogue-portrait[data-facing="right"] img{transform:scaleX(-1)}
+
+/* The board: nine-slice sand frame + translucent cream body. */
+.dialogue-board{
+  position:relative;z-index:2;
+  box-sizing:border-box;
+  width:min(100%,980px);
+  padding:calc(var(--gba-edge) + var(--gba-px) * 4) calc(var(--gba-edge) + var(--gba-px) * 9);
+  border:0;border-radius:0;outline:0;
+  background:rgba(255,251,230,.9);
+  box-shadow:
+    inset 0 0 0 calc(var(--gba-px) * 2) rgba(255,255,255,.5),
+    0 calc(var(--gba-px) * 4) 0 rgba(24,32,28,.28);
+  color:var(--gba-ink);
+  font-family:'Kaldera GBA',monospace!important;
+  font-size:calc(var(--gba-px) * 16);
+  line-height:1.35;
+}
+.dialogue-board::before{
+  content:"";
+  position:absolute;inset:0;
+  border-style:solid;
+  border-width:var(--gba-edge);
+  border-image:url('/gba/frames/frame-14.png') 8 repeat;
+  pointer-events:none;
+  image-rendering:pixelated;
+}
+.dialogue-board::after{
+  content:"";
+  position:absolute;inset:var(--gba-edge);
+  background:repeating-conic-gradient(from 0deg,rgba(120,96,60,.07) 0% 25%,transparent 0% 50%);
+  background-size:calc(var(--gba-px) * 2) calc(var(--gba-px) * 2);
+  pointer-events:none;
+}
+#dialogue[open] .dialogue-board{animation:dialogue-rise .18s steps(4,end) both}
+@keyframes dialogue-rise{from{transform:translateY(calc(var(--gba-px) * 10));opacity:.4}to{transform:none;opacity:1}}
+
+.dialogue-heading{position:relative;display:flex;align-items:center;gap:calc(var(--gba-px) * 6);margin:0 0 calc(var(--gba-px) * 2);flex-wrap:wrap}
+.dialogue-name{
+  font-family:'Kaldera GBA',monospace!important;
+  font-size:calc(var(--gba-px) * 16);
+  color:var(--gba-teal-deep);
+  text-shadow:calc(var(--gba-px)) calc(var(--gba-px)) 0 var(--gba-shadow);
+}
+.dialogue-hearts{
+  display:inline-flex;gap:calc(var(--gba-px) * 1);
+  color:var(--gba-rust);
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 16);
+  filter:drop-shadow(0 calc(var(--gba-px)) 0 rgba(0,0,0,.15));
+}
+.dialogue-line{position:relative;margin:0;min-height:calc(var(--gba-px) * 34);max-height:25dvh;overflow-y:auto;white-space:pre-wrap}
+.dialogue-controls{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:calc(var(--gba-px) * 4);flex-wrap:wrap;margin-top:calc(var(--gba-px) * 2)}
+.dialogue-actions{display:flex;gap:calc(var(--gba-px) * 3);flex-wrap:wrap}
+#game #dialogue button{
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  border:calc(var(--gba-px)) solid var(--gba-outline);
+  border-radius:0;
+  box-shadow:none;
+  padding:calc(var(--gba-px) * 4) calc(var(--gba-px) * 7);
+  color:var(--gba-paper);
+  background:var(--gba-teal);
+}
+#game #dialogue button:hover,#game #dialogue button:focus-visible{background:var(--gba-gold);color:var(--gba-ink)}
+#game #dialogue .dialogue-dismiss{
+  position:absolute;top:calc(var(--gba-edge) * .3);right:calc(var(--gba-edge) * .35);
+  padding:calc(var(--gba-px) * 1) calc(var(--gba-px) * 5);
+  font-size:calc(var(--gba-px) * 16);
+  background:transparent;border:0;color:var(--gba-ink-soft);box-shadow:none;
+}
+#game #dialogue .dialogue-next{
+  background:transparent;border:0;box-shadow:none;
+  color:var(--gba-teal-deep);
+  padding-right:calc(var(--gba-px) * 16);
+  position:relative;
+}
+#game #dialogue .dialogue-next::after{
+  content:"";position:absolute;right:calc(var(--gba-px) * 4);top:50%;
+  width:calc(var(--gba-px) * 7);height:calc(var(--gba-px) * 7);
+  translate:0 -50%;
+  background:var(--gba-rust);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  animation:gba-bob .9s steps(2,end) infinite;
+}
+#game #dialogue .dialogue-next[data-last="true"]::after{border-radius:0;clip-path:none;width:calc(var(--gba-px) * 5);height:calc(var(--gba-px) * 5)}
+
+@media(max-width:520px){
+  #dialogue{padding-inline:4px}
+  .dialogue-cast{width:100%;height:min(42dvh,86vw)}
+  .dialogue-board{padding:calc(var(--gba-edge) + var(--gba-px) * 2) calc(var(--gba-edge) + var(--gba-px) * 4)}
+  .dialogue-line{min-height:calc(var(--gba-px) * 44)}
+}
+@media(max-height:420px){
+  .dialogue-cast{height:48dvh}
+  .dialogue-line{min-height:calc(var(--gba-px) * 18)}
+}
+@media(prefers-reduced-motion:reduce){
+  #dialogue[open] .dialogue-board{animation:none}
+  #game #dialogue .dialogue-next::after{animation:none}
+  .dialogue-portrait{transition:none}
+}
