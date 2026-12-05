@@ -44,7 +44,7 @@ Menu **Pokédex** memuat 666 entri dari 575 nomor National. Bentuk yang belum di
 
 Untuk duel privat, satu pemain membuat kode di konter Balai Liga dan lawannya memasukkan kode dari akun serta sesi browser lain. Gym memakai dua peserta, Elite Four empat, dan Masters Eight delapan. Server membentuk braket gugur ketika divisi dan format yang sama penuh. Peserta yang putus koneksi dapat login kembali. Setiap giliran PvP memiliki batas tiga menit. Saat waktu habis, pemain yang sudah mengirim aksi menang. Jika keduanya melewatkan giliran, peserta pertama pada pasangan lolos.
 
-Aruna, Kirana, Laras, Ratih dan Maira sudah mendapat persetujuan desain. Lima trainer baru dan empat karakter tamu menggunakan lembar konsep yang tersedia. Lima desain arsip tersimpan di galeri. Kalahkan trainer dalam duel PvE untuk membuka penampilannya, kemudian berganti di konter **Butik Pita**. Profil lama yang telah membuka Aruna tetap dapat memakainya. [Galeri konsep](docs/concepts/review.html) · [Pratinjau sprite dan animasi](http://localhost:3000/trainer.html).
+Aruna, Kirana, Laras, Ratih dan Maira sudah mendapat persetujuan desain. Lima trainer baru dan empat karakter tamu menggunakan lembar konsep yang tersedia. Lima desain arsip tersimpan di galeri. Kalahkan trainer dalam duel PvE untuk membuka penampilannya, kemudian berganti di konter **Butik Pita**. Profil lama yang telah membuka Aruna tetap dapat memakainya. [Galeri konsep](https://github.com/symful/waifumon/tree/main/docs/concepts) · [Pratinjau sprite dan animasi](http://localhost:3000/trainer.html).
 
 ### Tampilan dunia dan arena
 
