@@ -115,3 +115,19 @@ Halaman di luar `index.html` — `trainer.html`, `audio.html`, `compare.html`,
 tata halaman (kepala papan tinta, kartu, tabel, tombol). Jangan menyalin aturan
 itu ke `<style>` halaman, jangan memuat `gba-pages.css` di `index.html`, dan
 jangan menambah berkas CSS halaman baru selama dua lembar ini cukup.
+
+## 10. Sabuk perintah pertarungan
+
+- Tinggi sabuk hanya boleh `calc(var(--gba-px) * 84)` lewat `--command-h` di
+  `public/battle.css`. Jangan memakai `vh`, persen layar, atau `max-height` yang
+  mengikuti isi.
+- Jangan menulis `--command-h` dari JavaScript. `app.js` pernah melakukannya lewat
+  `ResizeObserver` dan panel battle tumbuh 12 px setiap pengamatan sampai melewati
+  tinggi layar.
+- Kotak kiri dan kanan diatur berdasarkan posisi (`#panel > *:first-child` dan
+  `:last-child`), bukan nama kelas, supaya kotak kiri tetap melebar dan kotak kanan
+  tetap 400 px di sudut kanan.
+- Latar arena memakai `background-repeat:no-repeat` dan `background-size:cover`
+  pada `#battlefield`; tanpa itu gambar diulang.
+- Penanda fokus memakai `box-shadow` ke dalam, bukan `outline`, karena
+  `overflow:hidden` memotong outline menjadi garis.

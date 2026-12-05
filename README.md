@@ -143,7 +143,8 @@ WaifuMon-Rival-Kaldera/
     ├── PANDUAN_INSTALASI.md           # Panduan instalasi (Windows, macOS, Linux)
     ├── GBA_UI.md                      # Catatan teknis antarmuka GBA
     ├── ARSITEKTUR.md                  # Peta lapis klien, server, simulator
-    └── JOBSHEET_BAB3_VECTOR_VALLEY.docx  # Lembar kerja mahasiswa (kode, tangkapan layar, dan analisis)
+    ├── JOBSHEET_BAB3_VECTOR_VALLEY.docx  # Templat lembar kerja (tidak diubah)
+    └── JOBSHEET_BAB3_VECTOR_VALLEY_053_055.docx  # Lembar kerja terisi, 18 halaman, bukti di docs/bukti/
 ```
 
 ---
@@ -273,7 +274,7 @@ Unggah hasil pekerjaanmu pada penugasan di **Microsoft Teams** dengan menyertaka
 1. **Arsip proyek kode sumber** (`.zip` berisi `game_wasm/`, `server/`, `public/`, `migrations/`, dan `README.md`). **Kecualikan folder `game_wasm/target/` dan `server/target/`** agar arsip lebih kecil. *(Opsional: kamu boleh mencantumkan tautan repositori GitHub pribadimu di catatan pengumpulan MS Teams atau Jobsheet jika menyimpan arsip kode di GitHub.)*
 2. **Berkas `server/game.db`** hasil pengujianmu sendiri di dalam paket pengumpulan (berisi minimal satu akun dengan nama atau NIM-mu, serta kolom baru hasil migrasi SQLite). *(Catatan: apabila kamu juga meng-commit ke Git pribadi, file `.db` ada di `.gitignore`, sehingga perlu ditambahkan eksplisit dengan `git add -f server/game.db`.)*
 3. **Penjelasan singkat (3-5 kalimat)** di bagian bawah `README.md` (dan pada Isian 5.1 di Jobsheet) mengenai **modifikasi vektor** yang kamu buat.
-4. **Berkas [`docs/JOBSHEET_BAB3_VECTOR_VALLEY.docx`](docs/JOBSHEET_BAB3_VECTOR_VALLEY.docx)** yang telah diisi lengkap (potongan kode, tangkapan layar yang menunjukkan terminal, peramban, dan isi `game.db`, serta jawaban analisis).
+4. **Berkas [`docs/JOBSHEET_BAB3_VECTOR_VALLEY_053_055.docx`](docs/JOBSHEET_BAB3_VECTOR_VALLEY_053_055.docx)** yang telah diisi lengkap (potongan kode, tangkapan layar yang menunjukkan terminal, peramban, dan isi `game.db`, serta jawaban analisis).
 
 ## Implementasi keempat tantangan vektor
 
@@ -286,3 +287,17 @@ Dua tantangan yang kami pilih adalah **Opsi 1 (arus sungai)** dan **Opsi 3 (lant
 **Opsi 3 — Puzzle lantai es.** Di Gua Prisma, es mempertahankan momentum dan menginterpolasi kecepatan menuju arah masukan, tabrakan membuang proyeksi kecepatan pada normal dinding, dan dua penjaga dengan sudut pandang 62° serta 100° mendeteksi pemain melalui dot product.
 
 **Opsi 4 — Sprite AI.** Orientasi vektor gerak memilih baris depan, belakang, kiri atau kanan pada spritesheet. Kolom animasi mengikuti fase langkah, lari, dan kegiatan karakter.
+
+### Antarmuka pertarungan
+
+Pertarungan memakai satu layar penuh: latar arena mengisi seluruh jendela, Pokémon
+dan pelat HP berdiri di atasnya, lalu sabuk perintah di bawah. Sabuk itu tingginya
+tetap, `calc(var(--gba-px) * 84)` = 168 px, bukan persentase layar. Di dalamnya ada
+dua kotak: kotak kiri berisi giliran, catatan, dan keterangan jurus; kotak kanan
+berisi daftar perintah. Kotak kiri melebar mengisi sisa ruang, kotak kanan selebar
+`calc(var(--gba-px) * 200)` = 400 px dan menempel sudut kanan.
+
+Kedua kotak memakai bingkai yang sama, `frame-02` dengan irisan 8 px, dan isi
+kertas `rgba(255,251,230,.9)`. Panah pilihan berkedip di kiri tiap tombol, dan
+penanda fokus digambar dengan `box-shadow` ke dalam supaya tidak terpotong
+`overflow:hidden`. Tombol panah memindahkan pilihan satu langkah, bukan dua.

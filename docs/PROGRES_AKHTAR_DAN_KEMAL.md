@@ -103,3 +103,18 @@ Commit lanjutan mencakup antarmuka GBA, pengujian, perbaikan server, dan dokumen
 ## Cakupan versi ini
 
 Mega Evolution sudah bisa dipakai saat battle. Dynamax masih menunggu implementasi. Adegan kedatangan di dermaga sudah bisa dimainkan. Rangkaian tutorial Tanda Pulang masih berupa rancangan.
+
+## Lembar kerja dan berkas yang dipakai
+
+Lembar kerja yang dikumpulkan adalah
+`docs/JOBSHEET_BAB3_VECTOR_VALLEY_053_055.docx`. Berkas itu dibangun dari templat
+`docs/JOBSHEET_BAB3_VECTOR_VALLEY.docx` yang tidak diubah, lalu diisi dengan
+keluaran perintah nyata dan enam belas tangkapan layar di `docs/bukti/`. Versi
+sebelumnya, `JOBSHEET_BAB3_VECTOR_VALLEY_Progress_053_055.docx`, sudah dihapus dan
+diganti berkas baru ini.
+
+Perbaikan antarmuka terakhir yang menyertai berkas tersebut: sabuk perintah battle
+dibuat setinggi tetap 168 px, kotak kiri melebar sementara kotak kanan 400 px di
+sudut, bingkai kedua kotak disamakan, latar arena berhenti berulang, penanda fokus
+tidak lagi terpotong menjadi garis, dan navigasi panah kembali satu langkah.
+Rinciannya ada di `docs/GBA_UI.md`.

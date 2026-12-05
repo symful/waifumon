@@ -142,3 +142,33 @@ dihitung dari berkas (`frames = tinggi / lebar`), bukan dari angka hafalan.
 5. Buka `http://127.0.0.1:3000/trainer.html` dan `audio.html` untuk memastikan
    `gba-pages.css` termuat setelah `gba.css`.
 6. Hapus atau blokir berkas uji sebelum menyalin `public/` ke `deploy/`.
+
+## Sabuk perintah pertarungan
+
+Tata letak battle diatur `public/battle.css`, bukan `style.css`, karena
+`#menu` dipakai ulang sebagai sabuk perintah.
+
+| Bagian | Aturan | Nilai |
+| --- | --- | --- |
+| Tinggi sabuk | `#game.in-battle{--command-h}` | `calc(var(--gba-px) * 84)` = 168 px, tetap |
+| Konsol | `#game.in-battle .console` | satu kolom, latar transparan, tanpa `::before` |
+| Susunan kotak | `#game.in-battle #panel` | flex baris, `align-items:stretch` |
+| Kotak kiri (giliran) | `#panel > *:first-child` | `flex:1 1 auto`, melebar |
+| Kotak kanan (jurus) | `#panel > *:last-child` | `flex:0 0 calc(var(--gba-px) * 200)` = 400 px |
+| Bingkai | `.battle-copy::before`, `.battle-choices::before` | `frame-02`, irisan 8, tepi `calc(var(--gba-px) * 4)` |
+| Latar arena | `#battlefield` | `background-repeat:no-repeat; background-size:cover` |
+
+Empat hal yang mudah terulang dan harus dijaga:
+
+1. Tinggi sabuk tidak boleh memakai `vh` atau persen. `app.js` pernah menulis
+   `--command-h` dari `ResizeObserver`, dan CSS yang membaca variabel itu membuat
+   panel tumbuh 12 px setiap pengamatan sampai 1.308 px. Penulisan dari JS sudah
+   dihentikan; jangan dihidupkan lagi.
+2. Latar battle dipasang mesin sebagai `background-image` pada `#battlefield`.
+   Tanpa `no-repeat` + `cover`, gambar yang lebih kecil dari lapangan diulang
+   tiga kali.
+3. Penanda fokus tombol memakai `outline` global dengan `outline-offset` negatif.
+   Di dalam `overflow:hidden` outline itu terpotong menjadi satu garis, jadi daftar
+   jurus memakai `box-shadow` ke dalam.
+4. Navigasi panah di `app.js` dulu melompat dua langkah karena sisa tata letak dua
+   kolom. Sekarang satu langkah per tekan.

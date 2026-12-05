@@ -49,3 +49,19 @@ Harga berikut menggunakan koin hasil petualangan di Kaldera. Obat dan bola dipil
 Lemahkan Pokémon liar untuk meningkatkan peluang tangkap. Kaldera memakai catch rate spesies, perbandingan HP saat ini dengan HP maksimum, jenis bola, dan status target. Tidur dan beku memberi bonus lebih besar daripada lumpuh, terbakar, atau keracunan. [Bulbapedia tentang catch rate](https://bulbapedia.bulbagarden.net/wiki/Catch_rate)
 
 Dialga Origin, Palkia Origin, Giratina Origin, serta tiga wujud Ogerpon bertopeng memasuki battle dengan item khusus wujudnya. Misalnya, Ogerpon Wellspring membawa Wellspring Mask.
+
+## Tampilan giliran
+
+Layar pertarungan memakai satu bidang penuh. Latar arena menutupi seluruh jendela,
+dua Pokémon berdiri di atasnya bersama pelat nama dan HP, lalu sabuk perintah di
+bawah setinggi 168 px.
+
+Kotak kiri menampilkan giliran ke berapa, format pertandingan, pertanyaan
+"apa yang akan dilakukan", dan catatan giliran sebelumnya bila ada. Kotak kanan
+menampilkan empat perintah utama pada giliran biasa (Bertarung, Tas, Pokémon,
+Kabur) atau daftar jurus beserta sisa PP saat memilih serangan. Panah ▶ berkedip di
+kiri tombol yang sedang disorot.
+
+Tombol panah memindahkan sorotan satu tombol, `Z` atau `Enter` memilih, `X` atau
+`Escape` kembali. Di layar persiapan tim, daftar Pokémon muncul sebagai kisi kartu
+dan pilihan dikunci dengan tombol "Kunci pilihan".
