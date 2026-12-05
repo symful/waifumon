@@ -17,7 +17,6 @@ public/gba/
   anim/            84 strip sprite battle_anims
   manifest.json    indeks aset (nama, ukuran, jumlah bingkai, sel)
 public/battle-anim.js   mesin animasi serangan 240x160
-public/gba-preview.html ruang uji manual (bukan bagian rilis)
 ```
 
 ## Palet
@@ -52,10 +51,8 @@ digambar **di dalam** kotak elemen.
 ## Huruf bitmap
 
 `latin_normal.png` adalah atlas 16×16 sel berukuran 16 px. Setiap byte dari
-`charmap.txt` menunjuk satu sel. Huruf dibangun menjadi TTF oleh
-`_incoming/build_font.py`, skrip yang berada **di luar repo** dan tidak ikut
-di-commit. Yang tersimpan di repo hanya hasilnya (`public/gba/fonts/*.ttf`) dan
-`public/gba/manifest.json`; jangan menuliskan skrip itu sebagai berkas proyek.
+`charmap.txt` menunjuk satu sel. Huruf dibangun menjadi TTF di luar repo; yang tersimpan di sini hanya hasilnya
+(`public/gba/fonts/*.ttf`) dan `public/gba/manifest.json`.
 Aturan bangun yang dipakai skrip tersebut:
 
 - `unitsPerEm = 16`, satu piksel sel = satu unit;
@@ -111,23 +108,17 @@ penting karena `gba-pages.css` membaca token dari `gba.css`.
 | `public/audio.html` | ruang dengar | `gba.css` + `gba-pages.css` |
 | `public/compare.html` | perbandingan visual | `gba.css` + `gba-pages.css` |
 | `public/peta.html` | atlas kawasan | `gba.css` + `gba-pages.css` |
-| `public/gba-preview.html` | ruang uji manual | `gba.css` + lembar permainan lain |
 
 `gba-pages.css` mengatur badan halaman, kepala papan tinta, kartu, tabel, dan
 tombol untuk halaman luar. Jangan memuatnya di `index.html` dan jangan menyalin
-aturannya ke `<style>` per halaman. `gba-preview.html` bukan halaman rilis:
+aturannya ke `<style>` per halaman. Berkas uji manual bukan halaman rilis:
 `public/` adalah akar `ServeDir` di `server/src/main.rs`, jadi berkas itu ikut
 tersaji bila tidak dihapus sebelum rilis.
 
 ## Menambah aset baru
 
-Skrip penyusun aset `_incoming/stage_gba.py` berada **di luar repo** dan tidak
-ikut di-commit. Bila skrip itu tersedia di workspace kerja, jalankan dari akar
-workspace:
-
-```powershell
-python _incoming/stage_gba.py
-```
+Aset GBA disusun di luar repo, lalu `public/gba/manifest.json` diperbarui dengan
+tangan dan ikut di-commit bersama berkasnya.
 
 Skrip mengunduh dari `pret/pokeemerald`, membuat latar hitam menjadi
 transparan, menulis ulang `public/gba/manifest.json`, dan melaporkan aset yang
@@ -142,7 +133,7 @@ dihitung dari berkas (`frames = tinggi / lebar`), bukan dari angka hafalan.
 2. Jalankan server dari `server/`: `cargo run --locked`. Port bawaan
    `0.0.0.0:3000` (variabel `VALLEY_BIND`); set `VALLEY_BIND=127.0.0.1:3000`
    bila ingin loopback saja.
-3. Buka `http://127.0.0.1:3000/gba-preview.html`. Periksa jendela sembilan-potong,
+3. Buka halaman uji komponen, lalu periksa jendela sembilan-potong,
    pelat HP, percakapan yang dicetak per huruf, dan satu serangan di kanvas
    240×160.
 4. Buka DevTools → Network, muat ulang. Tidak boleh ada 404 untuk
@@ -150,4 +141,4 @@ dihitung dari berkas (`frames = tinggi / lebar`), bukan dari angka hafalan.
    `/gba/battle/*`.
 5. Buka `http://127.0.0.1:3000/trainer.html` dan `audio.html` untuk memastikan
    `gba-pages.css` termuat setelah `gba.css`.
-6. Hapus atau blokir `gba-preview.html` sebelum menyalin `public/` ke `deploy/`.
+6. Hapus atau blokir berkas uji sebelum menyalin `public/` ke `deploy/`.

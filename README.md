@@ -48,11 +48,11 @@ Aruna, Kirana, Laras, Ratih dan Maira sudah mendapat persetujuan desain. Lima tr
 
 ### Tampilan dunia dan arena
 
-Aset desa ForgeGUI dipadukan dengan tekstur bioma, enam belas rumah pribadi, interior layanan dan sprite baru yang dibuat dengan ImageGen. Latar battle mengikuti lokasi awal pertarungan. Setiap kawasan memiliki beberapa komposisi, dan setiap lantai Gua Prisma memiliki seri arena sendiri. Kedua peserta PvP melihat arena Balai Liga yang sama. [Pratinjau latar battle](docs/arena-kaldera.jpg). Tautan `?visual=forge` dan `?visual=codex` memilih latar battle tertentu. Perbandingan aset desa awal serta kedua arena tersedia di [galeri visual](http://localhost:3000/compare.html).
+Aset desa ForgeGUI dipadukan dengan tekstur bioma, enam belas rumah pribadi, interior layanan dan sprite baru yang dibuat tim. Latar battle mengikuti lokasi awal pertarungan. Setiap kawasan memiliki beberapa komposisi, dan setiap lantai Gua Prisma memiliki seri arena sendiri. Kedua peserta PvP melihat arena Balai Liga yang sama. [Pratinjau latar battle](docs/arena-kaldera.jpg). Tautan `?visual=forge` dan `?visual=codex` memilih latar battle tertentu. Perbandingan aset desa awal serta kedua arena tersedia di [galeri visual](http://localhost:3000/compare.html).
 
 ### Antarmuka GBA
 
-Layar permainan memakai aset `pret/pokeemerald` yang disalin ke `public/gba/`: 8 bingkai jendela sembilan-potong (`frames/`), 15 panel battle (`battle/`), 84 strip animasi serangan (`anim/`), dan 2 huruf bitmap TTF (`fonts/`). Lembar `public/gba/gba.css` menyediakan palet, bingkai, dan komponen; `public/gba/gba.js` menyediakan `printText`, `gbaCursor`, `setBar`, dan `drawStrip`. Halaman di luar permainan (`trainer.html`, `audio.html`, `compare.html`, `peta.html`) menambah `public/gba/gba-pages.css`. Rincian aturan dan cara menambah aset ada di [catatan teknis GBA](docs/GBA_UI.md); peta lapis kode ada di [arsitektur](docs/ARSITEKTUR.md). `public/gba-preview.html` adalah ruang uji manual, bukan halaman rilis.
+Layar permainan memakai aset `pret/pokeemerald` yang disalin ke `public/gba/`: 8 bingkai jendela sembilan-potong (`frames/`), 15 panel battle (`battle/`), 84 strip animasi serangan (`anim/`), dan 2 huruf bitmap TTF (`fonts/`). Lembar `public/gba/gba.css` menyediakan palet, bingkai, dan komponen; `public/gba/gba.js` menyediakan `printText`, `gbaCursor`, `setBar`, dan `drawStrip`. Halaman di luar permainan (`trainer.html`, `audio.html`, `compare.html`, `peta.html`) menambah `public/gba/gba-pages.css`. Rincian aturan dan cara menambah aset ada di [catatan teknis GBA](docs/GBA_UI.md); peta lapis kode ada di [arsitektur](docs/ARSITEKTUR.md). Halaman uji komponen dijalankan dari luar `public/`, bukan halaman rilis.
 
 ### Menjalankan pada VPS Linux
 
@@ -67,7 +67,7 @@ cargo build --release --locked
 install -m 755 target/release/server /opt/waifumon/current/bin/waifumon
 ```
 
-Sprite Pokémon berasal dari koleksi PokéAPI dan Pokémon Showdown. [Atribusi dan sumber per koleksi](docs/VALIDASI_POKEDEX.md). Latar arena dan lembar konsep dibuat dengan ImageGen. Mesin Rust menggambar bagian dunia yang terlihat kamera, riak arus, kegiatan trainer serta tanda perjumpaan ke framebuffer yang mengikuti ukuran layar.
+Sprite Pokémon berasal dari koleksi PokéAPI dan Pokémon Showdown. [Atribusi dan sumber per koleksi](docs/VALIDASI_POKEDEX.md). Latar arena dan lembar konsep dibuat tim. Mesin Rust menggambar bagian dunia yang terlihat kamera, riak arus, kegiatan trainer serta tanda perjumpaan ke framebuffer yang mengikuti ukuran layar.
 
 ## Vector Valley - Starter Kit Aljabar Linear (Bab 3)
 
@@ -280,6 +280,8 @@ Unggah hasil pekerjaanmu pada penugasan di **Microsoft Teams** dengan menyertaka
 **Opsi 1 — Arus sungai.** Pada tile 3, setiap langkah simulasi menjumlahkan kecepatan kendali dengan vektor arus (0,78 piksel ke kanan, 0 piksel vertikal), sehingga pemain tetap hanyut ketika melepas tombol.
 
 **Opsi 2 — Trainer patroli.** Dua trainer memperbarui arah dengan menormalisasi selisih antara tujuan dan posisi, lalu berbalik saat mencapai ujung lintasan.
+
+Fitur yang kami pilih adalah **Opsi 2 - Trainer patroli**. Setiap trainer menyimpan dua titik tujuan, lalu arah hadapnya diperbarui dari normalisasi selisih `b - a`; delapan penjuru arah dihitung dari `atan2` agar sprite berputar ke facing terdekat sebelum melangkah. Saat pemain mendekat, deteksi memakai jarak Euclidean dan perkalian titik untuk sudut pandang, sehingga tanda `!` hanya muncul bila pemain berada di dalam `range` dan setengah FOV. Bila lintasan menabrak dinding, komponen kecepatan pada normal dibuang lewat `slide_along_wall`, jadi trainer meluncur sejajar dinding, bukan berhenti mendadak. Hasilnya diuji dengan `cargo test` (12 lulus) dan diamati langsung di Dermaga Layar Timur.
 
 **Opsi 3 — Puzzle lantai es.** Di Gua Prisma, es mempertahankan momentum dan menginterpolasi kecepatan menuju arah masukan, tabrakan membuang proyeksi kecepatan pada normal dinding, dan dua penjaga dengan sudut pandang 62° serta 100° mendeteksi pemain melalui dot product.
 

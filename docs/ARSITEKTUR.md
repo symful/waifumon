@@ -1,7 +1,7 @@
 # Arsitektur Kaldera
 
-Peta lapis yang menjalankan WaifuMon: Rival Kaldera. Rujukan diperiksa pada
-pohon kerja 2026-12-05.
+Peta lapis yang menjalankan WaifuMon: Rival Kaldera. Rujukan mengikuti kode
+pada cabang `main`.
 
 ## Tiga lapis
 
@@ -64,7 +64,7 @@ Didaftarkan di `Router` pada `server/src/main.rs` (`fn main`).
   yang sudah dipakai; tambah berkas baru.
 - `server/build.rs` menjalankan Node saat kompilasi; `cargo build` di `server/`
   gagal tanpa `node` di `PATH`.
-- `public/` adalah akar `ServeDir`, termasuk `gba-preview.html`. Saring berkas
+- `public/` adalah akar `ServeDir`. Saring berkas
   uji sebelum rilis.
 
 ## Berkas kunci

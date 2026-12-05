@@ -1,8 +1,8 @@
 ﻿/* ============================================================================
-   Kaldera GBA â€” interface kit
+   Kaldera GBA — interface kit
    ---------------------------------------------------------------------------
    Every window, button, bar and cursor in WaifuMon is drawn from the Game Boy
-   Advance interface language used by PokÃ©mon Emerald (pret/pokeemerald):
+   Advance interface language used by Pokémon Emerald (pret/pokeemerald):
 
      frames/        graphics/text_window/*.png      24x24 nine-slice borders
      battle/        graphics/battle_interface/*.png healthboxes, HP bars, balls
@@ -175,7 +175,7 @@ body{
 }
 #game button:disabled{opacity:.45;filter:grayscale(1)}
 
-/* Flat list rows with the â–¶ cursor â€” the only "selection" the GBA knows. */
+/* Flat list rows with the ▶ cursor — the only "selection" the GBA knows. */
 .gba-list{display:grid;gap:0;margin:0;padding:0;list-style:none}
 .gba-list>button,.gba-list>li>button{
   display:flex;align-items:center;gap:calc(var(--gba-px) * 6);

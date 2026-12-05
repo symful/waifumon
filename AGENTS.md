@@ -89,21 +89,17 @@ buram. Aturannya:
 - `server/build.rs` memanggil `node journeys.mjs` dan `node habitats.mjs`, dan
   `server/src/simulation.rs` menjalankan `server/simulator/bridge.cjs`. Node 18+
   wajib ada sebelum `cargo build`/`cargo run` di `server/`.
-- Skrip `_incoming/stage_gba.py` dan `_incoming/build_font.py` berada **di luar
-  repo**. `public/gba/manifest.json` adalah indeks yang di-commit; bila skrip itu
-  tidak tersedia, tambahkan entri manifes dengan tangan dan jangan mengarang
-  jumlah bingkai.
+- Aset GBA disusun di luar repo. `public/gba/manifest.json` adalah indeks yang
+  di-commit; tambahkan entri dengan tangan bila ada berkas baru, dan jangan
+  mengarang jumlah bingkai.
 
 ## 8. Sebelum commit
 
-1. `public/gba-preview.html` harus tampil benar (jendela, pelat HP, percakapan,
-   satu serangan).
-2. Tidak ada berkas uji (`font-test.html`, `*-preview.html`) yang ikut ke
-   `deploy/`. `public/` adalah akar `ServeDir` di `server/src/main.rs`, jadi
-   `public/gba-preview.html` ikut tersaji di produksi bila tidak dihapus atau
-   diblokir sebelum rilis. Jangan menautkannya dari halaman rilis.
-3. Pesan commit memakai bentuk `area(lingkup): kalimat perintah` seperti 61
-   commit lama, ditulis dalam bahasa Indonesia.
+1. Tidak ada berkas uji (`font-test.html`, `*-preview.html`) di dalam `public/`.
+   `public/` adalah akar `ServeDir` di `server/src/main.rs`, jadi berkas uji ikut
+   tersaji di produksi.
+2. Pesan commit memakai bentuk `area(lingkup): kalimat perintah`, ditulis dalam
+   bahasa Indonesia.
 
 ## 9. Halaman luar permainan
 

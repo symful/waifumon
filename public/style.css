@@ -113,7 +113,7 @@ body.playing {overflow:hidden;background:#24483b}
 .binding-grid{display:grid;grid-template-columns:minmax(6rem,1.25fr) repeat(2,minmax(4rem,1fr));gap:.4rem;align-items:center;margin:1rem 0}.binding-grid button{min-height:2.35rem;padding:.35rem;overflow-wrap:anywhere}
 
 /* ==========================================================================
-   GBA pass — appended by the interface perbaikan.
+   GBA pass — appended for the GBA interface.
    The rules above built a web dashboard. These rules put the GBA back:
    nine-slice window frames, bitmap type, dithered translucency, hard edges.
    ========================================================================== */

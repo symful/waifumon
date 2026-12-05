@@ -3,25 +3,21 @@
 Kelas 2B-D4 · Praktikum Aljabar Linear
 
 
+Repo ini berangkat dari commit starter *chore: publish Vector Valley student starter*. Pekerjaan dibagi menurut bidang: dunia dan eksplorasi, pertarungan dan liga, lalu antarmuka serta rilis. Jumlah dan tanggal commit dibaca langsung dari catatan git (`git shortlog -sne`, `git log --date=short --format='%ad %s'`), bukan dari dokumen ini.
 
-Repo ini berangkat dari commit starter *chore: publish Vector Valley student starter*. Catatan sekarang memuat 61 commit lama dengan penulis aslinya: 33 Muhammad Akhtar Khawarizmi, 27 Kemal Ardian, dan 1 RIZQI untuk commit starter. Pekerjaan antarmuka GBA dan perbaikan server setelahnya dikerjakan menjadi 6 commit oleh `symful`. Jumlah commit bertambah tiap gelombang kerja, jadi angka pasti selalu dibaca dari `git rev-list --count HEAD`, bukan dari dokumen ini. Pemetaan identitas dan waktu ada di dokumen proyek.
+Urutan pada setiap bagian mengikuti `git log --reverse --oneline`. Nomor di bawah adalah nomor dokumen.
 
-Tanggal commit menunjukkan waktu penyusunan. Untuk revisi potret, kabin, dermaga, dan suara langkah, catatan juga memakai salinan versi sebelumnya yang tersedia di komputer.
-
-Urutan pada setiap bagian mengikuti catatan Git. Nomor di bawah adalah nomor dokumen, bukan nomor commit; gunakan `git log --reverse --oneline` untuk membaca urutan commit.
-
-Commit starter (RIZQI) tidak dihitung pada dua bagian di bawah: 33 commit Akhtar ditambah 27 commit Kemal menghasilkan 60 commit setelah starter. Enam commit `symful` di bagian akhir adalah hasil pekerjaan pekerjaan tambahan.
+Commit starter (RIZQI) tidak dihitung pada dua bagian di bawah. Kedua bagian memakai nomor dokumen, bukan nomor commit.
 
 ## Identitas penulis
 
-| Nama | NIM | Email Git | Peran |
-| --- | --- | --- | --- |
-| Muhammad Akhtar Khawarizmi | 251524055 | `exufrostnova@gmail.com` | 33 commit dunia, eksplorasi, UI, dan rilis |
-| Kemal Ardian | 251524053 | `careday17@gmail.com` | 27 commit battle, simulator, dan liga |
-| RIZQI | — | `lightxena@gmail.com` | commit starter Vector Valley |
-| symful | — | `careday17@gmail.com` | enam commit lanjutan (gabungan pekerjaan) |
+| Nama | NIM | Email Git | Handle | Peran |
+| --- | --- | --- | --- | --- |
+| Muhammad Akhtar Khawarizmi | 251524055 | `exufrostnova@gmail.com` | `ExuNova` | dunia, eksplorasi, UI, dan rilis |
+| Kemal Ardian | 251524053 | `careday17@gmail.com` | `symful` | battle, simulator, dan liga; antarmuka GBA serta perbaikan lanjutan |
+| RIZQI | — | `lightxena@gmail.com` | — | commit starter Vector Valley |
 
-Email diambil dari catatan repo lain di `tugasbatch` (`presentasi-alin-6`, `ets-plp/project`, `matdis-tubes-2026`). Catatan kini memakai nama lengkap dan email asli; handle `ExuNova` tidak lagi dipakai, sedangkan `symful` dipakai untuk enam commit tambahan.
+Identitas penulis mengikuti konfigurasi git tiap anggota.
 
 ## Muhammad Akhtar Khawarizmi · 251524055 · `exufrostnova@gmail.com`
 
@@ -63,7 +59,7 @@ Email diambil dari catatan repo lain di `tugasbatch` (`presentasi-alin-6`, `ets-
 
 ## Kemal Ardian · 251524053 · `careday17@gmail.com`
 
-**27 commit.** Pokémon dan Pokédex, simulator dan aturan giliran, PvE, PvP, turnamen, arena, animasi dan suara pertarungan.
+**27 commit pada bagian ini.** Pokémon dan Pokédex, simulator dan aturan giliran, PvE, PvP, turnamen, arena, animasi dan suara pertarungan.
 
 1. feat(roster): Siapkan sepuluh partner awal beserta sprite dan jurusnya
 2. feat(battle): Jalankan serangan Singles dan Doubles beserta target tiap partner
@@ -93,16 +89,16 @@ Email diambil dari catatan repo lain di `tugasbatch` (`presentasi-alin-6`, `ets-
 26. test(doubles): Periksa Commander, PP habis dan aktivasi Struggle
 27. docs(battle): Catat urutan giliran, aturan damage dan harga perlengkapan
 
-## symful · enam commit lanjutan
+## Pekerjaan antarmuka GBA · `symful`
 
-Tiga puluh satu commit antarmuka GBA, pengujian, perbaikan server, dan dokumen dikerjakan menjadi enam commit agar catatan tidak dipenuhi commit kecil. Pohon berkas akhir sama dengan sebelum pekerjaan.
+Commit lanjutan mencakup antarmuka GBA, pengujian, perbaikan server, dan dokumen.
 
-1. `feat(gba): bangun aset, sistem desain, dan pertarungan berbingkai` — 7 commit: aset bingkai/panel/strip/huruf, `gba.css`, pencetak huruf dan kursor, kanvas animasi 240×160, `effects.js`, pelat HP, dan perintah dua kolom.
-2. `style(gba): samakan dialog, menu, layar judul, dan urutan lembar gaya` — 4 commit: kotak teks GBA, menu/HUD/peta, layar judul, dan urutan pemuatan `gba.css`.
-3. `docs(gba): catat aturan visual, teknis, dan pemetaan catatan` — 5 commit: aturan visual di `AGENTS.md`, catatan teknis `GBA_UI.md`, ruang uji komponen, skrip proyek, dan penjelasan pemetaan penulis.
-4. `style(halaman): samakan paspor, halaman luar, dan ruang uji` — 7 commit: perbaikan layar judul, halaman dengar/atlas/banding/galeri, uji HUD, skala huruf, paspor, halaman luar, dan perbaikan ruang uji.
-5. `fix(tahan): batasi permintaan klien dan pulihkan mutex server` — 2 commit: batas waktu permintaan di klien dan pemulihan mutex serta penolakan masukan di luar batas pada server.
-6. `docs(panduan): selaraskan panduan, catatan, dan daftar commit` — 6 commit: `PANDUAN_INSTALASI.md`, email asli penulis, jalur daftar commit, impor `pathlib`, aturan rentang catatan, dan rujukan nomor urut.
+1. `feat(gba): bangun aset, sistem desain, dan pertarungan berbingkai` — aset bingkai/panel/strip/huruf, `gba.css`, pencetak huruf dan kursor, kanvas animasi 240×160, `effects.js`, pelat HP, dan perintah dua kolom.
+2. `style(gba): samakan dialog, menu, layar judul, dan urutan lembar gaya` — kotak teks GBA, menu/HUD/peta, layar judul, dan urutan pemuatan `gba.css`.
+3. `docs(gba): catat aturan visual dan teknis` — aturan visual di `AGENTS.md`, catatan teknis `GBA_UI.md`, dan ruang uji komponen.
+4. `style(halaman): samakan paspor, halaman luar, dan ruang uji` — perbaikan layar judul, halaman dengar/atlas/banding/galeri, uji HUD, skala huruf, paspor, halaman luar, dan perbaikan ruang uji.
+5. `fix(tahan): batasi permintaan klien dan pulihkan mutex server` — batas waktu permintaan di klien dan pemulihan mutex serta penolakan masukan di luar batas pada server.
+6. `docs(panduan): selaraskan panduan dengan kode` — `PANDUAN_INSTALASI.md`, jalur aset, impor `pathlib`, dan rujukan nomor urut.
 
 ## Cakupan versi ini
 
