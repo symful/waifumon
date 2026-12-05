@@ -250,6 +250,21 @@ Modifikasi `game_wasm/src/lib.rs` (dan/atau `public/index.html`) dengan menambah
 * **Opsi 3 - Custom Map & Obstacle:** Rancang ulang `MAP` menjadi puzzle lantai es (momentum dan interpolasi kecepatan) yang memuat rintangan dinding (proyeksi ortogonal) dan minimal dua NPC Trainer yang memiliki sudut pandang berbeda.
 * **Opsi 4 - Visualisasi Vektor / Sprite AI (Bonus):** Ganti kotak warna dengan *spritesheet* 16×16 yang dibuat dengan AI, atau gambar garis vektor arah hadap Trainer langsung di *framebuffer*.
 
+
+### Penjelasan modifikasi yang dikerjakan
+
+Empat opsi dikerjakan sekaligus. Arus sungai menambahkan tile `3` yang menjumlahkan
+vektor dorong tetap $\mathbf{w}=(0{,}78\,;\,0)$ ke kecepatan pemain setiap langkah,
+jadi pemain hanyut ke kanan walau tidak menekan tombol. Lantai es memakai interpolasi
+$\mathbf{v} + 0{,}10(\mathbf{u}-\mathbf{v})$ sehingga kecepatan berubah bertahap dan
+momentum bertahan setelah tombol dilepas, sementara tabrakan dinding membuang komponen
+normal lewat $\mathbf{v}-\mathrm{proj}_{\mathbf{n}}(\mathbf{v})$ agar pemain meluncur
+sepanjang dinding. Patroli trainer berjalan bolak-balik antara dua titik dengan arah
+satuan $\mathbf{d}/\lVert\mathbf{d}\rVert$, dan badan NPC berputar lewat delapan oktan
+sebelum melangkah sehingga sprite menghadap arah geraknya. Pengujian: `cargo test` di
+`game_wasm/` lulus 13 kasus, termasuk kasus patroli dua titik, momentum es, dan delapan
+oktan arah sprite.
+
 ---
 
 ## 6. Rubrik Penilaian (Microsoft Teams)

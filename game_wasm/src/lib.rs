@@ -105,11 +105,20 @@ impl Patrol {
         }
     }
     fn advance(&mut self) {
+        // Rute dua titik tetap berjalan sendiri; `guided_walk` hanya memberi pose
+        // untuk aktor yang posisinya disetir jalur dari klien.
+        if self.stops.len() > 1 {
+            self.patrol_step();
+            return;
+        }
         if self.guided_walk.is_some() {
             return;
         }
-        if self.stops.len() == 1 {
-            self.dir = Vec2::new(-1., 0.);
+        self.dir = Vec2::new(-1., 0.);
+    }
+
+    fn patrol_step(&mut self) {
+        if self.stops.len() < 2 {
             return;
         }
         if self.rest > 0 {
@@ -967,6 +976,17 @@ mod motion_tests {
         g.set_input(4);
         g.update();
         assert_eq!(g.player_stride, 0.);
+    }
+
+    #[test]
+    fn a_two_point_patrol_walks_even_when_the_client_guides_it() {
+        let mut patrol = Patrol::new(Vec2::new(0., 0.), Vec2::new(3., 4.), 60.);
+        patrol.guided_walk = Some(false);
+        for _ in 0..12 {
+            patrol.advance();
+        }
+        assert_eq!(patrol.pos, Vec2::new(3., 4.));
+        assert_eq!(patrol.goal, 0, "setelah sampai, tujuan berpindah balik ke titik awal");
     }
 
     #[test]
