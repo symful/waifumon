@@ -12,8 +12,11 @@ use argon2::{
     Argon2,
 };
 use axum::{
+    body::Body,
     extract::{DefaultBodyLimit, State},
     http::{header, HeaderMap, HeaderValue, StatusCode},
+    middleware,
+    response::Response,
     routing::{get, post},
     Json, Router,
 };
@@ -33,6 +36,12 @@ const SESSION_COOKIE: &str = "vector_valley_session";
 const SESSION_TTL: Duration = Duration::from_secs(8 * 60 * 60);
 const MAX_REQUEST_BODY: usize = 256 * 1024;
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
+const MIN_PASSWORD_CHARS: usize = 8;
+const MAX_USERNAME_CHARS: usize = 32;
+/// Hash Argon2id sungguhan untuk kata sandi sentinel. Login dengan nama yang
+/// tidak terdaftar tetap memverifikasi hash ini, sehingga waktu tanggapnya sama
+/// dengan login ke akun yang ada dan tidak membocorkan keberadaan akun.
+const DUMMY_PASSWORD_HASH: &str = "$argon2id$v=19$m=19456,t=2,p=1$3eI4AKyq4tMj48h3cbTbGg$vjZCdnHqtWtFagbObupIscd5OkhV9ErrdHXCQe7beQ4";
 
 type ApiError = (StatusCode, Json<ErrRes>);
 
@@ -94,6 +103,93 @@ fn internal_error(error: impl std::fmt::Display) -> ApiError {
     )
 }
 
+/// Alasan Indonesia untuk penolakan yang dibuat axum sendiri (bukan oleh
+/// penangan permintaan), supaya amplopnya seragam dengan `api_error`.
+fn rejection_reason(status: StatusCode) -> &'static str {
+    match status {
+        StatusCode::PAYLOAD_TOO_LARGE => "Badan permintaan terlalu besar.",
+        StatusCode::BAD_REQUEST => "Permintaan tidak dapat dibaca.",
+        StatusCode::UNSUPPORTED_MEDIA_TYPE => "Tipe konten harus application/json.",
+        StatusCode::UNPROCESSABLE_ENTITY => "Isi permintaan tidak valid.",
+        StatusCode::METHOD_NOT_ALLOWED => "Metode permintaan tidak didukung.",
+        StatusCode::NOT_FOUND => "Alamat tidak ditemukan.",
+        StatusCode::GATEWAY_TIMEOUT | StatusCode::REQUEST_TIMEOUT => {
+            "Permintaan melebihi batas waktu."
+        }
+        _ => "Permintaan gagal.",
+    }
+}
+
+/// Penolakan `Json`/`DefaultBodyLimit` keluar sebagai teks polos. Klien hanya
+/// membaca `{"error": ...}`, jadi setiap galat non-2xx yang belum JSON dibungkus
+/// dengan bentuk yang sama seperti `api_error`.
+async fn json_error_envelope(mut response: Response) -> Response {
+    let status = response.status();
+    if !(status.is_client_error() || status.is_server_error()) {
+        return response;
+    }
+    let already_json = response
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|value| value.starts_with("application/json"));
+    if already_json {
+        return response;
+    }
+    let payload = serde_json::json!({ "error": rejection_reason(status) }).to_string();
+    let headers = response.headers_mut();
+    // Badan diganti, jadi panjang lama tidak berlaku lagi; biar hyper menghitung ulang.
+    headers.remove(header::CONTENT_LENGTH);
+    headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("application/json"),
+    );
+    *response.body_mut() = Body::from(payload);
+    response
+}
+
+/// Aturan yang sama dipakai `voyage.rs` untuk nama penjelajah: panjang dihitung
+/// per karakter dan karakter kontrol selalu ditolak.
+fn validate_credentials(
+    username: &str,
+    password: &str,
+    registering: bool,
+) -> Result<(), ApiError> {
+    if username.is_empty() {
+        return Err(api_error(
+            StatusCode::BAD_REQUEST,
+            "Nama pengguna wajib diisi.",
+        ));
+    }
+    if registering {
+        if username.chars().count() > MAX_USERNAME_CHARS {
+            return Err(api_error(
+                StatusCode::BAD_REQUEST,
+                "Nama pengguna maksimal 32 karakter.",
+            ));
+        }
+        if username.chars().any(char::is_control) {
+            return Err(api_error(
+                StatusCode::BAD_REQUEST,
+                "Nama pengguna mengandung karakter kontrol.",
+            ));
+        }
+    }
+    if password.is_empty() {
+        return Err(api_error(
+            StatusCode::BAD_REQUEST,
+            "Kata sandi wajib diisi.",
+        ));
+    }
+    if registering && password.chars().count() < MIN_PASSWORD_CHARS {
+        return Err(api_error(
+            StatusCode::BAD_REQUEST,
+            "Kata sandi minimal 8 karakter.",
+        ));
+    }
+    Ok(())
+}
+
 fn lock<T>(mutex: &Mutex<T>) -> Result<MutexGuard<'_, T>, ApiError> {
     // A panic in one request must not take every later request down with it: the
     // data behind the mutex stays usable, so recover the guard instead of failing.
@@ -111,6 +207,14 @@ fn hash_password(password: &str) -> Result<String, PasswordError> {
     Ok(Argon2::default()
         .hash_password(password.as_bytes(), &salt)?
         .to_string())
+}
+
+/// Biaya verifikasi yang sama dengan login sungguhan, tanpa akun. Hasilnya
+/// selalu diabaikan: satu-satunya tujuan adalah mengisi waktu.
+fn verify_dummy_password(password: &str) -> Result<(), ApiError> {
+    let parsed = PasswordHash::new(DUMMY_PASSWORD_HASH).map_err(internal_error)?;
+    let _ = Argon2::default().verify_password(password.as_bytes(), &parsed);
+    Ok(())
 }
 
 fn migrate_passwords(conn: &mut Connection) -> Result<(), Box<dyn std::error::Error>> {
@@ -259,7 +363,18 @@ async fn main() {
         sessions: Mutex::new(HashMap::new()),
         auth_slots: Semaphore::new(2),
     });
-    let app = Router::new()
+    let app = build_router(state, &public_dir);
+
+    let addr = std::env::var("VALLEY_BIND").unwrap_or_else(|_| "0.0.0.0:3000".into());
+    let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
+    println!("Database SQLite: {}", db_path.display());
+    println!("Folder statis: {}", public_dir.display());
+    println!("Server berjalan di http://{addr}");
+    axum::serve(listener, app).await.unwrap();
+}
+
+fn build_router(state: Arc<AppState>, public_dir: &Path) -> Router {
+    Router::new()
         .route("/healthz", get(healthz))
         .route("/api/login", post(login))
         .route("/api/register", post(register))
@@ -276,15 +391,12 @@ async fn main() {
         // Batas ukuran dan waktu hanya untuk API; berkas statis tidak ikut dibatasi.
         .layer(DefaultBodyLimit::max(MAX_REQUEST_BODY))
         .layer(TimeoutLayer::new(REQUEST_TIMEOUT))
-        .nest_service("/", ServeDir::new(&public_dir))
-        .with_state(state);
-
-    let addr = std::env::var("VALLEY_BIND").unwrap_or_else(|_| "0.0.0.0:3000".into());
-    let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
-    println!("Database SQLite: {}", db_path.display());
-    println!("Folder statis: {}", public_dir.display());
-    println!("Server berjalan di http://{addr}");
-    axum::serve(listener, app).await.unwrap();
+        // Lapisan terluar: apa pun penolakan yang keluar dari rute di atas tetap
+        // berbentuk JSON. `ServeDir` ditambahkan sesudah ini, jadi berkas statis
+        // tidak ikut dibungkus.
+        .layer(middleware::map_response(json_error_envelope))
+        .nest_service("/", ServeDir::new(public_dir))
+        .with_state(state)
 }
 
 async fn healthz() -> Json<serde_json::Value> {
@@ -302,8 +414,9 @@ fn session_token(headers: &HeaderMap) -> Option<&str> {
 }
 
 fn find_user(conn: &Connection, username: &str) -> rusqlite::Result<Option<(i64, String)>> {
+    // Nama trainer tidak peka huruf besar/kecil: "Kemal" dan "kemal" akun yang sama.
     conn.query_row(
-        "SELECT id, password_hash FROM users WHERE username = ?1",
+        "SELECT id, password_hash FROM users WHERE LOWER(username) = LOWER(?1)",
         [username],
         |row| Ok((row.get(0)?, row.get(1)?)),
     )
@@ -320,6 +433,21 @@ fn authenticate(
         let hash = hash_password(&req.password).map_err(internal_error)?;
         let mut conn = lock(db)?;
         let tx=conn.transaction().map_err(internal_error)?;
+        // Keunikan dicek tanpa peduli huruf besar/kecil; indeks UNIQUE di SQLite
+        // masih peka huruf, jadi pemeriksaan ini yang menegakkan aturannya.
+        let taken: bool = tx
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM users WHERE LOWER(username) = LOWER(?1))",
+                [username],
+                |row| row.get(0),
+            )
+            .map_err(internal_error)?;
+        if taken {
+            return Err(api_error(
+                StatusCode::CONFLICT,
+                "Nama trainer sudah digunakan.",
+            ));
+        }
         let added = tx.execute(
             "INSERT INTO users (username, password_hash) VALUES (?1, ?2) ON CONFLICT(username) DO NOTHING",
             params![username, hash],
@@ -345,7 +473,16 @@ fn authenticate(
             let conn = lock(db)?;
             find_user(&conn, username).map_err(internal_error)?
         };
-        let (id, hash) = user.ok_or_else(invalid)?;
+        let (id, hash) = match user {
+            Some(found) => found,
+            None => {
+                // Akun tidak ada, tetapi verifikasi Argon2 tetap dijalankan atas
+                // hash sentinel supaya waktu tanggapnya tidak membedakan akun
+                // yang ada dari yang tidak.
+                verify_dummy_password(&req.password)?;
+                return Err(invalid());
+            }
+        };
         let parsed = PasswordHash::new(&hash).map_err(internal_error)?;
         Argon2::default()
             .verify_password(req.password.as_bytes(), &parsed)
@@ -403,12 +540,7 @@ async fn open_session(
     req: AuthReq,
     registering: bool,
 ) -> Result<(HeaderMap, Json<AuthRes>), ApiError> {
-    if req.username.trim().is_empty() || req.password.is_empty() {
-        return Err(api_error(
-            StatusCode::BAD_REQUEST,
-            "Nama pengguna dan kata sandi wajib diisi.",
-        ));
-    }
+    validate_credentials(req.username.trim(), &req.password, registering)?;
     let auth_state = Arc::clone(&state);
     let response = tokio::task::spawn_blocking(move || {
         let _permit = auth_state.auth_slots.try_acquire().map_err(|_| {
@@ -503,7 +635,10 @@ async fn save_progress(
         return Err(api_error(StatusCode::BAD_REQUEST, "Posisi di luar peta."));
     }
     let affected = conn.execute(
-        "UPDATE player_saves SET pos_x=?1, pos_y=?2, map_id=COALESCE(?3,map_id), spotted_count=MAX(spotted_count,COALESCE(?4,0)), updated_at=CURRENT_TIMESTAMP WHERE user_id=?5",
+        // Nilai terakhir dari klien yang menang: hitungan boleh turun bila klien
+        // mengoreksi catatannya. Kolomnya NOT NULL, jadi COALESCE tidak bisa
+        // menghasilkan NULL.
+        "UPDATE player_saves SET pos_x=?1, pos_y=?2, map_id=COALESCE(?3,map_id), spotted_count=COALESCE(?4,spotted_count), updated_at=CURRENT_TIMESTAMP WHERE user_id=?5",
         params![req.pos_x, req.pos_y, req.area, req.spotted_count, user_id],
     ).map_err(internal_error)?;
     if affected == 0 {
@@ -538,6 +673,282 @@ mod tests {
             .unwrap();
         assert_eq!(tables, 2);
         assert_eq!(user_version(&db).unwrap(), 0);
+    }
+
+    fn test_state() -> Arc<AppState> {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch(include_str!("../../migrations/01_init.sql"))
+            .unwrap();
+        migration_02(&db).unwrap();
+        db.execute_batch("CREATE TABLE voyages(uid INTEGER PRIMARY KEY REFERENCES users(id),stage INTEGER NOT NULL DEFAULT 0,nickname TEXT,look TEXT)")
+            .unwrap();
+        Arc::new(AppState {
+            db: Mutex::new(db),
+            sessions: Mutex::new(HashMap::new()),
+            auth_slots: Semaphore::new(2),
+        })
+    }
+
+    struct Reply {
+        status: u16,
+        content_type: String,
+        cookie: Option<String>,
+        body: String,
+    }
+
+    fn json_headers() -> Vec<(String, String)> {
+        vec![("Content-Type".to_string(), "application/json".to_string())]
+    }
+
+    /// Server sungguhan di porta acak: yang diuji adalah tumpukan axum-nya
+    /// (batas badan, penolakan, amplop galat), bukan hanya fungsi basis data.
+    async fn start(state: Arc<AppState>) -> String {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap().to_string();
+        let app = build_router(state, Path::new("../public"));
+        tokio::spawn(async move {
+            let _ = axum::serve(listener, app).await;
+        });
+        addr
+    }
+
+    async fn http(
+        addr: &str,
+        method: &str,
+        path: &str,
+        headers: Vec<(String, String)>,
+        body: String,
+    ) -> Reply {
+        let addr = addr.to_string();
+        let method = method.to_string();
+        let path = path.to_string();
+        tokio::task::spawn_blocking(move || {
+            use std::io::{Read, Write};
+            let mut stream = std::net::TcpStream::connect(&addr).expect("koneksi uji");
+            stream
+                .set_read_timeout(Some(std::time::Duration::from_secs(20)))
+                .unwrap();
+            let mut request = format!(
+                "{method} {path} HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\nContent-Length: {}\r\n",
+                body.len()
+            );
+            for (name, value) in &headers {
+                request.push_str(&format!("{name}: {value}\r\n"));
+            }
+            request.push_str("\r\n");
+            // Badan raksasa boleh terputus di tengah: server menolak sebelum
+            // seluruh badan selesai dibaca. Jangan half-close di sini — FIN yang
+            // tiba bersama permintaan membuat hyper menutup koneksi tanpa jawaban.
+            let _ = stream.write_all(request.as_bytes());
+            let _ = stream.write_all(body.as_bytes());
+            let _ = stream.flush();
+            let mut raw = Vec::new();
+            let mut chunk = [0u8; 8192];
+            loop {
+                match stream.read(&mut chunk) {
+                    Ok(0) => break,
+                    Ok(read) => raw.extend_from_slice(&chunk[..read]),
+                    Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+                    // Koneksi diputus paksa sesudah penolakan: pakai byte yang sudah tiba.
+                    Err(_) => break,
+                }
+            }
+            let text = String::from_utf8_lossy(&raw).into_owned();
+            let (head, body) = text.split_once("\r\n\r\n").unwrap_or((text.as_str(), ""));
+            let status = head
+                .lines()
+                .next()
+                .and_then(|line| line.split_whitespace().nth(1))
+                .and_then(|code| code.parse().ok())
+                .unwrap_or(0);
+            let mut content_type = String::new();
+            let mut cookie = None;
+            for line in head.lines() {
+                if let Some((name, value)) = line.split_once(':') {
+                    match name.to_ascii_lowercase().as_str() {
+                        "content-type" => content_type = value.trim().to_string(),
+                        "set-cookie" => {
+                            if let Some((cookie_name, rest)) = value.trim().split_once('=') {
+                                let token = rest.split(';').next().unwrap_or("");
+                                cookie = Some(format!("{cookie_name}={token}"));
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            Reply {
+                status,
+                content_type,
+                cookie,
+                body: body.to_string(),
+            }
+        })
+        .await
+        .expect("thread klien uji")
+    }
+
+    async fn register(addr: &str, username: &str, password: &str) -> Reply {
+        let body = serde_json::json!({ "username": username, "password": password }).to_string();
+        http(addr, "POST", "/api/register", json_headers(), body).await
+    }
+
+    #[test]
+    fn dummy_password_hash_is_a_valid_phc_string() {
+        // Kalau konstanta ini rusak, jalur "akun tidak ditemukan" akan gagal
+        // sebelum verifikasi dan justru membocorkan akun lewat galat 500.
+        assert!(PasswordHash::new(DUMMY_PASSWORD_HASH).is_ok());
+        assert!(matches!(
+            Argon2::default().verify_password(b"apa saja", &PasswordHash::new(DUMMY_PASSWORD_HASH).unwrap()),
+            Err(PasswordError::Password)
+        ));
+    }
+
+    #[tokio::test]
+    async fn register_requires_at_least_eight_password_characters() {
+        let addr = start(test_state()).await;
+        let short = register(&addr, "kemal", "123").await;
+        assert_eq!(short.status, 400);
+        assert!(short.content_type.starts_with("application/json"));
+        assert_eq!(short.body, r#"{"error":"Kata sandi minimal 8 karakter."}"#);
+
+        let accepted = register(&addr, "kemal", "rahasia1").await;
+        assert!(
+            accepted.status == 200 || accepted.status == 201,
+            "kata sandi 8 karakter harus diterima, dapat {}",
+            accepted.status
+        );
+    }
+
+    #[tokio::test]
+    async fn register_rejects_username_longer_than_32_characters() {
+        let addr = start(test_state()).await;
+        let long = register(&addr, &"a".repeat(33), "rahasia123").await;
+        assert_eq!(long.status, 400);
+        assert!(long.content_type.starts_with("application/json"));
+        assert!(long.body.contains("error"));
+        assert!(long.body.contains("32"));
+
+        // Batasnya inklusif: 32 karakter masih boleh.
+        let edge = register(&addr, &"b".repeat(32), "rahasia123").await;
+        assert!(edge.status == 200 || edge.status == 201);
+    }
+
+    #[tokio::test]
+    async fn register_rejects_control_characters_in_username() {
+        let addr = start(test_state()).await;
+        let broken = register(&addr, "kemal\nbaru", "rahasia123").await;
+        assert_eq!(broken.status, 400);
+        assert!(broken.content_type.starts_with("application/json"));
+        assert!(broken.body.contains("karakter kontrol"));
+    }
+
+    #[tokio::test]
+    async fn register_treats_username_case_insensitively() {
+        let addr = start(test_state()).await;
+        let first = register(&addr, "kemal", "rahasia123").await;
+        assert!(first.status == 200 || first.status == 201);
+        let second = register(&addr, "KEMAL", "rahasia123").await;
+        assert_eq!(second.status, 409);
+        assert_eq!(second.body, r#"{"error":"Nama trainer sudah digunakan."}"#);
+    }
+
+    #[tokio::test]
+    async fn login_accepts_any_letter_case_for_the_username() {
+        let addr = start(test_state()).await;
+        assert!(register(&addr, "Kemal", "rahasia123").await.status == 200);
+        let body = serde_json::json!({ "username": "KEMAL", "password": "rahasia123" }).to_string();
+        let reply = http(&addr, "POST", "/api/login", json_headers(), body).await;
+        assert_eq!(reply.status, 200, "badan: {}", reply.body);
+        assert!(reply.cookie.is_some());
+        assert!(reply.body.contains("\"user_id\""));
+    }
+
+    #[tokio::test]
+    async fn unknown_account_still_pays_the_argon2_cost() {
+        let addr = start(test_state()).await;
+        register(&addr, "kemal", "rahasia123").await;
+
+        let started = Instant::now();
+        let missing = serde_json::json!({ "username": "tidak-ada", "password": "rahasia123" })
+            .to_string();
+        let reply = http(&addr, "POST", "/api/login", json_headers(), missing).await;
+        let unknown_elapsed = started.elapsed();
+        assert_eq!(reply.status, 401);
+        assert_eq!(reply.body, r#"{"error":"Nama trainer atau kata sandi salah."}"#);
+
+        let started = Instant::now();
+        let wrong = serde_json::json!({ "username": "kemal", "password": "salah-sekali" }).to_string();
+        let reply = http(&addr, "POST", "/api/login", json_headers(), wrong).await;
+        let known_elapsed = started.elapsed();
+        assert_eq!(reply.status, 401);
+
+        // Selisih kedua jalur harus di kisaran derau, bukan satu orde besaran.
+        let slower = unknown_elapsed.max(known_elapsed).as_secs_f64();
+        let faster = unknown_elapsed.min(known_elapsed).as_secs_f64();
+        assert!(
+            faster * 3.0 > slower,
+            "waktu login akun tak dikenal {unknown_elapsed:?} terlalu jauh dari akun nyata {known_elapsed:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn spotted_count_follows_the_last_value_written() {
+        let state = test_state();
+        let addr = start(Arc::clone(&state)).await;
+        let registered = register(&addr, "kemal", "rahasia123").await;
+        let cookie = registered.cookie.expect("cookie sesi");
+        let mut headers = json_headers();
+        headers.push(("Cookie".to_string(), cookie));
+
+        for (x, count) in [(40.0, 9), (48.0, 2)] {
+            let body = serde_json::json!({
+                "pos_x": x,
+                "pos_y": 112.0,
+                "spotted_count": count,
+            })
+            .to_string();
+            let reply = http(&addr, "POST", "/api/save", headers.clone(), body).await;
+            assert_eq!(reply.status, 200, "badan: {}", reply.body);
+        }
+
+        let conn = lock(&state.db).ok().expect("kunci basis data");
+        let stored: u32 = conn
+            .query_row("SELECT spotted_count FROM player_saves", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(stored, 2, "hitungan harus bisa turun ke nilai terakhir");
+    }
+
+    #[tokio::test]
+    async fn oversized_body_is_rejected_as_json() {
+        let addr = start(test_state()).await;
+        let padding = "a".repeat(300 * 1024);
+        let body = serde_json::json!({ "username": "kemal", "password": padding }).to_string();
+        assert!(body.len() > MAX_REQUEST_BODY);
+        let reply = http(&addr, "POST", "/api/register", json_headers(), body).await;
+        assert_eq!(reply.status, 413, "badan: {}", reply.body);
+        assert!(
+            reply.content_type.starts_with("application/json"),
+            "content-type: {}",
+            reply.content_type
+        );
+        assert!(reply.body.contains("\"error\""), "badan: {}", reply.body);
+    }
+
+    #[tokio::test]
+    async fn broken_json_is_rejected_as_json() {
+        let addr = start(test_state()).await;
+        let reply = http(
+            &addr,
+            "POST",
+            "/api/register",
+            json_headers(),
+            "{bukan json".to_string(),
+        )
+        .await;
+        assert_eq!(reply.status, 400);
+        assert!(reply.content_type.starts_with("application/json"));
+        assert!(reply.body.contains("\"error\""), "badan: {}", reply.body);
     }
 
     #[test]
