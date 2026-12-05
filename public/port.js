@@ -30,9 +30,9 @@ export function paintTerminal(c,s,sheet){
     for(let y=117;y<245;y+=8)for(let i=0;i<7;i++){rect(l+5+i*8,y,1,1,'#a99c81');rect(l+7+i*8,y+4,2,1,'#dbcaab');}
   }
   for(let x=8;x<w-8;x+=8){rect(x,78,6,1,'#aa8e65');rect(x,80,6,1,'#e3c995');}
-  const center=s.exits[0].point[0]*8+4;
-  for(const [width,color] of [[36,'#856a49'],[34,'#cfad70'],[30,'#517c77'],[26,'#58857c']])rect(center-width/2,80,width,h-80,color);
-  for(let y=91;y<h-15;y+=32){c.strokeStyle='#a8ab83';c.beginPath();c.moveTo(center,y-3);c.lineTo(center+4,y);c.lineTo(center,y+3);c.lineTo(center-4,y);c.closePath();c.stroke();}
+  const doorX=s.exits[0].point[0]*8+4;
+  for(const [width,color] of [[36,'#856a49'],[34,'#cfad70'],[30,'#517c77'],[26,'#58857c']])rect(doorX-width/2,80,width,h-80,color);
+  for(let y=91;y<h-15;y+=32){c.strokeStyle='#a8ab83';c.beginPath();c.moveTo(doorX,y-3);c.lineTo(doorX+4,y);c.lineTo(doorX,y+3);c.lineTo(doorX-4,y);c.closePath();c.stroke();}
   rect(0,0,4,h,'#374841');rect(w-4,0,4,h,'#374841');rect(0,h-5,w,5,'#5f4938');
   const ids=['ticket','board','bench','cart','luggage','map','security','palm','window'];
   s.depth=new Uint16Array(w*h);
@@ -79,8 +79,8 @@ function people(c,boat,count,progress,boarding,boatOffset,hero,ambient=false,slo
     p.x+=boatOffset;
     if(ambient&&p.y<26*8+12){
       // People leave the open apron toward the terminal before the outbound group arrives.
-      const offset=Math.abs(p.x-center);
-      const atEnd=Math.max(0,Math.min(1,(offset-[54,56,24,24][i])/8));
+      const offset=Math.abs(p.x-center),threshold=[54,56,24,24][i]??24;
+      const atEnd=Math.max(0,Math.min(1,(offset-threshold)/8));
       p.alpha*=1-atEnd;
     }
     poses.push({i,p});

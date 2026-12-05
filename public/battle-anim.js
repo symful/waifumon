@@ -26,7 +26,7 @@ function loadSprite(name) {
 
 async function loadManifest() {
   if (!manifest) {
-    manifest = await fetch('/gba/manifest.json').then(r => r.json()).catch(() => ({ anim: {} }));
+    manifest = await fetch('/gba/manifest.json').then(r => r.ok ? r.json() : { anim: {} }).catch(() => ({ anim: {} }));
     for (const [name] of Object.entries(manifest.anim)) loadSprite(name);
   }
   return manifest;
@@ -95,8 +95,21 @@ function anchor(field, el) {
   };
 }
 
+const shakeTimers = new WeakMap();
+
+function stopShake(field) {
+  const id = shakeTimers.get(field);
+  if (id === undefined) return;
+  clearInterval(id);
+  shakeTimers.delete(field);
+  field.style.setProperty('--gba-shake-x', '0px');
+  field.style.setProperty('--gba-shake-y', '0px');
+  delete field.dataset.shake;
+}
+
 function shakeField(field, amplitude, frames) {
   if (!amplitude || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  stopShake(field);
   field.dataset.shake = String(amplitude);
   let n = 0;
   const id = setInterval(() => {
@@ -106,11 +119,13 @@ function shakeField(field, amplitude, frames) {
     field.style.setProperty('--gba-shake-y', ((n % 3 ? -1 : 1) * a * .6).toFixed(0) + 'px');
     if (n >= frames) {
       clearInterval(id);
+      shakeTimers.delete(field);
       field.style.setProperty('--gba-shake-x', '0px');
       field.style.setProperty('--gba-shake-y', '0px');
       delete field.dataset.shake;
     }
   }, FRAME_MS * 2);
+  shakeTimers.set(field, id);
 }
 
 function flashMon(el, frames = 8) {
@@ -120,6 +135,7 @@ function flashMon(el, frames = 8) {
 }
 
 export function clearAnimations(field) {
+  stopShake(field);
   field.querySelectorAll('.move-fx').forEach(canvas => canvas.remove());
 }
 
@@ -138,12 +154,12 @@ export async function animateMove(field, source, target, effect, move) {
   const script = scriptFor(effect, move);
   const from = anchor(field, source);
   const to = anchor(field, target);
-  const px = window.devicePixelRatio || 1;
 
   const canvas = document.createElement('canvas');
   canvas.width = LOGICAL_W;
   canvas.height = LOGICAL_H;
   canvas.className = 'move-fx';
+  canvas.setAttribute('aria-hidden', 'true');
   field.append(canvas);
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
@@ -280,7 +296,6 @@ export async function animateMove(field, source, target, effect, move) {
     };
     requestAnimationFrame(tick);
   });
-  void px;
 }
 
 export function animMoveName(effect) { return effect; }

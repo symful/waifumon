@@ -11,9 +11,10 @@ export function createControls(storage){
   let keys=defaults(),capture=null;
   try{
     const saved=JSON.parse(storage.getItem(storageKey)),seen=new Set();
-    if(saved&&Object.keys(keys).every(id=>Array.isArray(saved[id])&&saved[id].length===2&&saved[id][0]&&saved[id].every(k=>{
-      if(k===null)return true;if(!allowed(k)||seen.has(k))return false;seen.add(k);return true;
-    })))keys=Object.fromEntries(Object.keys(keys).map(id=>[id,saved[id]]));
+    const own=id=>typeof saved==='object'&&saved!==null&&Object.hasOwn(saved,id);
+    if(saved&&Object.keys(keys).every(id=>own(id)&&Array.isArray(saved[id])&&saved[id].length===2&&saved[id][0]&&saved[id].every(k=>{
+      if(k===null)return true;if(typeof k!=='string'||!allowed(k)||seen.has(k))return false;seen.add(k);return true;
+    })))keys=Object.fromEntries(Object.keys(keys).map(id=>[id,[saved[id][0],saved[id][1]]]));
   }catch{}
   const action=code=>Object.keys(keys).find(id=>keys[id].includes(code));
   const save=()=>{try{storage.setItem(storageKey,JSON.stringify(keys));}catch{}};

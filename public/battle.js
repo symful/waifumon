@@ -18,12 +18,23 @@ const typeLabels={Bug:'Serangga',Dark:'Gelap',Dragon:'Naga',Electric:'Listrik',F
 let animation = 0;
 let seen = '';
 let megaArt={};
+const pendingTimers=new Set();
+function later(fn,ms){
+  const id=setTimeout(()=>{pendingTimers.delete(id);fn();},ms);
+  pendingTimers.add(id);
+  return id;
+}
+function clearTimers(){
+  for(const id of pendingTimers)clearTimeout(id);
+  pendingTimers.clear();
+}
 export function setMegaArt(forms){megaArt=forms;}
 export function clearField(){
   if(seen)stopBattleSounds();
   field.hidden = true;
   field.replaceChildren();
   animation++;
+  clearTimers();
   seen='';
 }
 export function drawField(b,dex){
@@ -32,6 +43,7 @@ export function drawField(b,dex){
   if (key===seen) return;
   seen=key;
   const cycle=++animation;
+  clearTimers();
   field.replaceChildren();
   const coaches=(b.avatars||[]).map((avatar,side)=>{
     if(avatar==null)return null;
@@ -81,6 +93,8 @@ export function drawField(b,dex){
       const mark=document.createElement('b');mark.textContent='HP';
       const bar=document.createElement('div');bar.className='gba-bar';bar.setAttribute('role','progressbar');
       bar.setAttribute('aria-label','HP '+mon.name);
+      bar.setAttribute('aria-valuemin','0');
+      bar.setAttribute('aria-valuetext',u.hp+' / '+max+' HP');
       const fill=document.createElement('i');bar.append(fill);barrow.append(mark,bar);
       health.append(top,barrow);
       setBar(bar,u.hp,max);
@@ -94,11 +108,11 @@ export function drawField(b,dex){
   const play=id=>cue(id,{scope:'battle',valid});
   const events=b.events.filter(ev=>ev.audio||!['notice','draw'].includes(ev.effect));
   const spacing=b.modern?260:610;
-  events.forEach((ev,i)=>setTimeout(()=>{
+  events.forEach((ev,i)=>later(()=>{
     if(cycle!==animation) return;
     const sound=ev.audio||({damage:'hit',ball:b.reason==='caught'?'caught':'missed-catch',run:'escape',heal:'potion',hit:'hit'})[ev.effect]||'move';
     if(sound==='caught'||sound==='missed-catch'){
-      play('throw');setTimeout(()=>{if(valid())play(sound==='caught'?'catch':'break-free');},360);
+      play('throw');later(()=>{if(valid())play(sound==='caught'?'catch':'break-free');},360);
     }else if(sound==='move')moveSound(ev.effect,{scope:'battle',valid});
     else if(sound==='failed-run')play('break-free');
     else if(sound!=='quiet')play(sound);
@@ -106,7 +120,7 @@ export function drawField(b,dex){
     const unit=(side,slot)=>field.querySelector('[data-unit="'+side+'-'+slot+'"]');
     const source=unit(ev.side,ev.actor), target=unit(ev.target_side,ev.target);
     if(!source || !target) return;
-    if(ev.effect==='damage'){target.classList.add('flash');setTimeout(()=>target.classList.remove('flash'),220);return;}
+    if(ev.effect==='damage'){target.classList.add('flash');later(()=>target.classList.remove('flash'),220);return;}
     const frames=ev.effect==='run'?[4,5,4,5]:ev.effect==='heal'?[0,9,9,6]:
       ev.effect==='ball'?[6,6,7,8]:[6,7,7,8];
     coaches[ev.side]?.([...frames.map(frame=>[frame,1]),[0,0]]);
@@ -114,11 +128,11 @@ export function drawField(b,dex){
     const move=mon.build?.moves.find(m=>m.name===ev.effect);
     animateMove(field,source,target,ev.effect,move);
     source.classList.add('lunge');
-    if(!b.modern)setTimeout(()=>target.classList.add('flash'),170);
-    setTimeout(()=>{target.classList.remove('flash');source.classList.remove('lunge');},580);
+    if(!b.modern)later(()=>target.classList.add('flash'),170);
+    later(()=>{target.classList.remove('flash');source.classList.remove('lunge');},580);
   },i*spacing));
   if(b.winner!==null&&!['caught','escaped'].includes(b.reason)){
-    setTimeout(()=>{if(valid())play(b.winner===b.side?'victory':'defeat');},events.length*spacing+120);
+    later(()=>{if(valid())play(b.winner===b.side?'victory':'defeat');},events.length*spacing+120);
   }
 }
 let draft;
@@ -135,6 +149,7 @@ export function battlePanel(panel,b,dex,profile,send,stock=[]){
   const meta=document.createElement('small');
   meta.textContent=(b.preview?'Pemilihan tim':'Giliran '+b.turn)+' · '+((b.format||allies.length)===2?'Doubles':'Singles');
   const title=document.createElement('h2'), desc=document.createElement('p');
+  desc.id='battle-tip';
   copy.append(meta,title,desc);
   if(b.events.length){
     const history=document.createElement('details'), label=document.createElement('summary');
@@ -148,14 +163,16 @@ export function battlePanel(panel,b,dex,profile,send,stock=[]){
   });
   function choice(label,fn,disabled=false,tip=''){
     const button=document.createElement('button');button.type='button';button.textContent=label;
-    button.disabled=disabled;button.onclick=fn;button.dataset.tip=tip;choices.append(button);
+    button.disabled=disabled;button.onclick=fn;button.dataset.tip=tip;
+    if(tip)button.setAttribute('aria-describedby','battle-tip');
+    choices.append(button);
   }
   function back(fn=()=>stage('main')){choice('← Kembali',fn);choices.lastChild.dataset.back='true';}
   const previous=b.events.at(-1)?.text||'';
   if(b.winner!==null||b.reason==='draw'){
     title.textContent=b.reason==='draw'?'Pertarungan seri':b.reason==='caught'?'Pokémon tertangkap!':b.reason==='escaped'?'Berhasil kabur.':b.winner===b.side?'Kamu menang!':'Duel selesai';
     desc.textContent=b.reason==='caught'?'Partner tercatat di koleksi.':b.reason==='escaped'?'Kamu kembali ke jalur eksplorasi.':
-      b.reason==='draw'?'Kedua tim kehabisan Pokémon.':b.names[b.winner]+' menang'+(b.winner===b.side?' · +'+({wild:20,trainer:45,pvp:60}[b.kind])+' koin.':'.');
+      b.reason==='draw'?'Kedua tim kehabisan Pokémon.':b.names[b.winner]+' menang'+(b.winner===b.side?' · +'+({wild:20,trainer:45,pvp:60}[b.kind]??0)+' koin.':'.');
     choice('Lanjutkan',()=>send({op:'continue'}));return;
   }
   if(draft.stage==='forfeit'){

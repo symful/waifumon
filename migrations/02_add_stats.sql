@@ -1,12 +1,12 @@
-ALTER TABLE player_saves ADD COLUMN spotted_count INTEGER NOT NULL DEFAULT 0;
-ALTER TABLE player_saves ADD COLUMN expedition TEXT NOT NULL DEFAULT '{}';
-
-CREATE TABLE battles (
+-- Kolom baru pada player_saves ditambahkan dari Rust (migration_02 di main.rs)
+-- setelah dicek lewat pragma_table_info, karena SQLite belum punya
+-- "ALTER TABLE ... ADD COLUMN IF NOT EXISTS". Berkas ini boleh dijalankan berulang.
+CREATE TABLE IF NOT EXISTS battles (
     id INTEGER PRIMARY KEY,
     data TEXT NOT NULL
 );
 
-CREATE TABLE leagues (
+CREATE TABLE IF NOT EXISTS leagues (
     id INTEGER PRIMARY KEY,
     division TEXT NOT NULL,
     format INTEGER NOT NULL,
@@ -14,4 +14,4 @@ CREATE TABLE leagues (
     phase TEXT NOT NULL DEFAULT 'open',
     data TEXT NOT NULL
 );
-CREATE INDEX league_queue ON leagues(division, format, phase);
+CREATE INDEX IF NOT EXISTS league_queue ON leagues(division, format, phase);

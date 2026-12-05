@@ -13,7 +13,7 @@ function artImage(file,alt){
   const im=el('img');im.src=art+file+'.webp';im.alt=alt;return im;
 }
 function hearts(value){
-  const bar=el('span','â™¥'.repeat(value)+'â™¡'.repeat(5-value),'bond-hearts');
+  const bar=el('span','♥'.repeat(value)+'♡'.repeat(5-value),'bond-hearts');
   bar.setAttribute('aria-label',value+' dari 5 hati');return bar;
 }
 const hhmm=value=>{const minute=Math.ceil(value-1e-7);return String(Math.floor(minute/60)).padStart(2,'0')+':'+String(minute%60).padStart(2,'0');};
@@ -51,7 +51,7 @@ export function trainerDex(panel,ctx){
       if(!rows.length){schedule.append(el('p','Jadwal mengikuti perjalananmu.'));return;}
       const list=el('ol');schedule.append(el('h3','Jadwal hari ini'),list);
       for(const row of rows){
-        const li=el('li');li.append(el('time',hhmm(row.start)+' â€“ '+hhmm(row.end)),el('strong',world.areas[row.area].name),el('small',row.activity));list.append(li);
+        const li=el('li');li.append(el('time',hhmm(row.start)+' – '+hhmm(row.end)),el('strong',world.areas[row.area].name),el('small',row.activity));list.append(li);
       }
     }
     const minute=now-today*1440;
@@ -85,11 +85,11 @@ export function giftShelf(panel,{catalog,profile,trainer,names,choose}){
   if(!list.length){panel.append(el('p','Tas hadiahmu kosong. Rumah Kado ada di sisi timur Pusat Kota Kaldera.'));return;}
   const rack=el('div',undefined,'gift-rack');panel.append(rack);
   for(const g of list){
-    const row=el('article',undefined,'gift-card'),description=el('div'),action=el('button',shop?'Beli Â· '+g.price+' koin':'Berikan Â· +'+Math.min(5-(profile.affection?.[trainer]||0),g.trainer===trainer?2:1)+' â™¥');
+    const row=el('article',undefined,'gift-card'),description=el('div'),action=el('button',shop?'Beli · '+g.price+' koin':'Berikan · +'+Math.min(5-(profile.affection?.[trainer]||0),g.trainer===trainer?2:1)+' ♥');
     action.type='button';action.disabled=shop?profile.coins<g.price:(profile.affection?.[trainer]||0)>=5;
     action.setAttribute('aria-label',(shop?'Beli ':'Berikan ')+g.name);
     action.onclick=()=>choose(g);
-    description.append(el('h3',g.name),el('p',g.detail),el('small',(g.trainer?'Favorit '+names[g.trainer][0]+' Â· ':'')+'Di tas '+(profile.bag[g.id]||0)),action);
+    description.append(el('h3',g.name),el('p',g.detail),el('small',(g.trainer?'Favorit '+names[g.trainer][0]+' · ':'')+'Di tas '+(profile.bag[g.id]||0)),action);
     row.append(artImage(g.id,''),description);rack.append(row);
   }
   if(!shop&&(profile.affection?.[trainer]||0)>=5)panel.prepend(el('p','Affection sudah penuh. Hadiah tetap di tasmu.'));

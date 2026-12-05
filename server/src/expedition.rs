@@ -123,7 +123,9 @@ fn wild_pools() -> &'static Vec<Vec<usize>> {
             let candidates: Vec<_> = affinities
                 .iter()
                 .filter(|(area, types)| {
-                    habitat_map()[*area].iter().any(|r| !r.is_empty())
+                    habitat_map()
+                        .get(*area)
+                        .is_some_and(|rows| rows.iter().any(|r| !r.is_empty()))
                         && types
                             .split_whitespace()
                             .any(|t| species.types.iter().any(|v| v == t))
@@ -132,8 +134,10 @@ fn wild_pools() -> &'static Vec<Vec<usize>> {
             let target = candidates
                 .get(id % candidates.len().max(1))
                 .map_or(2, |v| v.0);
-            if !pools[target].contains(&id) {
-                pools[target].push(id);
+            if let Some(pool) = pools.get_mut(target) {
+                if !pool.contains(&id) {
+                    pool.push(id);
+                }
             }
         }
         pools
@@ -535,7 +539,12 @@ fn player_side(db: &Connection, uid: i64, format: usize) -> ResultGame<Side> {
         uid,
         name: name(db, uid)?,
         orders: None,
-        team: p.team.into_iter().take(format).map(Unit::new).collect(),
+        team: p
+            .team
+            .into_iter()
+            .take(format)
+            .map(Unit::try_new)
+            .collect::<ResultGame<Vec<_>>>()?,
     })
 }
 fn start(
@@ -585,16 +594,29 @@ fn round(db: &Connection, id: i64, l: &mut League, players: &[i64]) -> ResultGam
 }
 fn advance(db: &Connection, id: i64) -> ResultGame<()> {
     let mut l = league(db, id)?;
+    // Ronda terakhir bisa saja belum dibuat (mis. undian liga yang terputus);
+    // itu bukan alasan untuk panic.
+    let Some(current) = l.rounds.last().cloned() else {
+        return bad("Ronde liga ini belum dimulai.");
+    };
     let mut winners = Vec::new();
-    for &bid in l.rounds.last().expect("ronde aktif") {
+    for &bid in &current {
         let b = fight(db, bid)?;
         let Some(w) = b.winner else { return Ok(()) };
-        winners.push(b.sides[w].uid);
+        let Some(side) = b.sides.get(w) else {
+            return Err(api_error(
+                StatusCode::BAD_GATEWAY,
+                "Data duel liga tidak konsisten.",
+            ));
+        };
+        winners.push(side.uid);
     }
     if winners.len() > 1 {
         return round(db, id, &mut l, &winners);
     }
-    let champ = winners[0];
+    let Some(champ) = winners.first().copied() else {
+        return bad("Tidak ada peserta yang lolos dari ronde ini.");
+    };
     l.champion = Some(champ);
     if l.division != "duel" {
         let mut p = profile(db, champ)?;
@@ -754,6 +776,22 @@ fn join(
         save_league(db, id, &l, "open")
     }
 }
+/// Wilayah tanpa Pokémon menghasilkan pool kosong; itu jawaban 400, bukan modulo nol.
+fn encounter_team(pool: &[usize], offset: usize, format: usize) -> ResultGame<Vec<Unit>> {
+    if pool.is_empty() {
+        return bad("Belum ada Pokémon yang bisa ditemukan di wilayah ini.");
+    }
+    let mut team = Vec::with_capacity(format);
+    for i in 0..format {
+        let index = offset.wrapping_add(i) % pool.len();
+        let species = *pool.get(index).ok_or_else(|| {
+            api_error(StatusCode::INTERNAL_SERVER_ERROR, "Pool Pokémon tidak konsisten.")
+        })?;
+        team.push(Unit::try_new(species)?);
+    }
+    Ok(team)
+}
+
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
 pub enum Command {
@@ -832,7 +870,10 @@ fn apply(db: &Connection, uid: i64, cmd: Command) -> ResultGame<()> {
             {
                 return bad("Pilih partner pembuka yang berbeda dari koleksi.");
             }
-            b.sides[side].team = members.into_iter().map(Unit::new).collect();
+            b.sides[side].team = members
+                .into_iter()
+                .map(Unit::try_new)
+                .collect::<ResultGame<Vec<_>>>()?;
             game.ready[side] = true;
             let mut ps = profiles(db, &b)?;
             if game.ready.iter().all(|v| *v) {
@@ -906,7 +947,10 @@ fn apply(db: &Connection, uid: i64, cmd: Command) -> ResultGame<()> {
             if !p.owned.contains(&species) {
                 return bad("Pokémon belum dimiliki.");
             }
-            if let Some(locked) = &builds()[species].required_item {
+            let build = builds()
+                .get(species)
+                .ok_or_else(|| api_error(StatusCode::BAD_REQUEST, "Bentuk ini belum terdaftar."))?;
+            if let Some(locked) = &build.required_item {
                 return bad(&format!("Bentuk ini memakai {locked}."));
             }
             if p.held.get(&species) == next.as_ref() {
@@ -1036,9 +1080,7 @@ fn apply(db: &Connection, uid: i64, cmd: Command) -> ResultGame<()> {
             } else {
                 0
             };
-            let team = (0..format)
-                .map(|i| Unit::new(pool[(offset + i) % pool.len()]))
-                .collect();
+            let team = encounter_team(pool, offset, format)?;
             let cpu = Side {
                 uid: 0,
                 name: opponent.into(),
@@ -1229,8 +1271,7 @@ mod tests {
         let db = Connection::open_in_memory().unwrap();
         db.execute_batch(include_str!("../../migrations/01_init.sql"))
             .unwrap();
-        db.execute_batch(include_str!("../../migrations/02_add_stats.sql"))
-            .unwrap();
+        crate::migration_02(&db).unwrap();
         for uid in [1, 2] {
             db.execute(
                 "INSERT INTO users(id,username,password_hash) VALUES(?1,?1,'')",
@@ -1265,8 +1306,7 @@ mod tests {
         let db = Connection::open_in_memory().unwrap();
         db.execute_batch(include_str!("../../migrations/01_init.sql"))
             .unwrap();
-        db.execute_batch(include_str!("../../migrations/02_add_stats.sql"))
-            .unwrap();
+        crate::migration_02(&db).unwrap();
         for uid in [1, 2] {
             db.execute(
                 "INSERT INTO users(id,username,password_hash) VALUES(?1,?1,'')",
@@ -1301,8 +1341,7 @@ mod tests {
         let db = Connection::open_in_memory().unwrap();
         db.execute_batch(include_str!("../../migrations/01_init.sql"))
             .unwrap();
-        db.execute_batch(include_str!("../../migrations/02_add_stats.sql"))
-            .unwrap();
+        crate::migration_02(&db).unwrap();
         for id in [1, 2, 3] {
             db.execute(
                 "INSERT INTO users(id,username,password_hash) VALUES(?1,?1,'')",
@@ -1325,5 +1364,16 @@ mod tests {
             assert_eq!(p.owned, [0, 1]);
             assert_eq!(p.coins, 77);
         }
+    }
+    #[test]
+    fn encounter_pool_and_roster_guards_report_errors_instead_of_panicking() {
+        // Pool kosong dulu membagi nol pada `(offset + i) % pool.len()`.
+        assert!(encounter_team(&[], 0, 1).is_err());
+        // Spesies di luar roster dulu mengindeks `dex()` mentah-mentah.
+        assert!(Unit::try_new(arena::dex().len()).is_err());
+        assert!(encounter_team(&[arena::dex().len()], 0, 1).is_err());
+        let team = encounter_team(&[3, 5], 1, 2).ok().unwrap();
+        assert_eq!(team.iter().map(|u| u.species).collect::<Vec<_>>(), [5, 3]);
+        assert!(team.iter().all(|u| u.hp > 0 && u.energy == 2));
     }
 }

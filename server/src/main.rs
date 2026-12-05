@@ -12,7 +12,7 @@ use argon2::{
     Argon2,
 };
 use axum::{
-    extract::State,
+    extract::{DefaultBodyLimit, State},
     http::{header, HeaderMap, HeaderValue, StatusCode},
     routing::{get, post},
     Json, Router,
@@ -27,10 +27,12 @@ use std::{
     time::{Duration, Instant},
 };
 use tokio::sync::Semaphore;
-use tower_http::services::ServeDir;
+use tower_http::{services::ServeDir, timeout::TimeoutLayer};
 
 const SESSION_COOKIE: &str = "vector_valley_session";
 const SESSION_TTL: Duration = Duration::from_secs(8 * 60 * 60);
+const MAX_REQUEST_BODY: usize = 256 * 1024;
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
 
 type ApiError = (StatusCode, Json<ErrRes>);
 
@@ -93,7 +95,15 @@ fn internal_error(error: impl std::fmt::Display) -> ApiError {
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> Result<MutexGuard<'_, T>, ApiError> {
-    mutex.lock().map_err(internal_error)
+    // A panic in one request must not take every later request down with it: the
+    // data behind the mutex stays usable, so recover the guard instead of failing.
+    match mutex.lock() {
+        Ok(guard) => Ok(guard),
+        Err(poisoned) => {
+            eprintln!("Mutex ter-poison; memulihkan data dan melanjutkan.");
+            Ok(poisoned.into_inner())
+        }
+    }
 }
 
 fn hash_password(password: &str) -> Result<String, PasswordError> {
@@ -132,6 +142,44 @@ fn migrate_passwords(conn: &mut Connection) -> Result<(), Box<dyn std::error::Er
     Ok(())
 }
 
+fn user_version(conn: &Connection) -> rusqlite::Result<i64> {
+    conn.query_row("PRAGMA user_version", [], |row| row.get(0))
+}
+
+fn has_column(conn: &Connection, table: &str, column: &str) -> rusqlite::Result<bool> {
+    // Nama tabel di sini selalu literal dari kode, jadi tidak ada masukan pengguna.
+    conn.query_row(
+        &format!("SELECT EXISTS(SELECT 1 FROM pragma_table_info('{table}') WHERE name = ?1)"),
+        [column],
+        |row| row.get(0),
+    )
+}
+
+fn add_column(conn: &Connection, table: &str, column: &str, ddl: &str) -> rusqlite::Result<()> {
+    if !has_column(conn, table, column)? {
+        conn.execute_batch(ddl)?;
+    }
+    Ok(())
+}
+
+/// Migrasi 02 aman diulang: kolom ditambahkan hanya bila belum ada, tabel dan
+/// indeks memakai `IF NOT EXISTS` di dalam berkas SQL-nya.
+fn migration_02(conn: &Connection) -> rusqlite::Result<()> {
+    add_column(
+        conn,
+        "player_saves",
+        "spotted_count",
+        "ALTER TABLE player_saves ADD COLUMN spotted_count INTEGER NOT NULL DEFAULT 0",
+    )?;
+    add_column(
+        conn,
+        "player_saves",
+        "expedition",
+        "ALTER TABLE player_saves ADD COLUMN expedition TEXT NOT NULL DEFAULT '{}'",
+    )?;
+    conn.execute_batch(include_str!("../../migrations/02_add_stats.sql"))
+}
+
 fn resolve_paths() -> (PathBuf, PathBuf) {
     if Path::new("../public").is_dir() {
         (PathBuf::from("game.db"), PathBuf::from("../public"))
@@ -151,6 +199,13 @@ async fn main() {
         .map(PathBuf::from)
         .unwrap_or(public_dir);
     let mut conn = Connection::open(&db_path).expect("Gagal membuka game.db");
+    // Setelan ini harus dipasang sebelum transaksi pertama dibuka.
+    conn.pragma_update(None, "foreign_keys", true)
+        .expect("PRAGMA foreign_keys");
+    conn.pragma_update(None, "journal_mode", "WAL")
+        .expect("PRAGMA journal_mode");
+    conn.pragma_update(None, "busy_timeout", 5000)
+        .expect("PRAGMA busy_timeout");
     conn.execute_batch("CREATE TEMP TABLE trainer_conversations (uid INTEGER PRIMARY KEY, trainer INTEGER, area INTEGER, x REAL, y REAL, expires INTEGER)").expect("Percakapan trainer");
     let init_sql = include_str!("../../migrations/01_init.sql");
     conn.execute_batch(init_sql)
@@ -159,13 +214,13 @@ async fn main() {
     let tx = conn
         .transaction_with_behavior(TransactionBehavior::Immediate)
         .unwrap();
-    let version: i64 = tx
-        .query_row("PRAGMA user_version", [], |r| r.get(0))
-        .unwrap();
+    // Versi dibaca ulang setelah tiap blok: blok yang gagal separuh jalan tidak
+    // boleh membuat blok berikutnya memakai versi yang sudah basi.
+    let mut version = user_version(&tx).expect("Versi skema database");
     if version < 2 {
-        tx.execute_batch(include_str!("../../migrations/02_add_stats.sql"))
-            .expect("Migrasi petualangan gagal");
+        migration_02(&tx).expect("Migrasi petualangan gagal");
         tx.pragma_update(None, "user_version", 2).unwrap();
+        version = user_version(&tx).expect("Versi skema database");
     }
     if version < 3 {
         // The old coordinates described a single screen. Each saved area keeps its identity.
@@ -181,11 +236,14 @@ async fn main() {
             .unwrap();
         }
         tx.pragma_update(None, "user_version", 3).unwrap();
+        version = user_version(&tx).expect("Versi skema database");
     }
     if version < 4 {
         tx.execute_batch(include_str!("../../migrations/03_seen.sql"))
             .expect("Migrasi jurnal Pokédex gagal");
         tx.pragma_update(None, "user_version", 4).unwrap();
+        // Blok terakhir pun dibaca ulang: memastikan penulisan versi benar-benar mendarat.
+        let _ = user_version(&tx).expect("Versi skema database");
     }
     tx.execute_batch("CREATE TABLE IF NOT EXISTS voyages(uid INTEGER PRIMARY KEY REFERENCES users(id),stage INTEGER NOT NULL DEFAULT 0,nickname TEXT,look TEXT)").expect("Paspor Kaldera");
     tx.execute_batch("CREATE TABLE IF NOT EXISTS atlas_visits(uid INTEGER NOT NULL REFERENCES users(id), area INTEGER NOT NULL, PRIMARY KEY(uid,area));
@@ -202,6 +260,7 @@ async fn main() {
         auth_slots: Semaphore::new(2),
     });
     let app = Router::new()
+        .route("/healthz", get(healthz))
         .route("/api/login", post(login))
         .route("/api/register", post(register))
         .route("/api/field-input", post(field_input::handle))
@@ -214,6 +273,9 @@ async fn main() {
             "/api/game",
             get(expedition::status).post(expedition::command),
         )
+        // Batas ukuran dan waktu hanya untuk API; berkas statis tidak ikut dibatasi.
+        .layer(DefaultBodyLimit::max(MAX_REQUEST_BODY))
+        .layer(TimeoutLayer::new(REQUEST_TIMEOUT))
         .nest_service("/", ServeDir::new(&public_dir))
         .with_state(state);
 
@@ -223,6 +285,10 @@ async fn main() {
     println!("Folder statis: {}", public_dir.display());
     println!("Server berjalan di http://{addr}");
     axum::serve(listener, app).await.unwrap();
+}
+
+async fn healthz() -> Json<serde_json::Value> {
+    Json(serde_json::json!({ "ok": true }))
 }
 
 fn session_token(headers: &HeaderMap) -> Option<&str> {
@@ -362,9 +428,17 @@ async fn open_session(
         .map_err(internal_error)?
         .to_string();
     let mut response_headers = HeaderMap::new();
+    // Di balik reverse proxy, HTTPS terlihat dari header ini; di HTTP lokal tetap tanpa
+    // `Secure` supaya cookie sesi masih terkirim.
+    let secure = headers
+        .get("x-forwarded-proto")
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.split(',').next())
+        .is_some_and(|proto| proto.trim().eq_ignore_ascii_case("https"));
     let cookie = format!(
-        "{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={}",
+        "{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={}{}",
         SESSION_TTL.as_secs(),
+        if secure { "; Secure" } else { "" },
     );
     response_headers.insert(
         header::SET_COOKIE,
@@ -407,7 +481,7 @@ async fn save_progress(
     State(state): State<Arc<AppState>>,
     headers: HeaderMap,
     Json(req): Json<SaveReq>,
-) -> Result<&'static str, ApiError> {
+) -> Result<Json<serde_json::Value>, ApiError> {
     let user_id = current_user(&state, &headers)?;
     let conn = lock(&state.db)?;
     let id = match req.area {
@@ -438,5 +512,47 @@ async fn save_progress(
             "Progres tersimpan untuk akun ini tidak ditemukan.",
         ));
     }
-    Ok("OK")
+    Ok(Json(serde_json::json!({ "ok": true })))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn migration_02_can_run_twice_on_the_same_database() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch(include_str!("../../migrations/01_init.sql"))
+            .unwrap();
+        migration_02(&db).unwrap();
+        // Versi skema belum dinaikkan: blok yang sama harus tetap aman diulang.
+        migration_02(&db).unwrap();
+        assert!(has_column(&db, "player_saves", "spotted_count").unwrap());
+        assert!(has_column(&db, "player_saves", "expedition").unwrap());
+        let tables: i64 = db
+            .query_row(
+                "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('battles','leagues')",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(tables, 2);
+        assert_eq!(user_version(&db).unwrap(), 0);
+    }
+
+    #[test]
+    fn connection_pragmas_are_accepted_by_sqlite() {
+        let db = Connection::open_in_memory().unwrap();
+        db.pragma_update(None, "foreign_keys", true).unwrap();
+        db.pragma_update(None, "journal_mode", "WAL").unwrap();
+        db.pragma_update(None, "busy_timeout", 5000).unwrap();
+        let foreign_keys: i64 = db
+            .query_row("PRAGMA foreign_keys", [], |row| row.get(0))
+            .unwrap();
+        let busy_timeout: i64 = db
+            .query_row("PRAGMA busy_timeout", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(foreign_keys, 1);
+        assert_eq!(busy_timeout, 5000);
+    }
 }

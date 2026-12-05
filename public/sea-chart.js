@@ -44,8 +44,8 @@ const glyphs={
 };
 Object.assign(glyphs,{league:glyphs.city,dock:glyphs.harbor,market:glyphs.village,canal:glyphs.falls,upland:glyphs.mountain});
 // Pencil relief, river branches and groves are clipped at the survey boundary.
-function landscapeMarks(id,x,y,kind){
- const g=svg('g',{'clip-path':'url(#survey-'+id+')',fill:'none','pointer-events':'none'});
+function landscapeMarks(id,x,y,kind,uid){
+ const g=svg('g',{'clip-path':'url(#'+uid+'-survey-'+id+')',fill:'none','pointer-events':'none'});
  const line=(d,col,width)=>g.append(svg('path',{d,stroke:col,'stroke-width':width,'stroke-linecap':'round',opacity:.78}));
  if(['mountain','upland','badlands'].includes(kind)){
    for(let band=0;band<5;band++){
@@ -76,24 +76,37 @@ function landscapeMarks(id,x,y,kind){
  }
  return g;
 }
-export function chartRegion(world,id){let a=world.areas[id];if(!a)return null;if(a.type==='cave')return 9;return a.parent==null?id:chartRegion(world,a.parent);}
+// Buildings point at the region that owns their map screen. A malformed parent
+// chain stops at the first area it has already walked instead of recursing forever.
+export function chartRegion(world,id,chain=new Set()){
+  const a=world.areas[id];
+  if(!a)return null;
+  if(a.type==='cave')return 9;
+  if(a.parent==null)return id;
+  if(chain.has(id))return id;
+  chain.add(id);
+  return chartRegion(world,a.parent,chain);
+}
+let chartRevision=0;
 export function showChart(panel,world,visited,current,travel){
+ const uid='kaldera-chart-'+(++chartRevision);
+ const coastId=uid+'-coast',strokeId=uid+'-strokes',blankId=uid+'-unsurveyed';
  const art=svg('svg',{viewBox:'0 0 800 480',class:'sea-chart',role:'group','aria-label':'Peta Kepulauan Kaldera, utara di atas'});
- const defs=svg('defs'),clip=svg('clipPath',{id:'kaldera-coast'}),coast=traced(edges,true);
+ const defs=svg('defs'),clip=svg('clipPath',{id:coastId}),coast=traced(edges,true);
  clip.append(svg('path',{d:coast}));defs.append(clip);
- const paper=svg('pattern',{id:'sea-strokes',width:40,height:24,patternUnits:'userSpaceOnUse'});paper.append(svg('path',{d:'M2 15q3 -2 6 0t6 0 M25 6q2-1 5 0',fill:'none',stroke:'#76978a','stroke-width':.7,opacity:.56}));defs.append(paper);
- const blank=svg('pattern',{id:'unsurveyed-paper',width:10,height:10,patternUnits:'userSpaceOnUse'});blank.append(svg('rect',{width:10,height:10,fill:'#d9d5c7'}),svg('path',{d:'M1 9l2-2M7 3l1-1',stroke:'#bcb8aa',opacity:.5,'stroke-width':.7}));defs.append(blank);art.append(defs);
- art.append(svg('rect',{x:6,y:6,width:788,height:468,rx:4,fill:'#bdd1bd',stroke:'#997e55','stroke-width':2}),svg('rect',{x:10,y:10,width:780,height:460,fill:'url(#sea-strokes)',stroke:'#718f81','stroke-width':.8}));
+ const paper=svg('pattern',{id:strokeId,width:40,height:24,patternUnits:'userSpaceOnUse'});paper.append(svg('path',{d:'M2 15q3 -2 6 0t6 0 M25 6q2-1 5 0',fill:'none',stroke:'#76978a','stroke-width':.7,opacity:.56}));defs.append(paper);
+ const blank=svg('pattern',{id:blankId,width:10,height:10,patternUnits:'userSpaceOnUse'});blank.append(svg('rect',{width:10,height:10,fill:'#d9d5c7'}),svg('path',{d:'M1 9l2-2M7 3l1-1',stroke:'#bcb8aa',opacity:.5,'stroke-width':.7}));defs.append(blank);art.append(defs);
+ art.append(svg('rect',{x:6,y:6,width:788,height:468,rx:4,fill:'#bdd1bd',stroke:'#997e55','stroke-width':2}),svg('rect',{x:10,y:10,width:780,height:460,fill:'url(#'+strokeId+')',stroke:'#718f81','stroke-width':.8}));
  for(const [width,color] of [[14,'#abc5b4'],[9,'#d1d7b9'],[5,'#e8dfbc']])art.append(svg('path',{d:coast,fill:'none',stroke:color,'stroke-width':width,'stroke-linejoin':'round'}));
- const land=svg('g',{'clip-path':'url(#kaldera-coast)'}),labels=svg('g',{});art.append(land);
+ const land=svg('g',{'clip-path':'url(#'+coastId+')'}),labels=svg('g',{});art.append(land);
  const details=svg('g',{'pointer-events':'none'}),routes=svg('g',{'pointer-events':'none'});const entered=new Set();
  for(const [key,[x,y,kind]] of Object.entries(survey)){
-  const id=+key,seen=visited.has(id),name=world.areas[id].name,zone=svg('path',{d:province(id),fill:seen?tones[kind]:'url(#unsurveyed-paper)',stroke:'#998f7c','stroke-width':.85,'data-region':id,role:'button',tabindex:seen?'0':'-1','aria-disabled':String(!seen),'aria-label':seen?name:'Wilayah belum dipetakan'});
+  const id=+key,seen=visited.has(id),name=world.areas[id].name,zone=svg('path',{d:province(id),fill:seen?tones[kind]:'url(#'+blankId+')',stroke:'#998f7c','stroke-width':.85,'data-region':id,role:'button',tabindex:seen?'0':'-1','aria-disabled':String(!seen),'aria-label':seen?name:'Wilayah belum dipetakan'});
   if(seen){zone.addEventListener('click',()=>travel(id));zone.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();travel(id);}});}
   if(current===id)zone.setAttribute('aria-current','location');land.append(zone);
   if(!seen)continue;
-  const outline=svg('clipPath',{id:'survey-'+id});outline.append(svg('path',{d:province(id)}));defs.append(outline);
-  details.append(landscapeMarks(id,x,y,kind));
+  const outline=svg('clipPath',{id:uid+'-survey-'+id});outline.append(svg('path',{d:province(id)}));defs.append(outline);
+  details.append(landscapeMarks(id,x,y,kind,uid));
   const group=svg('g',{transform:'translate('+x+' '+(y-7)+')',fill:'none',stroke:'#536c57','stroke-width':1.5,'stroke-linecap':'round','stroke-linejoin':'round'});
   group.append(svg('path',{d:glyphs[kind]}));details.append(group);
   for(const [dx,dy] of [[-22,-19],[21,-15],[-32,11],[26,16]]){const g=svg('path',{d:glyphs[kind],transform:'translate('+(x+dx)+' '+(y+dy)+') scale(.48)',fill:'none',stroke:'#7c8061','stroke-width':1,opacity:.73});details.append(g);}

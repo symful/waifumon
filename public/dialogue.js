@@ -48,10 +48,13 @@ export function createDialogue(element,{onLine,onClose}) {
     const visit=visits.get(key)||0;
     const nextScene=continueConversation(scene.cast,partner,visit);
     if(!nextScene)return;
+    visits.delete(key);
     visits.set(key,visit+1);
+    // Only the most recent 200 portraits matter; older visits drop off first.
+    while(visits.size>200)visits.delete(visits.keys().next().value);
     scene=nextScene;line=0;
     if(scene.cast.length===3)partner=partner===1?2:1;
-    present();next.focus({preventScroll:true});
+    present();(actions.querySelector('button')||next).focus({preventScroll:true});
   }
 
   function present() {
@@ -101,6 +104,9 @@ export function createDialogue(element,{onLine,onClose}) {
     }
     next.textContent=last?'Selesai':'Lanjut ▸';
     next.dataset.last=String(last);
+    // Choices appear with the last line: put the caret on the first one so
+    // Enter picks it and Tab still reaches the rest.
+    if(element.open&&last&&choices.length)actions.firstElementChild?.focus({preventScroll:true});
     onLine();
   }
   function advance(){
@@ -129,7 +135,8 @@ export function createDialogue(element,{onLine,onClose}) {
       return figure;
     }));
     element.closest('#game').classList.add('in-dialogue');
-    present();element.showModal();next.focus({preventScroll:true});
+    present();element.showModal();
+    (actions.querySelector('button')||next).focus({preventScroll:true});
   }
   next.onclick=advance;
   element.querySelector('.dialogue-dismiss').onclick=close;

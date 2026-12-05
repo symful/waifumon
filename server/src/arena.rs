@@ -28,6 +28,10 @@ pub fn legacy_dex() -> &'static [Species] {
     })
 }
 pub fn roll(max: u32) -> u32 {
+    // `% 0` panic; kalau tidak ada batas, tidak ada undian yang bisa dihasilkan.
+    if max == 0 {
+        return 0;
+    }
     OsRng.next_u32() % max
 }
 
@@ -38,12 +42,17 @@ pub struct Unit {
     pub energy: u8,
 }
 impl Unit {
-    pub fn new(species: usize) -> Self {
-        Self {
+    /// `species` bisa datang dari simpanan pemain, perintah klien, atau simulator,
+    /// jadi katalog dicek lebih dulu alih-alih mengindeks `dex()` mentah-mentah.
+    pub fn try_new(species: usize) -> ResultGame<Self> {
+        let entry = dex().get(species).ok_or_else(|| {
+            api_error(StatusCode::BAD_REQUEST, "Pokémon ini tidak ada di katalog.")
+        })?;
+        Ok(Self {
             species,
-            hp: dex()[species].hp,
+            hp: entry.hp,
             energy: 2,
-        }
+        })
     }
 }
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq)]
@@ -280,5 +289,26 @@ impl Battle {
         }
         self.turn += 1;
         self.deadline = now() + 180;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn roll_handles_an_empty_ceiling() {
+        assert_eq!(roll(0), 0);
+        for _ in 0..512 {
+            assert!(roll(7) < 7);
+        }
+    }
+    #[test]
+    fn unit_rejects_species_outside_the_roster() {
+        assert!(Unit::try_new(dex().len()).is_err());
+        assert!(Unit::try_new(usize::MAX).is_err());
+        let unit = Unit::try_new(0).ok().unwrap();
+        assert_eq!(unit.species, 0);
+        assert_eq!(unit.hp, dex()[0].hp);
+        assert_eq!(unit.energy, 2);
     }
 }

@@ -1,5 +1,5 @@
 use crate::{
-    api_error, arena,
+    api_error, arena, ApiError,
     expedition::{bad, Profile, ResultGame},
     StatusCode,
 };
@@ -43,9 +43,21 @@ impl Worker {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()?;
+        // Pipa bisa saja tidak terbuka walau proses berhasil dijalankan; jangan
+        // `unwrap()` di situ, dan jangan tinggalkan proses node yatim.
+        let Some(input) = child.stdin.take() else {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(std::io::Error::other("stdin simulator tidak tersedia"));
+        };
+        let Some(output) = child.stdout.take() else {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(std::io::Error::other("stdout simulator tidak tersedia"));
+        };
         Ok(Self {
-            input: child.stdin.take().unwrap(),
-            output: BufReader::new(child.stdout.take().unwrap()),
+            input,
+            output: BufReader::new(output),
             child,
         })
     }
@@ -87,9 +99,44 @@ fn call(request: Value) -> ResultGame<Value> {
         *slot = None;
     }
     Err(api_error(
-        StatusCode::SERVICE_UNAVAILABLE,
+        StatusCode::BAD_GATEWAY,
         "Simulator pertarungan gagal dimulai. Periksa instalasi dependensi Node pada server.",
     ))
+}
+
+/// Data yang datang dari proses Node bukan milik server ini; bila bentuknya tidak
+/// sesuai, jawab 502 alih-alih membiarkan `unwrap()` menjatuhkan request.
+fn simulator_error(error: impl std::fmt::Display) -> ApiError {
+    eprintln!("Simulator: {error}");
+    api_error(
+        StatusCode::BAD_GATEWAY,
+        "Simulator pertarungan mengirim data yang tidak valid.",
+    )
+}
+
+/// Indeks spesies pada satu unit JSON dari simulator, sudah dicek batasnya.
+fn species_id(unit: &Value) -> ResultGame<usize> {
+    let id = unit["species"]
+        .as_u64()
+        .ok_or_else(|| simulator_error("unit tanpa jenis Pokémon"))?;
+    Ok(id as usize)
+}
+
+fn species_of(unit: &Value) -> ResultGame<&'static arena::Species> {
+    let id = species_id(unit)?;
+    arena::dex().get(id).ok_or_else(|| {
+        api_error(
+            StatusCode::BAD_GATEWAY,
+            "Simulator mengirim jenis Pokémon yang tidak dikenal.",
+        )
+    })
+}
+
+fn speed_of(unit: &Value) -> ResultGame<u64> {
+    if let Some(speed) = unit["speed"].as_u64() {
+        return Ok(speed.max(1));
+    }
+    Ok((species_of(unit)?.speed.max(1) as u64).max(1))
 }
 
 #[derive(Serialize, Deserialize)]
@@ -141,16 +188,16 @@ impl Match {
                 .collect();
         let v = call(json!({"op":"start","kind":kind,"teams":teams}))?;
         self.update(&v)?;
-        serde_json::from_value(v["events"].clone()).map_err(crate::internal_error)
+        serde_json::from_value(v["events"].clone()).map_err(simulator_error)
     }
     fn update(&mut self, v: &Value) -> ResultGame<()> {
         if v["state"].is_null() {
             return Err(api_error(
-                StatusCode::INTERNAL_SERVER_ERROR,
+                StatusCode::BAD_GATEWAY,
                 "Simulator tidak mengirim status pertandingan.",
             ));
         }
-        self.teams = serde_json::from_value(v["teams"].clone()).map_err(crate::internal_error)?;
+        self.teams = serde_json::from_value(v["teams"].clone()).map_err(simulator_error)?;
         self.state = Some(v["state"].clone());
         Ok(())
     }
@@ -249,22 +296,18 @@ impl Match {
                 }
                 if o.action == "run" {
                     self.attempts += 1;
-                    let speed = |u: &Value| {
-                        u["speed"]
-                            .as_u64()
-                            .unwrap_or_else(|| {
-                                arena::dex()[u["species"].as_u64().unwrap() as usize].speed as u64
-                            })
-                            .max(1)
+                    let Some(own) = self.teams[s].get(o.actor) else {
+                        return bad("Penyerang tidak tersedia.");
                     };
-                    let us = speed(&self.teams[s][o.actor]);
-                    let them = self.teams[1 - s]
+                    let us = speed_of(own)?;
+                    let mut them = 1u64;
+                    for enemy in self.teams[1 - s]
                         .iter()
                         .filter(|u| u["hp"].as_i64().unwrap_or(0) > 0)
-                        .map(speed)
-                        .max()
-                        .unwrap_or(1);
-                    if self.teams[s][o.actor]["guaranteedEscape"] == true
+                    {
+                        them = them.max(speed_of(enemy)?);
+                    }
+                    if own["guaranteedEscape"] == true
                         || us >= them
                         || u64::from(arena::roll(256))
                             < 128 * us / them + 30 * u64::from(self.attempts)
@@ -286,8 +329,11 @@ impl Match {
                 }
                 p[s].take_item(&o.action)?;
                 if crate::expedition::item(&o.action).is_some_and(|i| i.kind == "ball") {
-                    let target = &self.teams[1 - s][o.target];
-                    let id = target["species"].as_u64().unwrap() as usize;
+                    let Some(target) = self.teams[1 - s].get(o.target) else {
+                        return bad("Target tidak tersedia.");
+                    };
+                    let species = species_of(target)?;
+                    let id = species_id(target)?;
                     let mult = match o.action.as_str() {
                         "great_ball" => 1.5,
                         "ultra_ball" => 2.,
@@ -298,10 +344,13 @@ impl Match {
                         "par" | "psn" | "tox" | "brn" => 1.5,
                         _ => 1.,
                     };
-                    let max = target["maxhp"].as_f64().unwrap();
-                    let hp = target["hp"].as_f64().unwrap();
+                    let max = target["maxhp"].as_f64().unwrap_or(0.);
+                    let hp = target["hp"].as_f64().unwrap_or(0.);
+                    if !(max.is_finite() && max > 0.) || !hp.is_finite() {
+                        return Err(simulator_error("HP target tidak valid"));
+                    }
                     let rate = (3. * max - 2. * hp) / (3. * max)
-                        * arena::dex()[id].capture_rate as f64
+                        * species.capture_rate as f64
                         * mult
                         * status;
                     let limit = (65536. * (rate / 255.).min(1.).powf(0.1875)) as u32;
@@ -318,7 +367,7 @@ impl Match {
                             target: o.target,
                             effect: "ball".into(),
                             audio: Some("caught".into()),
-                            text: format!("{} tertangkap!", arena::dex()[id].name),
+                            text: format!("{} tertangkap!", species.name),
                         }];
                         return Ok(());
                     }
@@ -337,7 +386,7 @@ impl Match {
         if b.winner.is_some() {
             b.reason = "win".into();
         }
-        b.events = serde_json::from_value(v["events"].clone()).map_err(crate::internal_error)?;
+        b.events = serde_json::from_value(v["events"].clone()).map_err(simulator_error)?;
         if v["draw"] == true {
             if b.kind == "pvp" {
                 self.state = None;

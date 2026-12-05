@@ -47,17 +47,24 @@ function unlock(){
   else ensureMusic();
 }
 // The first deliberate input unlocks browser audio. Later inputs also recover interrupted devices.
-for(const event of ['pointerdown','keydown','click'])document.addEventListener(event,unlock,{capture:true,passive:true});
+const unlockEvents=['pointerdown','keydown','click'],unlockOptions={capture:true,passive:true};
+function onVisibility(){if(document.hidden)quiet();else if(context)unlock();}
+function attachInput(){
+  for(const event of unlockEvents)document.addEventListener(event,unlock,unlockOptions);
+  document.addEventListener('visibilitychange',onVisibility);
+}
+function detachInput(){
+  for(const event of unlockEvents)document.removeEventListener(event,unlock,unlockOptions);
+  document.removeEventListener('visibilitychange',onVisibility);
+}
 function quiet(){
   voiceGeneration++;
   if(context?.state==='running')context.suspend().catch(()=>{});
   stopVoices();
 }
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)quiet();else if(context)unlock();
-});
-window.addEventListener('pagehide',quiet);
-window.addEventListener('pageshow',()=>{if(context)unlock();});
+attachInput();
+window.addEventListener('pagehide',()=>{detachInput();quiet();});
+window.addEventListener('pageshow',()=>{attachInput();if(context)unlock();});
 
 async function buffer(url){
   if(buffers.has(url)){

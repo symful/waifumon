@@ -52,6 +52,7 @@ const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const bindings=createControls(window.localStorage);
 const directions={up:1,down:2,left:4,right:8};
 const heldDirections=new Map();
+const heldBits=new Set(),bitReleases=new Map();
 let talking=null,meeting=Promise.resolve(),bedFrame=null;
 const dialogue=createDialogue($('dialogue'),{
   onLine:()=>cue('dialogue'),
@@ -80,8 +81,27 @@ function notice(msg){
   clearTimeout(noticeTimer);$('notice').textContent=msg;
   noticeTimer=setTimeout(()=>{$('notice').textContent='';},6000);
 }
+const requestTimeout=12000;
+async function request(path,init){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),requestTimeout);
+  try{
+    return await fetch(path,{...init,signal:controller.signal});
+  }catch(cause){
+    const aborted=cause?.name==='AbortError';
+    const error=new Error(aborted?'Server tidak menjawab dalam 12 detik.':'Koneksi ke server terputus. Periksa jaringan lalu coba lagi.');
+    error.cause=cause;error.aborted=aborted;
+    throw error;
+  }finally{clearTimeout(timer);}
+}
 async function api(path,body){
-  const r=await fetch(path,body===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const init=body===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
+  let r;
+  try{r=await request(path,init);}
+  catch(error){
+    // A read is safe to repeat, so a dropped GET gets exactly one more try.
+    if(body!==undefined)throw error;
+    r=await request(path,init);
+  }
   if(!r.ok){
     const msg=(await r.json().catch(()=>({}))).error||'Permintaan gagal.';
     if(r.status===401 && engine){sessionStorage.setItem('session-message',msg);location.reload();}
@@ -217,8 +237,7 @@ async function refreshClock(){
   }catch{/* The last server sample continues to advance while offline. */}
   finally{clockSyncing=false;}
 }
-setInterval(tickClock,300);
-setInterval(refreshClock,60000);
+let tickTimer=0, clockTimer=0, pollTimer=0;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshClock();});
 async function rest(){
   if(busy||state.battle||state.league||!mapContext().bed)return;
@@ -567,7 +586,8 @@ function resizeCamera(){
   if(canvas.width===viewWidth&&canvas.height===viewHeight)return;
   engine.set_viewport(viewWidth,viewHeight);canvas.width=viewWidth;canvas.height=viewHeight;
 }
-new ResizeObserver(resizeCamera).observe(screen);
+const cameraObserver=new ResizeObserver(resizeCamera);
+cameraObserver.observe(screen);
 let frameImage;
 function drawExploration(time){
     const {width,height}=canvas;
@@ -721,10 +741,11 @@ $('fullscreen').onclick=async()=>{
   catch{notice('Gunakan mode layar penuh peramban (F11).');}
 };
 document.addEventListener('fullscreenchange',()=>$('fullscreen').setAttribute('aria-label',document.fullscreenElement?'Keluar layar penuh':'Aktifkan layar penuh'));
-new ResizeObserver(()=>screen.style.setProperty('--command-h',(menu.offsetHeight+12)+'px')).observe(menu);
+const menuObserver=new ResizeObserver(()=>screen.style.setProperty('--command-h',(menu.offsetHeight+12)+'px'));
+menuObserver.observe(menu);
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(giftTarget!=null){releaseSpeakers();giftTarget=null;}bindings.cancel();tab=b.dataset.tab;mask=0;selected=[...state.profile.team];render();cue('select');});
 window.addEventListener('keydown',e=>{
-  if(inScene){e.preventDefault();return;}
+  if(inScene){if(e.code!=='Tab')e.preventDefault();return;}
   if(!engine||bindings.captureKey(e)||e.altKey||e.ctrlKey||e.metaKey)return;
   const action=bindings.action(e.code);
   if(dialogue.active){
@@ -767,21 +788,58 @@ window.addEventListener('keyup',e=>{
   const bit=heldDirections.get(e.code);heldDirections.delete(e.code);
   if(bit&&![...heldDirections.values()].includes(bit))mask&=~bit;
 });
-window.addEventListener('blur',()=>{heldDirections.clear();mask=0;keyboardSequence?.reset();});
+window.addEventListener('blur',()=>{heldDirections.clear();heldBits.clear();mask=0;keyboardSequence?.reset();});
 function toggleRun(){
   running=!running;
   $('run-mode').setAttribute('aria-pressed',String(running));
   notice(running?'Berada di Mode Lari':'Berada di Mode Jalan');
 }
 $('run-mode').onclick=toggleRun;
+function nudgeBit(bit,hold=160){
+  clearTimeout(bitReleases.get(bit));
+  mask|=bit;
+  bitReleases.set(bit,setTimeout(()=>{bitReleases.delete(bit);if(!heldBits.has(bit))mask&=~bit;},hold));
+}
+function clearNudges(){
+  for(const [bit,id] of bitReleases){clearTimeout(id);if(!heldBits.has(bit))mask&=~bit;}
+  bitReleases.clear();
+}
 document.querySelectorAll('[data-bit]').forEach(b=>{
   const bit=Number(b.dataset.bit);
-  b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);mask|=bit;};
-  b.onlostpointercapture=()=>{mask&=~bit;};
+  b.onpointerdown=e=>{
+    if(e.button!==0)return;
+    e.preventDefault();
+    clearTimeout(bitReleases.get(bit));bitReleases.delete(bit);
+    heldBits.add(bit);b.setPointerCapture(e.pointerId);mask|=bit;
+  };
+  b.onlostpointercapture=()=>{heldBits.delete(bit);mask&=~bit;};
+  // Tab+Enter reaches the button as a click with no pointerdown, so it presses
+  // the same direction through nudgeBit instead of doing nothing.
+  b.addEventListener('click',e=>{if(e.detail===0)nudgeBit(bit);});
 });
-setInterval(async()=>{
+async function pollBattle(){
   if(!state || busy || polling || (!state.league && state.battle?.kind!=='pvp'))return;
   polling=true;
   const version=commandVersion;
   try{const data=await api('/api/game');if(version===commandVersion)accept(data);}catch(e){notice(e.message);}finally{polling=false;}
-},1200);
+}
+function stopTimers(){
+  clearInterval(tickTimer);clearInterval(clockTimer);clearInterval(pollTimer);
+  tickTimer=clockTimer=pollTimer=0;
+}
+function startTimers(){
+  clearInterval(tickTimer);clearInterval(clockTimer);clearInterval(pollTimer);
+  tickTimer=setInterval(tickClock,300);
+  clockTimer=setInterval(refreshClock,60000);
+  pollTimer=setInterval(pollBattle,1200);
+}
+window.addEventListener('pagehide',()=>{
+  stopTimers();clearNudges();heldBits.clear();
+  cameraObserver.disconnect();menuObserver.disconnect();
+});
+window.addEventListener('pageshow',()=>{
+  startTimers();
+  cameraObserver.observe(screen);menuObserver.observe(menu);
+  resizeCamera();
+});
+startTimers();
