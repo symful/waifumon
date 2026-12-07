@@ -1,3 +1,10 @@
+mod passages;
+#[path = "../../game_wasm/src/basis.rs"]
+mod basis;
+#[path = "../../game_wasm/src/vec2.rs"]
+mod vec2;
+#[path = "../../game_wasm/src/crossing.rs"]
+mod crossing;
 mod arena;
 mod expedition;
 mod field_input;
@@ -355,6 +362,7 @@ async fn main() {
         BEGIN INSERT OR IGNORE INTO atlas_visits VALUES(NEW.user_id,CAST(NEW.map_id AS INTEGER)); END;
         INSERT OR IGNORE INTO atlas_visits SELECT ps.user_id,CAST(ps.map_id AS INTEGER) FROM player_saves ps
         LEFT JOIN voyages v ON v.uid=ps.user_id WHERE COALESCE(v.stage,2)=2").expect("Atlas penjelajahan");
+    passages::migrate(&tx).expect("Migrasi Jembatan Vektor");
     world_time::init(&tx).expect("Inisialisasi jam Kaldera gagal");
     tx.commit().unwrap();
 
@@ -380,6 +388,7 @@ fn build_router(state: Arc<AppState>, public_dir: &Path) -> Router {
         .route("/api/register", post(register))
         .route("/api/field-input", post(field_input::handle))
         .route("/api/voyage", get(voyage::get).post(voyage::set))
+        .route("/api/passages", get(passages::get).post(passages::act))
         .route("/api/save", post(save_progress))
         .route("/api/journeys", get(|| async { ([(axum::http::header::CONTENT_TYPE, "application/json")], include_str!(concat!(env!("OUT_DIR"), "/journeys.json"))) }))
         .route("/api/clock", get(world_time::read))
@@ -626,6 +635,10 @@ async fn save_progress(
             )
             .map_err(internal_error)?,
     };
+    if matches!(id, 2 | 4 | 22) {
+        let from: usize = conn.query_row("SELECT CAST(map_id AS INTEGER) FROM player_saves WHERE user_id=?1", [user_id], |r| r.get(0)).map_err(internal_error)?;
+        passages::check_departure(&conn,user_id,from,id as usize)?;
+    }
     let Some(area) = expedition::world().areas.get(id as usize) else {
         return Err(api_error(StatusCode::BAD_REQUEST, "Lokasi tidak dikenal."));
     };

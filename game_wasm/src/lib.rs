@@ -1,3 +1,6 @@
+mod basis;
+mod crossing;
+mod vec2;
 mod art;
 mod forge_town;
 mod linalg;
@@ -409,6 +412,16 @@ impl GameEngine {
     pub fn facing_y(&self) -> f32 {
         self.facing.y
     }
+    pub fn update_passage_tiles(&mut self, tiles: &[u8]) {
+        if tiles.len() == self.terrain_cells.len() {
+            self.terrain_cells.copy_from_slice(tiles);
+        }
+    }
+
+    pub fn evaluate_bridge(&self, mask: u8, a: u8, b: u8, c1: f32, c2: f32) -> u8 {
+        crossing::evaluate(mask, a, b, c1, c2)
+    }
+
     pub fn can_stand(&self, x: f32, y: f32) -> bool {
         x.is_finite() && y.is_finite() && !self.hits_wall(x, y)
     }
@@ -777,6 +790,9 @@ impl GameEngine {
         actors.sort_by(|a, b| a.0.y.total_cmp(&b.0.y));
         let active = &actors;
         for &(pos, dir, style, frame, motion) in active.iter() {
+            if matches!(self.map_id, 3 | 21) && self.tile_at(pos.x + 8., pos.y + 13.) == 1 {
+                art::river_raft(&mut self.buffer, pos.x as i32 - cx, pos.y as i32 - cy);
+            }
             let pos = Vec2::new(pos.x - cx as f32, pos.y - cy as f32);
             let (atlas, style) = if motion {
                 (

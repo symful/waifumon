@@ -16,6 +16,15 @@ fn rect(buf: &mut Framebuffer, x: i32, y: i32, w: i32, h: i32, c: u32) {
     }
 }
 
+/// Rakit petugas menyeberangi tali katrol selama dek pemain masih terangkat.
+pub fn river_raft(buf: &mut Framebuffer, x: i32, y: i32) {
+    rect(buf, x - 3, y + 12, 22, 5, 0x514332);
+    for board in 0..5 {
+        rect(buf, x - 2 + board * 4, y + 11, 3, 6, 0xb28551);
+    }
+    rect(buf, x - 2, y + 13, 20, 1, 0xe0c58c);
+}
+
 fn stamp(buf: &mut Framebuffer, x: i32, y: i32, rows: &[&[u8]], colors: &[u32], flip: bool) {
     for (j, row) in rows.iter().enumerate() {
         for (i, &v) in row.iter().enumerate() {
