@@ -1,4 +1,5 @@
 import {readFileSync,writeFileSync} from 'node:fs';
+import {passageWorksite} from '../public/passage-terrain.js';
 import {layout} from '../public/terrain.js';
 import {encounterTile} from '../public/habitat.js';
 const world=JSON.parse(readFileSync(new URL('../public/world.json',import.meta.url),'utf8'));
@@ -12,7 +13,7 @@ const zones=world.areas.map((area,id)=>{
   return Array.from({length:scene.rows},(_,y)=>{
     const spans=[];
     for(let x=0;x<scene.cols;x++){
-      if(!encounterTile(area.type,scene.tiles[y*scene.cols+x]))continue;
+      if(passageWorksite(scene,x,y)||!encounterTile(area.type,scene.tiles[y*scene.cols+x]))continue;
       const last=spans.at(-1);
       if(last&&last[1]===x-1)last[1]=x;
       else spans.push([x,x]);

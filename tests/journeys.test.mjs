@@ -7,7 +7,7 @@ import {layout,playerAt,interaction} from '../public/terrain.js';
 import {createControls} from '../public/keybinds.js';
 
 const world=JSON.parse(readFileSync(new URL('../public/world.json',import.meta.url)));
-const maps=world.areas.map((_,i)=>layout(world,i)),data=buildJourneys();
+const maps=world.areas.map((_,i)=>layout(world,i,{cave:true,lake:true,cuts:0})),data=buildJourneys();
 const coords=key=>key.slice(0,2);
 test('Setiap segmen rute penghuni melewati lantai dan menyambung di kedua sisi pintu',()=>{
   const checked=new Set();

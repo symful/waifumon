@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {layout,playerAt,interaction,outward} from '../public/world.js';
 
 const world=JSON.parse(readFileSync(new URL('../public/world.json',import.meta.url)));
-const scenes=world.areas.map((_,id)=>layout(world,id));
+const scenes=world.areas.map((_,id)=>layout(world,id,{mask:15,lake:true,cave:true,cuts:3}));
 
 function canStand(scene,cell){
   const [x,y]=playerAt(cell);

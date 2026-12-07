@@ -1,6 +1,12 @@
 # WaifuMon: Rival Kaldera
 
-RPG Pokémon bergilir untuk praktikum aljabar linear. Pemain mulai sebagai trainer cowok di Pusat Kota Kaldera bersama Charizard dan Venusaur. Setiap Pokémon memakai statistik tetap dan pulih saat memulai pertandingan. Di Gua Prisma, enam lantai berurutan memiliki labirin bercabang dengan teras batu, fosil, sungai, es, lava, dan kristal.
+RPG Pokémon bergilir untuk praktikum aljabar linear. Pemain membuat karakter, lalu turun dari kapal di Dermaga Layar Timur bersama Charizard dan Venusaur. Setiap Pokémon memakai statistik tetap dan pulih saat memulai pertandingan. Di Gua Prisma, enam lantai berurutan memiliki labirin bercabang dengan teras batu, fosil, sungai, es, lava, dan kristal.
+
+### Jalur Jembatan Vektor
+
+Dari Kebun Embun, ambil jalan utara ke Telaga Tirai. Pungut empat pelat kuningan di sepanjang tepi danau, lalu ikuti jalan timur menuju Dataran Aster. Tekan tombol interaksi di katrol dan susun dua vektor hingga ujungnya mencapai bendera (4, 2). Dataran Aster masuk ke peta teleportasi setelah pemain tiba.
+
+Di Hutan Rimbun, periksa batang tumbang di depan mulut Gua Prisma. Potong dari ujung berdaun menuju pangkal dan tarik gergaji saat jarumnya masuk ke bagian bergaris. Di lantai 2, Galeri Fosil, ada katrol lain sebelum tangga ke lantai 3. Kedua katrol memakai isi tas yang sama dan menyimpan status jembatan masing-masing.
 
 ### Bermain di Windows
 
