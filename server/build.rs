@@ -5,6 +5,7 @@ fn main() {
         "../public/habitat.js",
         "../public/world.json",
         "../public/terrain.js",
+        "../public/passage-terrain.js",
         "../public/prisma.js",
     ] {
         println!("cargo:rerun-if-changed={file}");

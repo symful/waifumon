@@ -8,7 +8,7 @@ import {errands} from '../public/civic-routes.js';
 
 const read=file=>JSON.parse(readFileSync(new URL('../public/'+file,import.meta.url)));
 const world=read('world.json'),periods=read('schedules.json'),plans=new Map(read('routines.json').map(r=>[r.id,r]));
-const maps=world.areas.map((_,i)=>layout(world,i));
+const maps=world.areas.map((_,i)=>layout(world,i,{cave:true,lake:true,cuts:0}));
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
 const cache=new Map();

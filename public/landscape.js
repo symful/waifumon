@@ -1,3 +1,4 @@
+import {paintFixtures,emptyPassages} from './passage-terrain.js';
 import {bounds,shape,hash} from './terrain.js?v=pesisir1';
 import {paintPrisma} from './prisma.js';
 import {drawDocklight,markFurniture,paintLeagueRoads} from './town-art.js';
@@ -16,6 +17,7 @@ export async function resources(data){
   for(const a of data.areas.filter(a=>a.parent!=null)){const key=a.type==='home'?'home'+a.owner:a.type;if(key!=='terminal')urls[key]='/art/kaldera/'+(key==='lodge'?'home15':key)+'.png'}
   urls.port='/art/port/fleet.webp';urls.terminalFront='/art/port/terminal-front.webp';urls.furniture='/art/port/terminal-furniture.webp';
   urls.details='/art/kaldera/details.png';
+  urls.fallenTree='/art/kaldera/fallen-tree.png';
   urls.civic='/art/kaldera/plaza-buildings.png';
   urls.terrain='/art/kaldera/terrain.png';
   urls.caveMaterials='/art/kaldera/prisma-materials.png';
@@ -157,7 +159,7 @@ function markLeagueExit(c,s){
   }
 }
 import {paintTerminal,paintQuay} from './port.js?v=dermaga2';
-export function paint(s,assets){
+export function paint(s,assets,progress=emptyPassages){
   const c=surface(s.width,s.height),a=s.area;
   if(a.parent!=null){
     c.fillStyle='#202431';c.fillRect(0,0,s.width,s.height);if(a.type==='terminal')paintTerminal(c,s,assets.furniture);else c.drawImage(assets[a.type==='home'?'home'+a.owner:a.type],0,0,s.width,s.height);
@@ -168,6 +170,7 @@ export function paint(s,assets){
     else paintGround(c,s,assets);
     if(a.type==='dock')paintQuay(c,s);
     paintProps(c,s,assets);
+    paintFixtures(c,s,assets,progress);
   }
   return c.getImageData(0,0,s.width,s.height).data;
 }

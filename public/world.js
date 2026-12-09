@@ -1,3 +1,4 @@
+import {emptyPassages} from './passage-terrain.js';
 import {layout} from './terrain.js?v=pesisir1';
 import {paint,resources} from './landscape.js?v=dermaga2';
 export {layout,interaction,outward,playerAt} from './terrain.js?v=pesisir1';
@@ -23,9 +24,15 @@ export async function loadWorld(withMotion=false){
   if(!response.ok)throw new Error('Atlas kepulauan gagal dimuat.');
   const data=await response.json(),cache=new Map();
   const [assets,motionSprites]=await Promise.all([resources(data),withMotion?loadMotionSprites():null]);
-  return {data,sprites:assets.sprites,residentSprites:assets.residentSprites,motionSprites,area(id){
+  let progress=emptyPassages;
+  return {data,fallenTree:assets.fallenTree,setPassages(next){
+    if(next.cave!==progress.cave)cache.delete(3);
+    if(next.lake!==progress.lake)cache.delete(21);
+    if(next.cuts!==progress.cuts)cache.delete(9);
+    progress=next;
+  },sprites:assets.sprites,residentSprites:assets.residentSprites,motionSprites,area(id){
     if(cache.has(id))return cache.get(id);
-    const scene=layout(data,id);scene.pixels=paint(scene,assets);
+    const scene=layout(data,id,progress);scene.pixels=paint(scene,assets,progress);
     if(cache.size>=4)cache.delete(cache.keys().next().value);
     cache.set(id,scene);return scene;
   }};

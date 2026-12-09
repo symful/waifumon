@@ -68,6 +68,7 @@ pub(crate) struct World {
 }
 #[derive(Deserialize)]
 pub(crate) struct Area {
+    pub passage: Option<crate::passages::Site>,
     name: String,
     #[serde(rename = "type")]
     kind: String,

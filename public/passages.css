@@ -1,0 +1,27 @@
+#passage-panel {
+  box-sizing:border-box;width:min(650px,96vw);max-height:94dvh;overflow:auto;
+  border:var(--gba-edge) solid transparent;border-image:url('/gba/frames/frame-02.png') 8 repeat;
+  padding:calc(var(--gba-px)*6);background:rgba(255,251,230,.92);
+  color:#383838;font:calc(var(--gba-px)*16)/1 'Kaldera GBA',monospace;
+}
+#passage-panel::backdrop{background:rgba(28,37,35,.44)}
+#passage-panel header,.passage-row,.cut-actions{display:flex;align-items:center;gap:12px}
+#passage-panel header{justify-content:space-between;border-bottom:2px solid #a69778;padding-bottom:6px}
+#passage-panel h2,#passage-panel p,#passage-panel figure{margin:6px 0}
+#passage-panel h2{font:inherit;font-size:calc(var(--gba-px)*24)}
+#passage-panel small,#passage-panel label,#passage-panel figcaption{font:calc(var(--gba-px)*8)/1.25 'Kaldera GBA Short',monospace}
+#passage-panel input,#passage-panel select,#passage-panel button{color:#383838;background:#fffbe6;border:2px solid #726851;border-radius:0;font:calc(var(--gba-px)*16)/1 'Kaldera GBA',monospace;padding:3px 6px;min-height:34px}
+#passage-panel button{cursor:pointer}#passage-panel button:focus-visible,#passage-panel input:focus-visible,#passage-panel select:focus-visible{outline:2px dashed #383838;outline-offset:1px}
+#passage-panel button:disabled{opacity:.55}
+.passage-body{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px}
+.passage-row{margin:6px 0}.passage-row label{display:grid;gap:2px;flex:1;min-width:0}
+.passage-row input,.passage-row select{box-sizing:border-box;width:100%}
+#passage-panel canvas{width:100%;image-rendering:pixelated;border:2px solid #776b54;box-sizing:border-box}
+#passage-panel .passage-result{padding:6px;border-top:2px solid #baaa8c}
+.cut-figure{height:92px;text-align:center;background:#c2c29a}.cut-figure img{height:100%;max-width:100%;object-fit:contain;image-rendering:pixelated}
+.cut-actions button{flex:1}
+@media(max-width:540px){.passage-body{grid-template-columns:1fr}.passage-body figure{max-width:240px}.passage-row{margin:3px 0}#passage-panel{font-size:calc(var(--gba-px)*8)}}
+
+.saw-meter{position:relative;height:16px;background:#b3a585;border:2px solid #544f42;margin:10px 0}
+.saw-meter span{position:absolute;top:0;bottom:0;width:36%;box-sizing:border-box;border:2px dashed #436152;background:#aec999}
+.saw-meter i{position:absolute;top:-3px;bottom:-3px;width:3px;background:#413c34}

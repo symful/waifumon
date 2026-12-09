@@ -1,3 +1,4 @@
+import {shapePassage} from './passage-terrain.js';
 // All terrain and building coordinates are authored in eight-pixel world cells.
 export const CELL=8;
 export const playerAt=([x,y])=>[x*CELL-4,y*CELL-9];
@@ -33,7 +34,7 @@ function along(a,b,paint){
   const dx=b[0]-a[0],dy=b[1]-a[1],n=Math.max(Math.abs(dx),Math.abs(dy),1);
   for(let i=0;i<=n;i++)paint(Math.round(a[0]+i*dx/n),Math.round(a[1]+i*dy/n));
 }
-export function layout(world,id){
+export function layout(world,id,progress){
   const area=world.areas[id],[cols,rows]=area.size,ground=new Uint8Array(cols*rows).fill(area.base),tiles=new Uint8Array(cols*rows);
   const props=area.props.map(p=>[...p]),scene={id,area,cols,rows,width:cols*8,height:rows*8,ground,tiles,props,exits:area.exits,spawn:area.spawn,patrols:area.patrols,counter:area.counter};
   const set=(arr,x,y,t)=>{if(x>=0&&y>=0&&x<cols&&y<rows)arr[y*cols+x]=t};
@@ -104,6 +105,7 @@ export function layout(world,id){
     rect(tiles,x-1,y-1,3,3,4);
     if(area.type==='cave')set(ground,x,y,exit.label==='Naik'?6:7);
   }
+  shapePassage(scene,progress);
   return scene;
 }
 export function interaction(scene,x,y,facing){

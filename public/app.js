@@ -1,3 +1,5 @@
+import {passageWorksite,nearbyPassage,paintPassageMotion,emptyPassages} from './passage-terrain.js';
+import {createPassagePanel} from './passage-panel.js';
 import {chartRegion,showChart} from './sea-chart.js';
 import {loadPort,traffic} from './port.js?v=dermaga2';
 import {sailing} from './dock-schedule.js?v=pesisir1';
@@ -58,6 +60,44 @@ const dialogue=createDialogue($('dialogue'),{
   onLine:()=>cue('dialogue'),
   onClose:keepCast=>{if(!keepCast)releaseSpeakers();mask=0;$('interact').focus({preventScroll:true});},
 });
+let passageProgress=emptyPassages, passageEffect=null, lastPickupTry=0;
+function fieldObstacle(){
+  return nearbyPassage(scene,passageProgress,engine.get_pos_x(),engine.get_pos_y());
+}
+function passageRequest(action){
+  return api('/api/passages',{...action,area,x:engine.get_pos_x(),y:engine.get_pos_y()});
+}
+function applyPassages(next){
+  world.setPassages(next);passageProgress=next;
+  const base=world.area(area);
+  scene={...scene,tiles:base.tiles,pixels:base.pixels};
+  engine.update_passage_tiles(base.tiles);
+  engine.replace_backdrop(scene.pixels);
+}
+const passagePanel=createPassagePanel($('passage-panel'),{
+  progress:()=>passageProgress,
+  evaluate:(a,b,k,l)=>engine.evaluate_bridge(passageProgress.mask,a,b,k,l),
+  submit:passageRequest,
+  done(next,kind){
+    const duration=reducedMotion.matches?0:kind==='bridge'?520:320;
+    passageEffect=duration?{area,kind,start:performance.now(),duration}:null;
+    cue(kind==='bridge'?'door':'select');
+    if(kind==='bridge'){
+      busy=true;mask=0;
+      setTimeout(()=>{applyPassages(next);busy=false;notice('Jembatan terbuka. Seberangi sungai.');},duration);
+    }else{applyPassages(next);if(next.cuts===3)notice('Jalur ke Gua Prisma sudah bersih.');}
+  },
+  close(){mask=0;$('interact').focus({preventScroll:true});}
+});
+async function pickup(item){
+  if(busy)return;
+  busy=true;lastPickupTry=performance.now();
+  try{
+    const next=await passageRequest({op:'collect',item});passageProgress=next;world.setPassages(next);
+    cue('select');notice('Pelat '+String.fromCharCode(65+item)+' masuk ke tas.');
+  }catch(e){notice(e.message);}
+  finally{busy=false;}
+}
 const arenaStyle=new URLSearchParams(location.search).get('visual');
 const traces={
   cave:[0,'Kerikil bergeser di dekatmu…'],beach:[16,'Pasir bergerak di antara cangkang…'],
@@ -277,6 +317,10 @@ function loadArea(id,x,y){
 }
 async function travel(exit,walking=false){
   if(!exit||busy||state.battle||state.league)return;
+  const gate=scene.area.passage;
+  if(!(menuOpen&&tab==='map')&&gate?.destination===exit.to&&((gate.tree&&passageProgress.cuts<3)||(area===3&&!passageProgress.cave)||(area===21&&!passageProgress.lake))){
+    notice(gate.tree?'Pohon tumbang menutup mulut gua. Periksa batangnya.':'Turunkan jembatan untuk melanjutkan.');return;
+  }
   const fromMap=menuOpen&&tab==='map';
   const [x,y]=playerAt(exit.arrival);
   busy=true;panel.inert=true;
@@ -343,6 +387,12 @@ for(const control of document.querySelectorAll('[data-sound-toggle]')){
   control.onclick=()=>{setLevels({muted:!levels.muted});if(!levels.muted)cue('select');};
 }
 function fieldPanel(){
+  if(scene.area.passage?.bridge||passageProgress.mask){
+    const owned=['A','B','C','D'].filter((_,i)=>passageProgress.mask&(1<<i));
+    panel.append(node('p','Pelat vektor · '+(owned.join(', ')||'Belum ada')));
+    if(scene.area.passage?.bridge)panel.append(node('p','Posisi · '+Math.round(engine.get_pos_x())+', '+Math.round(engine.get_pos_y())));
+    if(scene.area.passage?.bridge)panel.append(node('p','Katrol jembatan · '+((area===3?passageProgress.cave:passageProgress.lake)?'Terbuka':'Terkunci')));
+  }
   const {tile,npc,exit,service,bed,board}=counterMenu?{service:counterMenu}:mapContext();
   if(board){
     panel.append(node('h2',board));
@@ -540,7 +590,7 @@ function moveFrame(){
   if(state.battle){readout('hud','Arena · pertarungan bergilir');readout('coords','');return;}
   updateCast(clockMinutes());
   if(wildSign&&performance.now()>=wildSign.until)forgetSign();
-  if(dialogue.active||menuOpen||busy||enteringBattle||state.league){
+  if(dialogue.active||passagePanel.active||menuOpen||busy||enteringBattle||state.league){
     engine.update_ambient();
     if(state.league){readout('hud','Lobi turnamen');readout('coords','');}
     return;
@@ -548,6 +598,8 @@ function moveFrame(){
   const x=engine.get_pos_x(),y=engine.get_pos_y();
   engine.set_input(tab==='field' && !busy?(mask|(running?16:0)):0);engine.update();
   const {tile,npc,resident,slot,exit,service,bed,board}=mapContext();
+  const obstacle=fieldObstacle();
+  if(obstacle?.kind==='item'&&performance.now()-lastPickupTry>1200){pickup(obstacle.item);return;}
   if(npc>=0&&previousNpc!==npc)spotted++;
   previousNpc=npc;
   const moved=Math.hypot(engine.get_pos_x()-x,engine.get_pos_y()-y);
@@ -555,7 +607,8 @@ function moveFrame(){
   if(outward(exit,mask)){travel(exit,true);return;}
   if(wildSign&&Math.hypot(x+8-wildSign.x,y+13-wildSign.y)>90)forgetSign();
   const trace=traces[scene.area.type];
-  const inHabitat=scene.area.habitat.length&&encounterTile(scene.area.type,tile);
+  const atWorksite=(px,py)=>passageWorksite(scene,Math.floor(px/8),Math.floor(py/8));
+  const inHabitat=!exit&&!atWorksite(x+8,y+13)&&scene.area.habitat.length&&encounterTile(scene.area.type,tile);
   if(wildSign&&inHabitat&&moved>0&&performance.now()>wildSign.ready&&Math.hypot(x+8-wildSign.x,y+13-wildSign.y)<9){
     send({op:'encounter',kind:'wild',format:mode});return;
   }
@@ -566,7 +619,7 @@ function moveFrame(){
       const dx=engine.get_pos_x()-x,dy=engine.get_pos_y()-y;
       for(const [ox,oy] of [[dx/moved*14,dy/moved*14],[10,0],[-10,0],[0,10],[0,0]]){
         const sx=engine.get_pos_x()+ox,sy=engine.get_pos_y()+oy;
-        if(!engine.can_stand(sx,sy))continue;
+        if(!engine.can_stand(sx,sy)||atWorksite(sx+8,sy+13))continue;
         wildSign={x:sx+8,y:sy+13,ready:performance.now()+650,until:performance.now()+10000};
         engine.mark_wild(wildSign.x,wildSign.y);cue('wild-sign');notice(trace?.[1]||'Rumput di dekatmu bergoyang…');break;
       }
@@ -575,8 +628,8 @@ function moveFrame(){
   readout('coords',Math.round(x)+', '+Math.round(y));
   const opponent=npc<0?'':world.data.trainers[scene.patrols[npc][0]][0];
   if(slot>=0)engine.draw_actor_alert(slot,!reducedMotion.matches);
-  readout('interact',(exit?'Ke '+areaName(exit.to):board?'Baca · '+board:service?'Gunakan konter':bed?'Tempat tidur':npc>=0?'Bicara · '+opponent:resident?'Bicara · '+resident.name:nearSign()?'Periksa tanda !':'Interaksi')+' · '+bindings.label('interact'));
-  readout('hud',exit?exit.label+' · '+areaName(exit.to):service?(scene.area.clerk?.name||'Meja bungkus')+' · '+areaName(area):npc>=0?opponent+' · '+scene.area.activities[npc]:resident?resident.name:nearSign()?'Ada Pokémon di sekitar sini':
+  readout('interact',(obstacle?obstacle.label:exit?'Ke '+areaName(exit.to):board?'Baca · '+board:service?'Gunakan konter':bed?'Tempat tidur':npc>=0?'Bicara · '+opponent:resident?'Bicara · '+resident.name:nearSign()?'Periksa tanda !':'Interaksi')+' · '+bindings.label('interact'));
+  readout('hud',obstacle?obstacle.label:exit?exit.label+' · '+areaName(exit.to):service?(scene.area.clerk?.name||'Meja bungkus')+' · '+areaName(area):npc>=0?opponent+' · '+scene.area.activities[npc]:resident?resident.name:nearSign()?'Ada Pokémon di sekitar sini':
     ['Tanah','Dinding','Es · momentum','Arus →','Jalan','Konter','Tangga naik','Tangga turun','Rumput tinggi','Jembatan','Air','Tebing','Padang','Kebun','Lantai hutan','Pelataran','Pasir','Batu gunung','Tanah merah','Batu gua'][tile]||'Jalur gua');
 }
 function resizeCamera(){
@@ -599,6 +652,7 @@ function drawExploration(time){
       frameImage=new ImageData(new Uint8ClampedArray(memory.buffer,ptr,width*height*4),width,height);
     }
     ctx.putImageData(frameImage,0,0);
+    if(scene.area.passage)paintPassageMotion(ctx,scene,passageProgress,engine.camera_x(),engine.camera_y(),time,passageEffect,reducedMotion.matches,world.fallenTree);
     if(area===41)traffic(ctx,engine.camera_x(),engine.camera_y(),clockMinutes(),time);
     drawNightLights(ctx,scene,engine.camera_x(),engine.camera_y(),phase,time);
 }
@@ -621,8 +675,9 @@ $('login-form').onsubmit=async e=>{
     const data=await api(endpoint,{username:$('uname').value.trim(),password:$('upass').value});
     if(endpoint==='/api/register')setRegistration(false);
     keyboardSequence=fieldKeyboard(data.field_input,openFieldOptions);
-    const wasmVersion='ecb968cf9faa';
+    const wasmVersion='jembatan-02-1';
     const [mod,roster,game,atlas,dayPlans,journeyData,heads,items,stones,builds,giftCatalog,passport]=await Promise.all([import(`./pkg/game_wasm.js?v=${wasmVersion}`),api('/roster.json'),api('/api/game'),loadWorld(true),api('/schedules.json'),api('/api/journeys'),loadSleepingAtlas(),api('/items.json'),api('/mega-stones.json'),api('/battle-data.json'),api('/gifts.json'),api('/api/voyage'),loadPort(),api('/api/clock').then(syncClock),api('/art/pokemon/mega/forms.json').then(setMegaArt)]);
+    passageProgress=await api('/api/passages');atlas.setPassages(passageProgress);
     identity=passport;visited.clear();for(const id of passport.visited||[])visited.add(chartRegion(atlas.data,id));
     if(identity.stage===0){
       $('entry').hidden=true;
@@ -659,7 +714,7 @@ $('login-form').onsubmit=async e=>{
 };
 $('save').onclick=async()=>{if(busy)return;busy=true;$('save').disabled=true;try{await save();cue('save');notice('Posisi dan statistik tersimpan di SQLite.');}catch(e){notice(e.message);}finally{busy=false;$('save').disabled=false;}};
 function toggleMenu(open,nextTab='field',sound){
-  if(inScene||dialogue.active||state.battle||state.league)return;
+  if(inScene||dialogue.active||passagePanel.active||state.battle||state.league)return;
   bindings.cancel();$('start-menu').title='Menu · '+bindings.label('menu');
   if(giftTarget!=null&&(!open||nextTab!=='give')){releaseSpeakers();giftTarget=null;}
   if(!open)counterMenu=null;
@@ -670,10 +725,10 @@ function toggleMenu(open,nextTab='field',sound){
   else $('start-menu').focus({preventScroll:true});
 }
 async function openFieldOptions(sequence){
-  if(inScene||busy||dialogue.active||menuOpen||state.battle||state.league)return;
+  if(inScene||busy||dialogue.active||passagePanel.active||menuOpen||state.battle||state.league)return;
   try{
     const options=await api('/api/field-input',{sequence});
-    if(inScene||busy||dialogue.active||menuOpen||state.battle||state.league)return;
+    if(inScene||busy||dialogue.active||passagePanel.active||menuOpen||state.battle||state.league)return;
     fieldOptions=options;menuOpen=true;mask=0;render();cue('menu-open');
     panel.querySelector('button')?.focus({preventScroll:true});
   }catch{/* Unrecognized field input has no visible effect. */}
@@ -729,7 +784,14 @@ function speak({slot,npc,resident,service}){
   }))]);
 }
 function interact(){
-  if(inScene||busy||dialogue.active||menuOpen||state.battle||state.league)return;
+  if(inScene||busy||dialogue.active||passagePanel.active||menuOpen||state.battle||state.league)return;
+  const obstacle=fieldObstacle();
+  if(obstacle){
+    mask=0;
+    if(obstacle.kind==='item')pickup(obstacle.item);
+    else passagePanel[obstacle.kind](areaName(area));
+    return;
+  }
   const {exit,service,bed,board,npc,resident,slot}=mapContext();
   if(exit)travel(exit);
   else if(bed||board)toggleMenu(true);
@@ -757,6 +819,14 @@ const menuObserver=new ResizeObserver(()=>{
 menuObserver.observe(menu);
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(giftTarget!=null){releaseSpeakers();giftTarget=null;}bindings.cancel();tab=b.dataset.tab;mask=0;selected=[...state.profile.team];render();cue('select');});
 window.addEventListener('keydown',e=>{
+  if(passagePanel.active){
+    const action=bindings.action(e.code);
+    if(action==='back'){e.preventDefault();passagePanel.dismiss();}
+    else if(action==='confirm'&&!['Enter','Space'].includes(e.code)&&e.target.closest('button')){
+      e.preventDefault();if(!e.repeat)e.target.closest('button').click();
+    }
+    return;
+  }
   if(inScene){if(e.code!=='Tab')e.preventDefault();return;}
   if(!engine||bindings.captureKey(e)||e.altKey||e.ctrlKey||e.metaKey)return;
   const action=bindings.action(e.code);
