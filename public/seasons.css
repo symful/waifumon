@@ -1,0 +1,96 @@
+#game #weather {
+  display:flex; align-items:center; gap:6px;
+  padding:4px 8px; min-height:40px; max-width:158px;
+  background:#173e35ed; color:#fffbe6; border:2px solid #f2c464;
+  line-height:1; white-space:normal;
+}
+#weather canvas {flex:none;width:30px;height:25px;image-rendering:pixelated}
+#game #weather span {font:16px/1 'Kaldera GBA',monospace}
+#game #weather:is(:hover,:focus-visible){background:#295f57}
+#game .tabs button[aria-pressed=true]{background:#f2c464;color:#383838}
+#menu:has(.calendar-layout){width:min(800px,calc(100% - 2 * var(--edge)))}
+.calendar-layout {display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start}
+.month-bar,.festival-edit,.forecast-row,#tower header,.practice-actions {
+  display:flex;align-items:center;gap:8px;justify-content:space-between;
+}
+.month-days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.month-days span {color:#2c5f57}
+#game .month-days button{min-width:0;min-height:34px;padding:4px 0;height:34px;font:16px/1 'Kaldera GBA',monospace}
+#game .calendar-layout button:not(.month-days button){min-height:38px;padding:6px 12px}
+#game .calendar-layout h2{margin:4px 0}
+#game:is(.in-league,.in-battle) #weather{display:none}
+#game .month-days .festival-day{box-shadow:inset 0 -5px #c95d38}
+#game .month-days button[aria-current]{border-color:#22604c;border-width:3px}
+#game .month-days button[aria-pressed=true],#game #tower button[aria-pressed=true]{background:#225c4d;color:#fffbe6}
+.festival-list{display:flex;flex-wrap:wrap;gap:12px;color:#9b3626;margin-top:8px}
+.festival-edit select{min-width:0;flex:1}
+.forecast{border-left:2px solid #a19471;padding-left:16px}
+.forecast-row {margin:6px 0}
+.forecast-row meter{width:100%;height:18px;flex:1;min-width:36px}
+.forecast-row span:first-child{width:70px}
+.forecast-row span:last-child{width:44px;text-align:right}
+#panel:has(.calendar-layout) details{margin-top:12px;border-top:2px solid #a19471;padding:8px 0}
+#panel:has(.calendar-layout) summary{cursor:pointer}
+#tower {
+  width:min(668px,97vw);max-width:98vw;max-height:96dvh;overflow:auto;
+  border:16px solid transparent;border-image:url('/gba/frames/frame-02.png') 8 repeat;
+  background:rgba(255,251,230,.92);color:#383838;padding:10px 14px;
+  font:normal 16px/1.25 'Kaldera GBA',monospace;
+}
+#tower::backdrop{background:#102e31a6}
+#tower h2,.turn-report strong{font:normal 32px/1 'Kaldera GBA',monospace;color:#1e5147;margin:0}
+#tower p,#tower strong,#tower small{display:block;margin:6px 0}
+#tower small{font-size:16px}
+#tower header{margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid #bfab83}
+#game #tower button{padding:6px 12px;min-height:36px}
+#game #tower button:disabled{opacity:.55}
+.tower-party{display:flex;flex-wrap:wrap;margin:8px 0;gap:6px}
+.tower-party img{display:block;width:68px;height:58px;object-fit:contain;margin:auto;image-rendering:pixelated}
+.practice-arena{
+  position:relative;isolation:isolate;overflow:hidden;height:clamp(136px,28dvh,258px);
+  background:center / cover url('/art/arenas/league-1.webp');border:3px solid #3a4c44;
+}
+.practice-fighter{position:absolute;inset:0;pointer-events:none}
+.practice-fighter img{position:absolute;left:13%;bottom:0;height:69%;max-width:40%;object-fit:contain;image-rendering:pixelated}
+.practice-fighter span{
+  position:absolute;bottom:7%;right:4%;min-width:35%;background:#fffbe6;
+  padding:5px 9px;border:3px solid #253c38;z-index:2;
+}
+.practice-fighter meter {width:100%;display:block;height:12px}
+.practice-fighter:nth-child(2) img{top:2%;right:12%;left:auto;height:54%}
+.practice-fighter:nth-child(2) span{top:7%;left:4%;bottom:auto;right:auto}
+.sky-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;z-index:1}
+.turn-report{border-bottom:2px solid #b09e7b;padding:4px 0}
+.tower-history{max-height:202px;margin-top:12px;overflow:auto;padding:10px;background:#fffbe6;border:2px solid #846a40}
+.tower-history strong{color:#235449}
+.tower-history table,.prediction table{border-collapse:collapse;width:100%;font:16px/1.1 'Kaldera GBA',monospace}
+.tower-history td,.tower-history th,.prediction td{padding:4px;border:1px solid #a59c7e;text-align:center}
+.tower-history th,.prediction tr:first-child{color:#fffbe6;background:#235449;font-weight:normal}
+.prediction{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:18px;margin:8px 0}
+.prediction input{display:block;width:100%;min-width:0;margin-top:4px;padding:5px;border:2px solid #46695b;background:#fffdf3}
+.practice-actions{justify-content:flex-start;margin-top:8px}
+.practice-actions button{flex:1}
+@media(max-width:710px){
+  #game:not(.menu-open) #notice{top:auto;bottom:86px;width:max-content;max-width:90%}
+  #game.menu-open #notice{top:auto;bottom:10px;width:max-content;max-width:90%}
+  .calendar-layout{grid-template-columns:1fr}
+  .forecast{border-left:0;border-top:2px solid #a19471;padding:8px 0 0}
+  #game .system-buttons{position:relative;gap:3px;justify-content:flex-end}
+  #game .system-buttons button:not(#weather){min-height:38px;width:36px;min-width:36px;padding:3px}
+  #game #weather{position:absolute;top:100%;right:0;min-height:28px;max-width:168px}
+  #game .location{min-width:0;max-width:calc(100% - 180px)}
+  #game #menu:has(.calendar-layout) :is(.tabs button,#save,#close-menu){min-height:36px;padding:6px 8px}
+  #game #weather canvas{width:24px;height:20px}
+}
+@media(max-width:510px){
+  #game #area-title{font-size:16px}
+  #game .location{padding:6px}
+  .prediction{grid-template-columns:1fr;gap:6px}
+  #tower{padding:6px;border-width:10px}
+  #game #tower button{padding:5px 6px}
+  #tower h2,.turn-report strong{font-size:16px}
+  .practice-fighter span{font-size:16px;max-width:60%;padding:2px 4px}
+  .practice-fighter img{left:5%}
+  .practice-fighter:nth-child(2) img{right:6%}
+  .practice-actions{gap:4px;flex-wrap:wrap}
+}

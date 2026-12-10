@@ -2,6 +2,7 @@
 mod markov;
 #[path = "../../game_wasm/src/courtyard.rs"]
 pub mod courtyard;
+mod almanac;
 mod tower;
 mod passages;
 #[path = "../../game_wasm/src/basis.rs"]
@@ -368,6 +369,7 @@ async fn main() {
         INSERT OR IGNORE INTO atlas_visits SELECT ps.user_id,CAST(ps.map_id AS INTEGER) FROM player_saves ps
         LEFT JOIN voyages v ON v.uid=ps.user_id WHERE COALESCE(v.stage,2)=2").expect("Atlas penjelajahan");
     passages::migrate(&tx).expect("Migrasi Jembatan Vektor");
+    almanac::migrate(&tx).expect("Migrasi Sprint 3");
     world_time::init(&tx).expect("Inisialisasi jam Kaldera gagal");
     tx.commit().unwrap();
 
@@ -396,6 +398,7 @@ fn build_router(state: Arc<AppState>, public_dir: &Path) -> Router {
         .route("/api/passages", get(passages::get).post(passages::act))
         .route("/api/save", post(save_progress))
         .route("/api/journeys", get(|| async { ([(axum::http::header::CONTENT_TYPE, "application/json")], include_str!(concat!(env!("OUT_DIR"), "/journeys.json"))) }))
+        .route("/api/almanac", get(almanac::read).post(almanac::change))
         .route("/api/tower", get(tower::read).post(tower::act))
         .route("/api/clock", get(world_time::read))
         .route("/api/sleep", post(world_time::sleep))

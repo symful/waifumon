@@ -112,6 +112,38 @@ export function playTheme(id){
   if(!id||levels.muted||!levels.music){fadeOut(current);current=null;return;}
   ensureMusic();
 }
+
+let ambience,requestedSky='',thunderAt=-1,retrySkyAt=0;
+export async function weatherSound(sky,shelter,night){
+  if(!context||context.state!=='running'||document.hidden)return;
+  const tracks={'Badai petir':'rain','Badai salju':'blizzard','Angin kencang':'gale',
+    'Gerimis':'drizzle','Hujan es':'hail','Salju':'snow','Hujan':sky.winter?'sleet':'rain'};
+  const seasons={Semi:night?'leaves':'spring',Panas:'summer',Gugur:'leaves',Dingin:'snow'};
+  const id=shelter==='cave'?'':shelter==='room'?(sky.rain||sky.storm?'indoor':''):tracks[sky.weather]||seasons[sky.season];
+  const volume=shelter==='room'?.10:sky.storm?.34:sky.rain?.23:.115;
+  const key=id+'-'+volume;
+  const now=performance.now()/1000;
+  if(sky.weather==='Badai petir'&&id&&now%13<.6&&thunderAt!==Math.floor(now/13)){
+    thunderAt=Math.floor(now/13);
+    sample('/audio/weather/thunder.wav',{volume:shelter==='room'?.1:.38});
+  }
+  if(key===requestedSky||now<retrySkyAt)return;
+  requestedSky=key;
+  if(!id){fadeOut(ambience);ambience=null;return;}
+  try{
+    const data=await buffer('/audio/weather/'+id+'.wav');
+    if(key!==requestedSky)return;
+    const source=context.createBufferSource(),gain=context.createGain();
+    source.buffer=data;source.loop=true;
+    source.connect(gain);gain.connect(effectsBus);
+    gain.gain.setValueAtTime(0,context.currentTime);
+    gain.gain.linearRampToValueAtTime(volume,context.currentTime+.7);
+    source.onended=()=>{source.disconnect();gain.disconnect();};
+    fadeOut(ambience);ambience={source,gain};source.start();
+  }catch{
+    if(requestedSky===key){requestedSky='';retrySkyAt=now+12;}
+  }
+}
 function stopVoices(group){
   for(const [source,scope] of voices)if(!group||scope===group){try{source.stop();}catch{}}
 }

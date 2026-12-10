@@ -1,3 +1,4 @@
+import {outside,seasonalGround,seasonalProp,seasonalStreet} from './seasons.js';
 import {paintFixtures,emptyPassages} from './passage-terrain.js';
 import {bounds,shape,hash} from './terrain.js?v=pesisir1';
 import {paintPrisma} from './prisma.js';
@@ -97,7 +98,7 @@ function paintGround(c,s,assets){
   }
   if(area.type==='league')paintLeagueRoads(c,s);
 }
-function paintProps(c,s,assets){
+function paintProps(c,s,assets,sky){
   const stamp=surface(1,1);
   s.depth=new Uint16Array(s.width*s.height);
   s.lamps=[];
@@ -127,6 +128,7 @@ function paintProps(c,s,assets){
       const pier=key==='docklight';
       s.lamps.push({x:l+w*(pier?.53:.39),y:t+h*(pier?.27:.17),footY:t+h-1,radius:pier?22:34});
     }
+    if(sky)seasonalProp(stamp,p,sky);
     c.drawImage(stamp.canvas,l,t);
     const rgba=stamp.getImageData(0,0,w,h).data;
     for(let y=Math.max(0,-t);y<Math.min(h,s.height-t);y++)
@@ -159,7 +161,7 @@ function markLeagueExit(c,s){
   }
 }
 import {paintTerminal,paintQuay} from './port.js?v=dermaga2';
-export function paint(s,assets,progress=emptyPassages){
+export function paint(s,assets,progress=emptyPassages,climate){
   const c=surface(s.width,s.height),a=s.area;
   if(a.parent!=null){
     c.fillStyle='#202431';c.fillRect(0,0,s.width,s.height);if(a.type==='terminal')paintTerminal(c,s,assets.furniture);else c.drawImage(assets[a.type==='home'?'home'+a.owner:a.type],0,0,s.width,s.height);
@@ -169,7 +171,10 @@ export function paint(s,assets,progress=emptyPassages){
     if(a.type==='cave')paintPrisma(c,s,assets.caveMaterials);
     else paintGround(c,s,assets);
     if(a.type==='dock')paintQuay(c,s);
-    paintProps(c,s,assets);
+    const sky=outside(a)?climate:null;
+    if(sky)seasonalGround(c,s,sky);
+    paintProps(c,s,assets,sky);
+    if(sky)seasonalStreet(c,s,sky);
     paintFixtures(c,s,assets,progress);
   }
   return c.getImageData(0,0,s.width,s.height).data;
