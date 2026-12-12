@@ -2,6 +2,8 @@
 
 *Nidome no Hikari* · Cahaya Kedua
 
+**Rekaman pilihan B** · [Papan cerita, timecode 24 fps dan subtitle](B/README.md)
+
 Lirik untuk dua versi Suno v6-mini. MC menemukan pesan Aruna yang nyaris terhapus di peta. Ia ingin menyusul rivalnya, tapi saat berhasil, ia justru ingin terus berlari di sebelahnya.
 
 ## Pembuka
