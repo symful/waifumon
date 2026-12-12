@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pasang · Tinjau adegan</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:16px/1.47 "Segoe UI",sans-serif;color:#e5ecff;background:#090e1b;--gold:#ffdb93;--dim:#a0acc9;--line:#28324b}
+body{margin:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(325px,30vw,530px);height:100dvh}
+section{padding:clamp(16px,3vw,65px);min-width:0;align-self:center}
+header,nav,footer{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:20px}
+h1{font:italic bold clamp(25px,2.3vw,48px) Georgia,serif;margin:0;color:#fff}
+a{color:var(--gold);text-decoration:none}
+small,output{font-size:13px;letter-spacing:.05em;color:var(--dim)}
+video{display:block;width:100%;background:#05060a;aspect-ratio:16/9;max-height:61vh;cursor:pointer}
+button,select,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;background:#121a2d;padding:8px 13px;cursor:pointer}
+input{width:100%;cursor:text}
+button:hover,select:hover{border-color:var(--dim)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold)}
+nav{margin:14px 0 9px}
+#play{min-width:110px;color:#172038;background:var(--gold);font-weight:600}
+output{font-variant-numeric:tabular-nums;margin-left:auto}
+aside{display:flex;flex-direction:column;border-left:1px solid var(--line);background:#101629;min-height:0}
+aside div{padding:22px 20px 12px}
+h2{font-size:20px;margin:0 0 14px}
+#list{overflow:auto;min-height:0;flex-grow:1}
+#list button{display:block;text-align:left;border:none;border-bottom:1px solid var(--line);width:100%;padding:15px 20px;background:transparent;border-radius:0;font-size:15px}
+#list button:hover{background:#232d42}
+#list button[aria-current=true]{background:#243350;box-shadow:inset 3px 0 var(--gold)}
+b{display:block;font-size:12px;color:var(--gold);margin-bottom:4px;font-weight:600}
+h3{margin:0;position:sticky;top:0;background:#182239;border-block:1px solid var(--line);color:#b7c8e6;font-weight:600;padding:9px 20px;font-size:14px}
+footer{padding:13px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
+@media(max-width:900px){main{display:flex;flex-direction:column}section{width:100%;padding:12px}video{max-height:45vh}header{margin:0 0 9px}aside{flex:1}button,select{padding:5px 8px}aside div{padding:9px}h2{display:none}nav{margin:8px 0}footer{padding:6px}}
+</style>
+<main>
+<section>
+<header><h1>Cahaya Kedua</h1><a href="Tonton-Pasang.html">Tonton 90 detik ↗</a></header>
+<video playsinline preload="auto" muted src="Cahaya-Kedua-Pasang.mp4" aria-label="Potongan adegan pilihan"></video>
+<nav>
+<button id="play">Putar</button><button id="prev" aria-label="Frame sebelumnya">−1 f</button><button id="next" aria-label="Frame selanjutnya">+1 f</button>
+<select id="speed" aria-label="Kecepatan"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option></select>
+<button id="sound">Nyalakan suara</button><output></output>
+</nav>
+<small>Pilih pemeriksaan di daftar untuk mengulang adegannya. Gunakan spasi untuk jeda dan tombol ← → untuk maju atau mundur satu frame.</small>
+</section>
+<aside><div><h2>Tinjau gerak dan gambar</h2>
+<input type="search" placeholder="Cari tokoh, pakaian, adegan…" aria-label="Cari pemeriksaan"></div>
+<article id="list"></article>
+<footer></footer></aside>
+</main>
+<script>
+const data=/*DATA*/[];
+const $=s=>document.querySelector(s),video=$('video'),play=$('#play'),list=$('#list');
+let index=data.findIndex(row=>row.start===1201),row=data[index],playing=false;
+function frame(){return Math.floor(video.currentTime*24+.0001)}
+function seek(n){video.currentTime=(Math.max(row.start,Math.min(row.end,n))+.015)/24}
+function label(){play.textContent=playing?'Jeda':'Putar'}
+function toggle(force=!playing){
+ playing=force;label();
+ if(!playing)video.pause();
+ else video.play().catch(e=>{if(e.name!=='AbortError'){playing=false;label()}});
+}
+function change(d){toggle(false);seek(frame()+d)}
+function refresh(){
+ const n=frame();
+ if(playing&&!video.seeking&&(n>row.end||video.ended)){
+  seek(row.start);
+  if(video.paused)toggle(true);
+ }
+ $('output').textContent='F'+String(Math.min(n,row.end)).padStart(4,'0')+' / '+row.end;
+ requestAnimationFrame(refresh);
+}
+function build(){
+ list.replaceChildren();
+ const term=$('input').value.toLowerCase().trim();
+ let group='',count=0;
+ data.forEach((r,j)=>{
+  const description=(r.group+' '+r.text+' '+r.start+' '+r.id).toLowerCase();
+  if(!term.split(/\s+/).every(word=>description.includes(word)))return;
+  if(group!==r.group){
+   const h=document.createElement('h3');group=r.group;h.textContent=group;list.append(h);
+  }
+  const b=document.createElement('button'),k=document.createElement('b');
+  k.textContent=r.id+'   ·   F'+r.start+'–'+r.end;
+  b.append(k,document.createTextNode(r.text));b.setAttribute('aria-current',j===index);
+  b.onclick=()=>{
+   index=j;row=r;seek(r.start);
+   list.querySelectorAll('button').forEach(el=>el.setAttribute('aria-current',el===b));
+   toggle(true);
+  };
+  count++;list.append(b);
+ });
+ $('footer').textContent=count+' dari '+data.length+' pemeriksaan visual · 24 fps';
+}
+$('input').oninput=()=>{build();list.scrollTop=0};
+$('#prev').onclick=()=>change(-1);$('#next').onclick=()=>change(1);
+$('#speed').onchange=e=>video.playbackRate=Number(e.target.value);
+$('#sound').onclick=()=>{video.muted=!video.muted;$('#sound').textContent=video.muted?'Nyalakan suara':'Matikan suara'};
+play.onclick=video.onclick=()=>toggle();
+document.onkeydown=e=>{
+ if(e.target.matches('input,select'))return;
+ if(['ArrowLeft','ArrowRight','Space'].includes(e.code)){
+  e.preventDefault();
+  if(e.code==='Space')toggle();else change(e.code==='ArrowLeft'?-1:1);
+ }
+};
+build();
+function init(){
+ seek(row.start);
+ list.querySelector('[aria-current=true]').scrollIntoView({block:'center'});
+ refresh();
+}
+if(video.readyState) init();else video.addEventListener('loadedmetadata',init,{once:true});
+</script>
+</html>
