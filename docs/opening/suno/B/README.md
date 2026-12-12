@@ -1,5 +1,9 @@
 # WaifuMon: Rival Kaldera · Cahaya Kedua
 
+**[Buka versi terbaru dengan Ayame](animatic/ayame/README.md)** · [109 referensi visual](animatic/ayame/referensi.md)
+
+Ayame kini menjadi rival terdekat MC. Aruna menyerahkan peta di pasar. Papan cerita di bawah mendokumentasikan versi pertama agar perubahan adegan tetap bisa ditelusuri.
+
 **二度目の光 / Nidome no Hikari** · [Dengarkan rekaman B di Suno](https://suno.com/song/32c1af96-8421-4003-81a9-2cc96a22b0f3) · 90 detik · 24 fps · 16:9 · 1920 × 1080
 
 > Aruna selalu bilang ia pergi duluan. Kenapa setiap kali MC tiba di ujung jembatan, ia masih ada di sana?
