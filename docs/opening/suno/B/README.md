@@ -6,7 +6,7 @@
 
 MC melihat kemungkinan masa depannya lewat pantulan kaca feri yang menuju Dermaga Layar Timur. Kita mengira MC akan menyusul Aruna untuk mengalahkannya. Di gua, Aruna mengulurkan tangan agar MC tidak jatuh. Di Liga, kesempatan menyalip akhirnya datang. MC malah menyisakan tempat untuknya. Baru setelah mereka saling menyapa dari feri dan dermaga, kita melihat posisi mereka di arena ganda.
 
-Ini panduan penyutradaraan dan penyuntingan untuk lagu pilihan B. Semua peristiwa, gerak dan pencahayaan di bawah merupakan rancangan visual. Belum ada animasi final. Kaca dan lentera mengikuti gagasan awal [Tanda Pulang](../../../TUTORIAL_KALDERA.md). Di versi ini posisi setiap potongan mengikuti rekaman Suno B.
+Panduan penyutradaraan ini sudah memiliki [animatic berwarna pertama](animatic/README.md). Beberapa rincian gerak dan urutan pose disesuaikan saat penyuntingan. Kaca dan lentera mengikuti gagasan awal [Tanda Pulang](../../../TUTORIAL_KALDERA.md). Di versi ini posisi setiap potongan mengikuti rekaman Suno B.
 
 [Alur](#alur) · [Pemeran](#pemeran) · [Lirik](#lirik) · [Papan cerita](#papan-cerita) · [Arah animasi](#arah-animasi) · [Referensi](#referensi)
 

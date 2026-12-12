@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WaifuMon: Rival Kaldera — Cahaya Kedua</title>
+<style>
+html,body{margin:0;background:#060d18;color:#fff7ea}
+body{display:grid;min-height:100svh;place-items:center}
+video{width:100%;max-height:100svh;aspect-ratio:16/9;background:#060d18}
+video::cue{background:transparent;color:white;font-family:"Segoe UI","Yu Gothic",sans-serif;font-size:82%;font-weight:600;text-shadow:0 .06em .15em #051426,1px 1px 2px #051426,-1px -1px 2px #051426,1px -1px 2px #051426,-1px 1px 2px #051426}
+</style>
+<video controls playsinline preload="auto" src="Cahaya-Kedua-B.mp4" aria-label="Cahaya Kedua, animatic opening WaifuMon"></video>
+<script>
+const video=document.querySelector('video')
+const captions=/*TRACKS*/[]
+video.addEventListener('loadedmetadata',()=>{
+ for(const t of video.textTracks)t.mode='disabled'
+ captions.forEach(([label,language,lines],n)=>{
+  const track=video.addTextTrack('subtitles',label,language)
+  track.mode=n===0?'showing':'disabled'
+  for(const [a,b,words] of lines)track.addCue(new VTTCue(a,b,words))
+ })
+ if(!video.currentTime&&video.paused)video.currentTime=.55
+},{once:true})
+let fresh=true
+video.addEventListener('play',()=>{
+ if(fresh&&video.currentTime<.65)video.currentTime=0
+ fresh=false
+})
+document.addEventListener('keydown',event=>{
+ if(event.altKey||event.ctrlKey||event.metaKey)return
+ if(event.key==='f'&&!document.fullscreenElement)video.requestFullscreen()
+ if(['.',','].includes(event.key)){
+  event.preventDefault()
+  video.pause()
+  const next=Math.floor(video.currentTime*24+.0001)+(event.key==='.'?1:-1)
+  video.currentTime=Math.min(2159,Math.max(0,next))/24+.00001
+ }
+})
+</script>
+</html>
