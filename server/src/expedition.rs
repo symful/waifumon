@@ -374,7 +374,7 @@ fn parse<T: DeserializeOwned>(s: String) -> ResultGame<T> {
 fn encode<T: Serialize>(s: &T) -> ResultGame<String> {
     serde_json::to_string(s).map_err(internal_error)
 }
-fn profile(db: &Connection, id: i64) -> ResultGame<Profile> {
+pub(crate) fn profile(db: &Connection, id: i64) -> ResultGame<Profile> {
     let mut p: Profile = parse(
         db.query_row(
             "SELECT expedition FROM player_saves WHERE user_id=?1",
@@ -392,7 +392,7 @@ fn profile(db: &Connection, id: i64) -> ResultGame<Profile> {
     p.discover(p.owned.clone());
     Ok(p)
 }
-fn save(db: &Connection, id: i64, p: &Profile) -> ResultGame<()> {
+pub(crate) fn save(db: &Connection, id: i64, p: &Profile) -> ResultGame<()> {
     db.execute(
         "UPDATE player_saves SET expedition=?1 WHERE user_id=?2",
         params![encode(p)?, id],

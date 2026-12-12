@@ -34,7 +34,7 @@ function along(a,b,paint){
   const dx=b[0]-a[0],dy=b[1]-a[1],n=Math.max(Math.abs(dx),Math.abs(dy),1);
   for(let i=0;i<=n;i++)paint(Math.round(a[0]+i*dx/n),Math.round(a[1]+i*dy/n));
 }
-export function layout(world,id,progress){
+export function layout(world,id,progress,sky){
   const area=world.areas[id],[cols,rows]=area.size,ground=new Uint8Array(cols*rows).fill(area.base),tiles=new Uint8Array(cols*rows);
   const props=area.props.map(p=>[...p]),scene={id,area,cols,rows,width:cols*8,height:rows*8,ground,tiles,props,exits:area.exits,spawn:area.spawn,patrols:area.patrols,counter:area.counter};
   const set=(arr,x,y,t)=>{if(x>=0&&y>=0&&x<cols&&y<rows)arr[y*cols+x]=t};
@@ -65,8 +65,11 @@ export function layout(world,id,progress){
       if(e.label==='Timur')rect(ground,gx,gy-1,cols-gx,3,4);
       if(e.label==='Barat')rect(ground,0,gy-1,gx+1,3,4);
     }
+    // Still water can bear weight. The falls, sea and bridge works remain barriers.
+    const skate=sky?.winter&&!area.passage&&['route','village','league','canal'].includes(area.type);
     for(let i=0;i<ground.length;i++){
-      const g=ground[i];tiles[i]=[1,10,11,20].includes(g)?1:g===19?0:g;
+      const g=ground[i];
+      tiles[i]=g===10&&skate?2:[1,10,11,20].includes(g)?1:g===19?0:g;
     }
     // Foliage follows groves, escarpments and dunes rather than wrapping every map in trees.
     for(let y=2;!['cave','league','dock'].includes(area.type)&&y<rows-1;y+=3)for(let x=2;x<cols-1;x+=3){

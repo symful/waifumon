@@ -1,3 +1,7 @@
+import {calendarPanel,climate} from './almanac.js';
+import {outside,weatherFrame,nearestBank,trail} from './seasons.js';
+import {tower} from './tower.js';
+import {weatherSound} from './game-audio.js';
 import {passageWorksite,nearbyPassage,paintPassageMotion,emptyPassages} from './passage-terrain.js';
 import {createPassagePanel} from './passage-panel.js';
 import {chartRegion,showChart} from './sea-chart.js';
@@ -28,6 +32,11 @@ const $ = id => document.getElementById(id);
 const canvas=$('gba'), ctx=canvas.getContext('2d'), panel=$('panel');
 const visited=new Set();
 let world, scene, identity,heroPortrait,heroIcon, inScene=false;
+let almanac,sky,training,forecastPending=false,calendarVersion=0,trialRunning=false;
+const overlay=document.createElement('canvas');
+overlay.width=400;overlay.height=225;overlay.className='sky-layer';
+const overlayCtx=overlay.getContext('2d');
+
 function mcSpeaker(){
  const actor=playerSpeaker(identity.nickname,state.profile.avatar||0);
  if(!state.profile.avatar){
@@ -62,6 +71,10 @@ const dialogue=createDialogue($('dialogue'),{
 });
 let passageProgress=emptyPassages, passageEffect=null, lastPickupTry=0;
 function fieldObstacle(){
+  if(area===11){
+    const post=training.nearby(engine.get_pos_x(),engine.get_pos_y());
+    if(post)return {...post,kind:'tower'};
+  }
   return nearbyPassage(scene,passageProgress,engine.get_pos_x(),engine.get_pos_y());
 }
 function passageRequest(action){
@@ -162,6 +175,7 @@ function accept(s){
 }
 function syncTheme(){
   if(!scene||!state)return;
+  if(trialRunning){playTheme("battle-league");return;}
   const b=state.battle,id=b?.area??(b?.kind==='pvp'?17:area);
   playTheme(themeFor(world.data.areas[id].type,id,phase,b));
 }
@@ -249,6 +263,58 @@ function faceSlot(slot,guest=false){
   }
   if(!guest)engine.face_speaker(slot);
 }
+function skyIcon(){
+  const c=$('weather').querySelector('canvas').getContext('2d');
+  c.clearRect(0,0,24,20);
+  const box=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
+  if(!sky.rain&&!sky.snow){
+    for(let i=0;i<8;i++)box(10+Math.round(8*Math.cos(i*Math.PI/4)),9+Math.round(8*Math.sin(i*Math.PI/4)),2,2,'#ffcd62');
+    box(6,6,10,8,'#ed9335');box(7,5,8,8,'#ffcf52');box(9,6,4,3,'#ffed98');
+  }
+  if(!['Cerah','Terik'].includes(sky.weather)){
+    box(3,8,19,6,'#7c9eaf');box(6,5,14,7,'#cee2e7');box(8,3,8,8,'#eff9ff');
+    box(3,8,17,4,'#eff9ff');
+    if(sky.snow||sky.rain)for(let x=5;x<22;x+=6)box(x,15,2,sky.snow?2:4,sky.snow?'#f6fcff':'#48b6e9');
+    if(sky.storm){box(11,10,4,5,'#ed9f32');box(9,14,4,4,'#f9cf4b');}
+  }
+  $('weather').querySelector('span').textContent=sky.short+' · '+sky.weather;
+  $('weather').title=sky.iso+' · Musim '+sky.season+(sky.events.length?' · '+sky.events[0].name:'');
+}
+function setSky(data){
+  almanac=data;
+  const next=climate(data,clockReading().minutes);
+  const repaint=sky?.key!==next.key;
+  const thaw=sky?.winter&&!next.winter;
+  sky=next;skyIcon();
+  if(!repaint)return;
+  world.setClimate(sky);
+  if(scene&&outside(scene.area)){
+    const base=world.area(area);
+    scene={...scene,pixels:base.pixels,depth:base.depth,lamps:base.lamps,tiles:base.tiles};
+    engine.update_passage_tiles(base.tiles);
+    engine.replace_backdrop(base.pixels);
+    engine.set_scenery_depth(base.depth);
+    const x=engine.get_pos_x(),y=engine.get_pos_y();
+    if(thaw&&!engine.can_stand(x,y)){
+      const [px,py]=nearestBank(scene,x,y,(a,b)=>engine.can_stand(a,b));
+      engine.land_from_scene(px,py,engine.facing_x(),engine.facing_y());
+      notice('Es mencair. Kamu kembali ke tepi air.');
+    }
+  }
+}
+async function refreshWeather(change){
+  if(forecastPending)return;
+  const version=calendarVersion;
+  forecastPending=true;
+  try{
+    const data=await api('/api/almanac',change);
+    if(version!==calendarVersion)return;
+    setSky(data);
+    if(menuOpen&&tab==='calendar')render();
+    if(change)notice(change.op==='advance'?'Cuaca · '+sky.weather:'Acara tahunan tersimpan.');
+  }catch(e){notice(e.message);}
+  finally{forecastPending=false;}
+}
 function tickClock(){
   if(!state||!scene)return;
   const reading=clockReading();
@@ -260,7 +326,9 @@ function tickClock(){
     screen.dataset.phase=reading.phase;
     $('clock-phase').textContent=reading.label;
   }
+  if(Math.floor(reading.minutes/180)!==almanac.tick && !forecastPending)refreshWeather();
   if(reading.minutes===minute)return;
+  if(climate(almanac,reading.minutes).key!==sky.key || Math.floor(reading.minutes/1440)!==almanac.day)setSky(almanac);
   const phaseChanged=phase!==reading.phase;
   minute=reading.minutes;phase=reading.phase;
   if(phaseChanged)syncTheme();
@@ -564,13 +632,15 @@ function render(){
       for(const [id,label,spec] of fieldOptions.options){
         if(!spec){list.append(button(label,()=>chooseOption(id)));continue;}
         const form=node('form'),caption=node('label',label);
-        const input=node(spec==='time'?'input':'select');input.required=true;
+        const input=node(['time','date'].includes(spec)?'input':'select');input.required=true;
         if(spec==='time'){input.type='time';input.value=clockReading().text;}
-        else for(const [value,name] of spec)input.add(new Option(name,value));
-        caption.append(input);const apply=node('button',spec==='time'?'Terapkan jam':'Pindah lantai');apply.type='submit';
+        else if(spec==='date'){input.type='date';input.value=sky.iso;input.min='0001-01-01';input.max='9998-12-31';}
+        else for(const [value,name] of spec)input.add(new Option(name,value,false,id===11&&name===(almanac.forced||'Otomatis')));
+        caption.append(input);const apply=node('button',({5:'Terapkan jam',6:'Pindah lantai',10:'Ke tanggal',11:'Atur cuaca'})[id]);apply.type='submit';
         form.append(caption,apply);form.onsubmit=e=>{
           e.preventDefault();const [hour,min]=input.value.split(':').map(Number);
-          chooseOption(id,spec==='time'?hour*60+min:Number(input.value));
+          if(spec==='date')chooseOption(id,undefined,undefined,input.value);
+          else chooseOption(id,spec==='time'?hour*60+min:Number(input.value));
         };list.append(form);
       }
       panel.append(list);
@@ -581,6 +651,11 @@ function render(){
     else if(tab==='give'&&giftTarget!=null)giftShelf(panel,{catalog:gifts,profile:state.profile,trainer:giftTarget,names:world.data.trainers,choose:g=>send({op:'give_gift',trainer:giftTarget,item:g.id})});
     else if(tab==='audio')audioPanel();
     else if(tab==='controls')bindings.panel(panel);
+    else if(tab==='calendar'){
+      calendarPanel(panel,almanac,sky,refreshWeather);
+      const journal=node('details');journal.append(node('summary','Riwayat Pelataran Menara'));
+      training.journal(journal);panel.append(journal);
+    }
     else if(tab==='map')mapPanel();
     else if(menuOpen)fieldPanel();
   }
@@ -590,7 +665,7 @@ function moveFrame(){
   if(state.battle){readout('hud','Arena · pertarungan bergilir');readout('coords','');return;}
   updateCast(clockMinutes());
   if(wildSign&&performance.now()>=wildSign.until)forgetSign();
-  if(dialogue.active||passagePanel.active||menuOpen||busy||enteringBattle||state.league){
+  if(dialogue.active||training?.active()||passagePanel.active||menuOpen||busy||enteringBattle||state.league){
     engine.update_ambient();
     if(state.league){readout('hud','Lobi turnamen');readout('coords','');}
     return;
@@ -607,7 +682,7 @@ function moveFrame(){
   if(outward(exit,mask)){travel(exit,true);return;}
   if(wildSign&&Math.hypot(x+8-wildSign.x,y+13-wildSign.y)>90)forgetSign();
   const trace=traces[scene.area.type];
-  const atWorksite=(px,py)=>passageWorksite(scene,Math.floor(px/8),Math.floor(py/8));
+  const atWorksite=(px,py)=>(area===11&&Math.hypot(px-276,py-180)<88)||passageWorksite(scene,Math.floor(px/8),Math.floor(py/8));
   const inHabitat=!exit&&!atWorksite(x+8,y+13)&&scene.area.habitat.length&&encounterTile(scene.area.type,tile);
   if(wildSign&&inHabitat&&moved>0&&performance.now()>wildSign.ready&&Math.hypot(x+8-wildSign.x,y+13-wildSign.y)<9){
     send({op:'encounter',kind:'wild',format:mode});return;
@@ -645,6 +720,7 @@ function resizeCamera(){
 const cameraObserver=new ResizeObserver(resizeCamera);
 cameraObserver.observe(screen);
 let frameImage;
+const drawTrail=trail();
 function drawExploration(time){
     const {width,height}=canvas;
     const ptr=engine.get_buffer_ptr();
@@ -652,18 +728,28 @@ function drawExploration(time){
       frameImage=new ImageData(new Uint8ClampedArray(memory.buffer,ptr,width*height*4),width,height);
     }
     ctx.putImageData(frameImage,0,0);
+    if(outside(scene.area))drawTrail(ctx,scene,sky,time,engine.camera_x(),engine.camera_y(),engine.get_pos_x()+8,engine.get_pos_y()+13);
     if(scene.area.passage)paintPassageMotion(ctx,scene,passageProgress,engine.camera_x(),engine.camera_y(),time,passageEffect,reducedMotion.matches,world.fallenTree);
     if(area===41)traffic(ctx,engine.camera_x(),engine.camera_y(),clockMinutes(),time);
+    if(area===11)training.draw(ctx,engine.camera_x(),engine.camera_y(),time);
+    if(outside(scene.area))weatherFrame(ctx,sky,time,engine.camera_x(),engine.camera_y(),reducedMotion.matches,phase==='night',scene);
     drawNightLights(ctx,scene,engine.camera_x(),engine.camera_y(),phase,time);
 }
 function loop(time){
   carry+=Math.min(80,time-last);last=time;
   const advanced=carry>=1000/60;
   while(carry>=1000/60){moveFrame();carry-=1000/60;}
-  if(!state.battle&&advanced){
-    drawExploration(time);
-  }
   requestAnimationFrame(loop);
+  if(!advanced)return;
+  if(!state.battle)drawExploration(time);
+  const arena=state.battle?$('battlefield'):trialRunning?$('tower').querySelector('.practice-arena'):null;
+  const location=state.battle?world.data.areas[state.battle.area??area]:scene.area;
+  if(arena&&outside(location)){
+    if(overlay.parentNode!==arena)arena.append(overlay);
+    overlayCtx.clearRect(0,0,overlay.width,overlay.height);
+    weatherFrame(overlayCtx,sky,time,0,0,reducedMotion.matches,phase==='night');
+  }else if(overlay.parentNode)overlay.remove();
+  weatherSound(sky,outside(location)?'field':location.type==='cave'?'cave':'room',phase==='night');
 }
 $('login-error').textContent=sessionStorage.getItem('session-message')||'';sessionStorage.removeItem('session-message');
 $('login-form').onsubmit=async e=>{
@@ -675,9 +761,10 @@ $('login-form').onsubmit=async e=>{
     const data=await api(endpoint,{username:$('uname').value.trim(),password:$('upass').value});
     if(endpoint==='/api/register')setRegistration(false);
     keyboardSequence=fieldKeyboard(data.field_input,openFieldOptions);
-    const wasmVersion='jembatan-02-1';
+    const wasmVersion='musim-03-1';
     const [mod,roster,game,atlas,dayPlans,journeyData,heads,items,stones,builds,giftCatalog,passport]=await Promise.all([import(`./pkg/game_wasm.js?v=${wasmVersion}`),api('/roster.json'),api('/api/game'),loadWorld(true),api('/schedules.json'),api('/api/journeys'),loadSleepingAtlas(),api('/items.json'),api('/mega-stones.json'),api('/battle-data.json'),api('/gifts.json'),api('/api/voyage'),loadPort(),api('/api/clock').then(syncClock),api('/art/pokemon/mega/forms.json').then(setMegaArt)]);
-    passageProgress=await api('/api/passages');atlas.setPassages(passageProgress);
+    const [passages,calendar,practice]=await Promise.all([api('/api/passages'),api('/api/almanac'),api('/api/tower')]);
+    passageProgress=passages;atlas.setPassages(passageProgress);
     identity=passport;visited.clear();for(const id of passport.visited||[])visited.add(chartRegion(atlas.data,id));
     if(identity.stage===0){
       $('entry').hidden=true;
@@ -693,7 +780,14 @@ $('login-form').onsubmit=async e=>{
     const reading=clockReading();phase=reading.phase;minute=reading.minutes;
     const wasm=await mod.default({module_or_path:new URL(`./pkg/game_wasm_bg.wasm?v=${wasmVersion}`,import.meta.url)});memory=wasm.memory;dex=roster.map((m,i)=>({...m,build:builds[i]}));
     engine=new mod.GameEngine(data.pos_x,data.pos_y);area=data.area;spotted=data.spotted_count;
-    world=atlas;engine.set_trainer_atlas(world.sprites);engine.set_resident_atlas(world.residentSprites);engine.set_motion_atlas(world.motionSprites);
+    world=atlas;setSky(calendar);
+    training=tower($('tower'),{api,save,dex,profile:()=>state?.profile??game.profile,model:new mod.Game(0,0,new Uint8Array()),weather:()=>sky,
+      refresh:async()=>accept(await api('/api/game')),
+      onClose:()=>{mask=0;$('interact').focus({preventScroll:true});},
+      onBattle:active=>{trialRunning=active;syncTheme();}
+    });
+    training.update(practice);
+    engine.set_trainer_atlas(world.sprites);engine.set_resident_atlas(world.residentSprites);engine.set_motion_atlas(world.motionSprites);
     if(arenaStyle==='forge')$('battlefield').style.backgroundImage="url('/art/forge/arena.png')";
     inScene=identity.stage===1;
     if(inScene){const [x,y]=playerAt(world.data.areas[41].spawn);loadArea(41,x,y);}else loadArea(area,data.pos_x,data.pos_y);
@@ -708,36 +802,44 @@ $('login-form').onsubmit=async e=>{
       });
       inScene=false;mask=0;heldDirections.clear();$('interact').focus({preventScroll:true});
     }
+    if(practice.duel&&area===11&&!game.battle&&!game.league)training.intro(0);
     last=performance.now();requestAnimationFrame(loop);
   }catch(e){inScene=false;$('passport').hidden=true;screen.hidden=true;$('entry').hidden=false;document.body.classList.remove('playing');$('login-error').textContent=e.message;}
   finally{lockAccount(false);}
 };
+$('weather').onclick=()=>toggleMenu(true,'calendar');
 $('save').onclick=async()=>{if(busy)return;busy=true;$('save').disabled=true;try{await save();cue('save');notice('Posisi dan statistik tersimpan di SQLite.');}catch(e){notice(e.message);}finally{busy=false;$('save').disabled=false;}};
 function toggleMenu(open,nextTab='field',sound){
-  if(inScene||dialogue.active||passagePanel.active||state.battle||state.league)return;
+  if(inScene||dialogue.active||training?.active()||passagePanel.active||state.battle||state.league)return;
   bindings.cancel();$('start-menu').title='Menu · '+bindings.label('menu');
   if(giftTarget!=null&&(!open||nextTab!=='give')){releaseSpeakers();giftTarget=null;}
   if(!open)counterMenu=null;
   cue(sound===undefined?(open?(menuOpen?'select':'menu-open'):'menu-close'):sound);
   fieldOptions=null;keyboardSequence?.reset();
   menuOpen=open;tab=open?nextTab:'field';mask=0;render();
-  if(open)menu.querySelector('[data-tab="'+tab+'"]')?.focus({preventScroll:true});
+  if(open){
+    panel.scrollTop=0;
+    menu.querySelector('[data-tab="'+tab+'"]')?.focus({preventScroll:true});
+  }
   else $('start-menu').focus({preventScroll:true});
 }
 async function openFieldOptions(sequence){
-  if(inScene||busy||dialogue.active||passagePanel.active||menuOpen||state.battle||state.league)return;
+  if(inScene||busy||dialogue.active||training?.active()||passagePanel.active||menuOpen||state.battle||state.league)return;
   try{
     const options=await api('/api/field-input',{sequence});
-    if(inScene||busy||dialogue.active||passagePanel.active||menuOpen||state.battle||state.league)return;
+    if(inScene||busy||dialogue.active||training?.active()||passagePanel.active||menuOpen||state.battle||state.league)return;
     fieldOptions=options;menuOpen=true;mask=0;render();cue('menu-open');
     panel.querySelector('button')?.focus({preventScroll:true});
   }catch{/* Unrecognized field input has no visible effect. */}
 }
-async function chooseOption(choice,value,trainer){
+async function chooseOption(choice,value,trainer,date){
   if(busy||!fieldOptions)return;
   busy=true;panel.inert=true;
   try{
-    const result=await api('/api/field-input',{ticket:fieldOptions.ticket,choice,value,trainer});
+    const result=await api('/api/field-input',{ticket:fieldOptions.ticket,choice,value,trainer,date});
+    if(result.almanac){
+      calendarVersion++;setSky(result.almanac);toggleMenu(false);notice(result.message);return;
+    }
     if(fieldOptions?.affection)fieldOptions.affection.levels=result.state.profile.affection;
     if(result.visited)for(const id of result.visited)visited.add(chartRegion(world.data,id));
     if(result.clock){cast.reset();clockRevision++;syncClock(result.clock);tickClock();}
@@ -784,11 +886,12 @@ function speak({slot,npc,resident,service}){
   }))]);
 }
 function interact(){
-  if(inScene||busy||dialogue.active||passagePanel.active||menuOpen||state.battle||state.league)return;
+  if(inScene||busy||dialogue.active||training?.active()||passagePanel.active||menuOpen||state.battle||state.league)return;
   const obstacle=fieldObstacle();
   if(obstacle){
     mask=0;
-    if(obstacle.kind==='item')pickup(obstacle.item);
+    if(obstacle.kind==='tower')training.intro(obstacle.encounter);
+    else if(obstacle.kind==='item')pickup(obstacle.item);
     else passagePanel[obstacle.kind](areaName(area));
     return;
   }
@@ -817,8 +920,20 @@ const menuObserver=new ResizeObserver(()=>{
   if(screen.style.getPropertyValue('--command-h')!==wanted)screen.style.setProperty('--command-h',wanted);
 });
 menuObserver.observe(menu);
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(giftTarget!=null){releaseSpeakers();giftTarget=null;}bindings.cancel();tab=b.dataset.tab;mask=0;selected=[...state.profile.team];render();cue('select');});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  if(giftTarget!=null){releaseSpeakers();giftTarget=null;}
+  bindings.cancel();tab=b.dataset.tab;mask=0;selected=[...state.profile.team];
+  render();panel.scrollTop=0;cue('select');
+});
 window.addEventListener('keydown',e=>{
+  if(training?.active()){
+    const action=bindings.action(e.code);
+    if(action==='back'){e.preventDefault();training.close();}
+    else if(action==='confirm'&&!['Space','Enter'].includes(e.code)&&e.target.closest('button')){
+      e.preventDefault();if(!e.repeat)e.target.closest('button').click();
+    }
+    return;
+  }
   if(passagePanel.active){
     const action=bindings.action(e.code);
     if(action==='back'){e.preventDefault();passagePanel.dismiss();}

@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="/voyage.css?v=gba9">
 <link rel="stylesheet" href="/entry.css?v=gba9">
 <link rel="stylesheet" href="/passages.css">
+<link rel="stylesheet" href="/seasons.css">
 <link rel="stylesheet" href="/dialogue.css?v=gba9">
 </head>
 <body>
@@ -46,17 +47,18 @@
   <canvas id="gba" width="240" height="160" aria-label="Peta eksplorasi"></canvas>
   <div id="battlefield" hidden></div>
   <header class="overlay-top"><div class="location"><span id="area-title"></span><small id="hud"></small></div>
-    <div class="system-buttons"><div id="world-clock" role="timer" aria-label="Jam Kaldera"><time id="clock-time">06:00</time><span id="clock-phase">Pagi</span></div><button data-sound-toggle type="button" aria-label="Senyapkan audio" aria-pressed="false">♫</button><button id="fullscreen" type="button" aria-label="Aktifkan layar penuh">⛶</button><button id="start-menu" type="button" aria-expanded="false" aria-label="Buka menu permainan" title="Menu permainan"><span class="menu-emblem" aria-hidden="true"></span></button></div>
+    <div class="system-buttons"><button id="weather" type="button" aria-label="Buka kalender"><canvas width="24" height="20"></canvas><span></span></button><div id="world-clock" role="timer" aria-label="Jam Kaldera"><time id="clock-time">06:00</time><span id="clock-phase">Pagi</span></div><button data-sound-toggle type="button" aria-label="Senyapkan audio" aria-pressed="false">♫</button><button id="fullscreen" type="button" aria-label="Aktifkan layar penuh">⛶</button><button id="start-menu" type="button" aria-expanded="false" aria-label="Buka menu permainan" title="Menu permainan"><span class="menu-emblem" aria-hidden="true"></span></button></div>
   </header>
   <section id="menu" class="console" hidden aria-label="Menu permainan">
     <div id="menu-header"><strong id="player-name"></strong><span id="wallet"></span><button id="close-menu" type="button" aria-label="Tutup menu">×</button></div>
-    <nav id="tabs" class="tabs"><button data-tab="field">Jelajah</button><button data-tab="team">Tim</button><button data-tab="dex">Pokédex</button><button data-tab="trainers">Dex Trainer</button><button data-tab="map">Peta</button><button data-tab="audio">Audio</button><button data-tab="controls">Kontrol</button></nav>
+    <nav id="tabs" class="tabs"><button data-tab="field">Jelajah</button><button data-tab="team">Tim</button><button data-tab="dex">Pokédex</button><button data-tab="trainers">Dex Trainer</button><button data-tab="map">Peta</button><button data-tab="calendar">Kalender</button><button data-tab="audio">Audio</button><button data-tab="controls">Kontrol</button></nav>
     <div id="panel"></div><button id="save" type="button">Simpan ke SQLite</button>
   </section>
   <div class="touch"><button data-bit="4" aria-label="Kiri">◀</button><button data-bit="1" aria-label="Atas">▲</button><button data-bit="2" aria-label="Bawah">▼</button><button data-bit="8" aria-label="Kanan">▶</button><button id="run-mode" aria-pressed="false" type="button">Lari</button></div>
   <footer id="field-foot"><span id="coords"></span><button id="interact" type="button">Interaksi · E</button></footer>
   <p id="notice" role="status" aria-live="polite"></p>
   <dialog id="passage-panel" aria-label="Rintangan jalur"></dialog>
+  <dialog id="tower" aria-label="Pelataran Menara"></dialog>
   <dialog id="dialogue" aria-label="Percakapan">
     <div class="dialogue-cast" aria-hidden="true"></div>
     <div class="dialogue-board">
@@ -71,6 +73,6 @@
 </section>
 </main>
 <script src="/game-pointer.js"></script>
-<script type="module" src="/app.js?v=jembatan1"></script>
+<script type="module" src="/app.js?v=musim3"></script>
 </body>
 </html>

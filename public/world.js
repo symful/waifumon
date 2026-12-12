@@ -24,15 +24,19 @@ export async function loadWorld(withMotion=false){
   if(!response.ok)throw new Error('Atlas kepulauan gagal dimuat.');
   const data=await response.json(),cache=new Map();
   const [assets,motionSprites]=await Promise.all([resources(data),withMotion?loadMotionSprites():null]);
-  let progress=emptyPassages;
-  return {data,fallenTree:assets.fallenTree,setPassages(next){
+  let progress=emptyPassages,sky;
+  return {data,fallenTree:assets.fallenTree,setClimate(next){
+    if(next.key===sky?.key)return;
+    sky=next;
+    for(const [id,s] of cache)if(s.area.grid)cache.delete(id);
+  },setPassages(next){
     if(next.cave!==progress.cave)cache.delete(3);
     if(next.lake!==progress.lake)cache.delete(21);
     if(next.cuts!==progress.cuts)cache.delete(9);
     progress=next;
   },sprites:assets.sprites,residentSprites:assets.residentSprites,motionSprites,area(id){
     if(cache.has(id))return cache.get(id);
-    const scene=layout(data,id,progress);scene.pixels=paint(scene,assets,progress);
+    const scene=layout(data,id,progress,sky);scene.pixels=paint(scene,assets,progress,sky);
     if(cache.size>=4)cache.delete(cache.keys().next().value);
     cache.set(id,scene);return scene;
   }};

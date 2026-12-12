@@ -16,6 +16,7 @@ pub enum FieldInput {
         ticket: String,
         choice: u8,
         value: Option<u16>,
+        date: Option<String>,
         trainer: Option<usize>,
     },
 }
@@ -48,7 +49,8 @@ pub async fn handle(
                 json!({"title":"Menu cheat","ticket":ticket,"options":[
                     [1,"Buka semua Pokémon"],[2,"Buka semua karakter"],[3,"Isi dompet hingga 1.000 koin"],[4,"Isi tas hingga 99 Poké Ball dan 99 Potion"],
                     [5,"Atur jam Kaldera","time"],[6,"Teleport Gua Prisma",expedition::floor_options()],
-                    [8,"Isi semua hadiah · 99 per jenis"],[9,"Buka semua wilayah peta"]
+                    [8,"Isi semua hadiah · 99 per jenis"],[9,"Buka semua wilayah peta"],
+                    [10,"Tanggal Kaldera","date"],[11,"Cuaca",almanac::WEATHER.iter().enumerate().collect::<Vec<_>>()]
                 ],"affection":expedition::affection_menu(&db,uid)?}),
             ))
         }
@@ -56,6 +58,7 @@ pub async fn handle(
             ticket,
             choice,
             value,
+            date,
             trainer,
         } => {
             if !session
@@ -69,7 +72,12 @@ pub async fn handle(
             drop(sessions);
             let mut db = lock(&state.db)?;
             let tx = db.transaction().map_err(internal_error)?;
-            let result = expedition::field_choice(&tx, uid, choice, value, trainer)?;
+            let result = if matches!(choice, 10 | 11) {
+                json!({"almanac":almanac::adjust(&tx,uid,choice,date,value)?,
+                       "message":if choice==10 {"Tanggal diperbarui."}else{"Cuaca diperbarui."}})
+            } else {
+                expedition::field_choice(&tx, uid, choice, value, trainer)?
+            };
             tx.commit().map_err(internal_error)?;
             Ok(Json(result))
         }
