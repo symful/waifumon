@@ -1,6 +1,8 @@
 # Cahaya Kedua · Animatic B
 
-**[Lihat revisi dengan Ayame dan gerak per frame](ayame/README.md)**. Catatan berikut khusus untuk animatic pertama.
+**[Pasang · Revisi ketiga](pasang/README.md)** · [Studi 100 video](pasang/gerak.md) · [Tinjauan adegan](pasang/visual.md)
+
+[Arsip revisi kedua dengan Ayame](ayame/README.md). Catatan berikut khusus untuk animatic pertama.
 
 Potongan pertama berdurasi **90 detik di 24 fps**. Gambar dan efek disusun untuk [rekaman B](https://suno.com/song/32c1af96-8421-4003-81a9-2cc96a22b0f3) berdasarkan [papan cerita 57 shot](../README.md). Video ini untuk tinjauan pribadi. MP3 dan hasil ekspor disimpan di luar repositori.
 

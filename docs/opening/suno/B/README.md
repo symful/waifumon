@@ -1,6 +1,8 @@
 # WaifuMon: Rival Kaldera · Cahaya Kedua
 
-**[Buka versi terbaru dengan Ayame](animatic/ayame/README.md)** · [109 referensi visual](animatic/ayame/referensi.md)
+**[Pasang · Revisi ketiga dengan Ayame](animatic/pasang/README.md)** · [Studi 100 video](animatic/pasang/gerak.md) · [Hasil pemeriksaan](animatic/pasang/validasi.md)
+
+[Arsip revisi kedua](animatic/ayame/README.md) · [Referensi gambar terdahulu](animatic/ayame/referensi.md)
 
 Ayame kini menjadi rival terdekat MC. Aruna menyerahkan peta di pasar. Papan cerita di bawah mendokumentasikan versi pertama agar perubahan adegan tetap bisa ditelusuri.
 
