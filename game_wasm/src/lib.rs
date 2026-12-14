@@ -1,3 +1,7 @@
+pub mod matrix_lab;
+pub mod tower;
+pub mod lab_panel;
+pub mod summit_panel;
 pub mod markov;
 pub mod courtyard;
 mod basis;

@@ -3,6 +3,7 @@ mod markov;
 #[path = "../../game_wasm/src/courtyard.rs"]
 pub mod courtyard;
 mod almanac;
+mod trials;
 mod tower;
 mod passages;
 #[path = "../../game_wasm/src/basis.rs"]
@@ -86,7 +87,7 @@ struct AuthRes {
     field_input: (&'static str, usize),
 }
 
-#[derive(Serialize)]
+#[derive(Debug, Serialize)]
 struct ErrRes {
     error: String,
 }
@@ -370,6 +371,7 @@ async fn main() {
         LEFT JOIN voyages v ON v.uid=ps.user_id WHERE COALESCE(v.stage,2)=2").expect("Atlas penjelajahan");
     passages::migrate(&tx).expect("Migrasi Jembatan Vektor");
     almanac::migrate(&tx).expect("Migrasi Sprint 3");
+    trials::migrate(&tx).expect("Migrasi lab dan puncak menara");
     world_time::init(&tx).expect("Inisialisasi jam Kaldera gagal");
     tx.commit().unwrap();
 
@@ -395,6 +397,9 @@ fn build_router(state: Arc<AppState>, public_dir: &Path) -> Router {
         .route("/api/register", post(register))
         .route("/api/field-input", post(field_input::handle))
         .route("/api/voyage", get(voyage::get).post(voyage::set))
+        .route("/api/trials", get(trials::progress))
+        .route("/api/lab", post(trials::lab))
+        .route("/api/summit", post(trials::summit))
         .route("/api/passages", get(passages::get).post(passages::act))
         .route("/api/save", post(save_progress))
         .route("/api/journeys", get(|| async { ([(axum::http::header::CONTENT_TYPE, "application/json")], include_str!(concat!(env!("OUT_DIR"), "/journeys.json"))) }))
