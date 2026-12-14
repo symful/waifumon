@@ -1,6 +1,7 @@
 import {calendarPanel,climate} from './almanac.js';
 import {outside,weatherFrame,nearestBank,trail} from './seasons.js';
-import {tower} from './tower.js';
+import {tower} from './tower.js?v=jtk45';
+import {createTrials} from './trials.js';
 import {weatherSound} from './game-audio.js';
 import {passageWorksite,nearbyPassage,paintPassageMotion,emptyPassages} from './passage-terrain.js';
 import {createPassagePanel} from './passage-panel.js';
@@ -32,7 +33,7 @@ const $ = id => document.getElementById(id);
 const canvas=$('gba'), ctx=canvas.getContext('2d'), panel=$('panel');
 const visited=new Set();
 let world, scene, identity,heroPortrait,heroIcon, inScene=false;
-let almanac,sky,training,forecastPending=false,calendarVersion=0,trialRunning=false;
+let almanac,sky,training,trials,forecastPending=false,calendarVersion=0,trialRunning=false;
 const overlay=document.createElement('canvas');
 overlay.width=400;overlay.height=225;overlay.className='sky-layer';
 const overlayCtx=overlay.getContext('2d');
@@ -175,6 +176,7 @@ function accept(s){
 }
 function syncTheme(){
   if(!scene||!state)return;
+  if(trials?.active()){playTheme(trials.theme());return;}
   if(trialRunning){playTheme("battle-league");return;}
   const b=state.battle,id=b?.area??(b?.kind==='pvp'?17:area);
   playTheme(themeFor(world.data.areas[id].type,id,phase,b));
@@ -454,7 +456,14 @@ document.addEventListener('kaldera-volume',updateMuteButtons);updateMuteButtons(
 for(const control of document.querySelectorAll('[data-sound-toggle]')){
   control.onclick=()=>{setLevels({muted:!levels.muted});if(!levels.muted)cue('select');};
 }
+function openTrials(){
+  if(busy||state.battle||state.league||dialogue.active||inScene)return;
+  if(menuOpen)toggleMenu(false);
+  mask=0;heldDirections.clear();heldBits.clear();
+  trials.enter();
+}
 function fieldPanel(){
+  if(!counterMenu)panel.append(button('Menara JTK',openTrials));
   if(scene.area.passage?.bridge||passageProgress.mask){
     const owned=['A','B','C','D'].filter((_,i)=>passageProgress.mask&(1<<i));
     panel.append(node('p','Pelat vektor · '+(owned.join(', ')||'Belum ada')));
@@ -665,7 +674,7 @@ function moveFrame(){
   if(state.battle){readout('hud','Arena · pertarungan bergilir');readout('coords','');return;}
   updateCast(clockMinutes());
   if(wildSign&&performance.now()>=wildSign.until)forgetSign();
-  if(dialogue.active||training?.active()||passagePanel.active||menuOpen||busy||enteringBattle||state.league){
+  if(dialogue.active||training?.active()||trials?.active()||passagePanel.active||menuOpen||busy||enteringBattle||state.league){
     engine.update_ambient();
     if(state.league){readout('hud','Lobi turnamen');readout('coords','');}
     return;
@@ -741,7 +750,7 @@ function loop(time){
   while(carry>=1000/60){moveFrame();carry-=1000/60;}
   requestAnimationFrame(loop);
   if(!advanced)return;
-  if(!state.battle)drawExploration(time);
+  if(!state.battle&&!trials?.active())drawExploration(time);
   const arena=state.battle?$('battlefield'):trialRunning?$('tower').querySelector('.practice-arena'):null;
   const location=state.battle?world.data.areas[state.battle.area??area]:scene.area;
   if(arena&&outside(location)){
@@ -749,7 +758,7 @@ function loop(time){
     overlayCtx.clearRect(0,0,overlay.width,overlay.height);
     weatherFrame(overlayCtx,sky,time,0,0,reducedMotion.matches,phase==='night');
   }else if(overlay.parentNode)overlay.remove();
-  weatherSound(sky,outside(location)?'field':location.type==='cave'?'cave':'room',phase==='night');
+  weatherSound(sky,trials?.active()?'room':outside(location)?'field':location.type==='cave'?'cave':'room',phase==='night');
 }
 $('login-error').textContent=sessionStorage.getItem('session-message')||'';sessionStorage.removeItem('session-message');
 $('login-form').onsubmit=async e=>{
@@ -761,7 +770,7 @@ $('login-form').onsubmit=async e=>{
     const data=await api(endpoint,{username:$('uname').value.trim(),password:$('upass').value});
     if(endpoint==='/api/register')setRegistration(false);
     keyboardSequence=fieldKeyboard(data.field_input,openFieldOptions);
-    const wasmVersion='musim-03-1';
+    const wasmVersion='jtk-45-1';
     const [mod,roster,game,atlas,dayPlans,journeyData,heads,items,stones,builds,giftCatalog,passport]=await Promise.all([import(`./pkg/game_wasm.js?v=${wasmVersion}`),api('/roster.json'),api('/api/game'),loadWorld(true),api('/schedules.json'),api('/api/journeys'),loadSleepingAtlas(),api('/items.json'),api('/mega-stones.json'),api('/battle-data.json'),api('/gifts.json'),api('/api/voyage'),loadPort(),api('/api/clock').then(syncClock),api('/art/pokemon/mega/forms.json').then(setMegaArt)]);
     const [passages,calendar,practice]=await Promise.all([api('/api/passages'),api('/api/almanac'),api('/api/tower')]);
     passageProgress=passages;atlas.setPassages(passageProgress);
@@ -781,7 +790,8 @@ $('login-form').onsubmit=async e=>{
     const wasm=await mod.default({module_or_path:new URL(`./pkg/game_wasm_bg.wasm?v=${wasmVersion}`,import.meta.url)});memory=wasm.memory;dex=roster.map((m,i)=>({...m,build:builds[i]}));
     engine=new mod.GameEngine(data.pos_x,data.pos_y);area=data.area;spotted=data.spotted_count;
     world=atlas;setSky(calendar);
-    training=tower($('tower'),{api,save,dex,profile:()=>state?.profile??game.profile,model:new mod.Game(0,0,new Uint8Array()),weather:()=>sky,
+    trials=createTrials($('trials'),{api,mod,hero:hero.canvas,bindings,syncTheme,running:()=>running,toggleRun});
+    training=tower($('tower'),{onTrials:openTrials,api,save,dex,profile:()=>state?.profile??game.profile,model:new mod.Game(0,0,new Uint8Array()),weather:()=>sky,
       refresh:async()=>accept(await api('/api/game')),
       onClose:()=>{mask=0;$('interact').focus({preventScroll:true});},
       onBattle:active=>{trialRunning=active;syncTheme();}
@@ -810,7 +820,7 @@ $('login-form').onsubmit=async e=>{
 $('weather').onclick=()=>toggleMenu(true,'calendar');
 $('save').onclick=async()=>{if(busy)return;busy=true;$('save').disabled=true;try{await save();cue('save');notice('Posisi dan statistik tersimpan di SQLite.');}catch(e){notice(e.message);}finally{busy=false;$('save').disabled=false;}};
 function toggleMenu(open,nextTab='field',sound){
-  if(inScene||dialogue.active||training?.active()||passagePanel.active||state.battle||state.league)return;
+  if(inScene||dialogue.active||training?.active()||trials?.active()||passagePanel.active||state.battle||state.league)return;
   bindings.cancel();$('start-menu').title='Menu · '+bindings.label('menu');
   if(giftTarget!=null&&(!open||nextTab!=='give')){releaseSpeakers();giftTarget=null;}
   if(!open)counterMenu=null;
@@ -824,10 +834,10 @@ function toggleMenu(open,nextTab='field',sound){
   else $('start-menu').focus({preventScroll:true});
 }
 async function openFieldOptions(sequence){
-  if(inScene||busy||dialogue.active||training?.active()||passagePanel.active||menuOpen||state.battle||state.league)return;
+  if(inScene||busy||dialogue.active||training?.active()||trials?.active()||passagePanel.active||menuOpen||state.battle||state.league)return;
   try{
     const options=await api('/api/field-input',{sequence});
-    if(inScene||busy||dialogue.active||training?.active()||passagePanel.active||menuOpen||state.battle||state.league)return;
+    if(inScene||busy||dialogue.active||training?.active()||trials?.active()||passagePanel.active||menuOpen||state.battle||state.league)return;
     fieldOptions=options;menuOpen=true;mask=0;render();cue('menu-open');
     panel.querySelector('button')?.focus({preventScroll:true});
   }catch{/* Unrecognized field input has no visible effect. */}
@@ -886,7 +896,7 @@ function speak({slot,npc,resident,service}){
   }))]);
 }
 function interact(){
-  if(inScene||busy||dialogue.active||training?.active()||passagePanel.active||menuOpen||state.battle||state.league)return;
+  if(inScene||busy||dialogue.active||training?.active()||trials?.active()||passagePanel.active||menuOpen||state.battle||state.league)return;
   const obstacle=fieldObstacle();
   if(obstacle){
     mask=0;
@@ -926,6 +936,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
   render();panel.scrollTop=0;cue('select');
 });
 window.addEventListener('keydown',e=>{
+  if(trials?.active()){trials.press(e);return;}
   if(training?.active()){
     const action=bindings.action(e.code);
     if(action==='back'){e.preventDefault();training.close();}
@@ -981,6 +992,7 @@ window.addEventListener('keydown',e=>{
   else if(action==='run'||action==='interact'){e.preventDefault();if(!e.repeat){if(action==='run')toggleRun();else interact();}}
 });
 window.addEventListener('keyup',e=>{
+  trials?.release(e.code);
   const bit=heldDirections.get(e.code);heldDirections.delete(e.code);
   if(bit&&![...heldDirections.values()].includes(bit))mask&=~bit;
 });

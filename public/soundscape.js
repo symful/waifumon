@@ -38,3 +38,8 @@ export function surfaceFor(kind,tile){
   if(kind==='cave'||[4,5,6,7,15,17,19].includes(tile))return 'stone';
   return 'earth';
 }
+
+export function towerTheme(room,guardianDown){
+  if(room===7&&!guardianDown)return 'menara-eigen';
+  return room>4?'menara-langit':'menara-lab';
+}

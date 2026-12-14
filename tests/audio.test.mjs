@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {themeFor,travelCue,surfaceFor} from '../public/soundscape.js';
+import {towerTheme,themeFor,travelCue,surfaceFor} from '../public/soundscape.js';
 import bridge from '../server/simulator/bridge.cjs';
 const root=new URL('../public/',import.meta.url);
 const data=path=>JSON.parse(readFileSync(new URL(path,root),'utf8'));
@@ -34,6 +34,10 @@ test('Semua lokasi, waktu dan jenis duel memilih OST yang tersedia',()=>{
       }
     }
   }
+  for(let room=0;room<=7;room++)used.add(towerTheme(room,false));
+  assert.equal(towerTheme(4,false),'menara-lab');
+  assert.equal(towerTheme(7,false),'menara-eigen');
+  assert.equal(towerTheme(7,true),'menara-langit');
   assert.deepEqual(used,tracks);
   assert.equal(themeFor('plaza',0,'night',null),'city-night');
   assert.equal(themeFor('cave',6,'night',{kind:'trainer'}),'battle-ember');

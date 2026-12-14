@@ -17,7 +17,7 @@ function art(mon,back=false){
   return img;
 }
 
-export function tower(root,{api,save,refresh,dex,profile,model,weather,onClose,onBattle}){
+export function tower(root,{api,save,refresh,dex,profile,model,weather,onClose,onBattle,onTrials}){
   let info,partner,waiting=false;
   const pictures=new Map();
   const active=()=>root.open;
@@ -103,6 +103,7 @@ export function tower(root,{api,save,refresh,dex,profile,model,weather,onClose,o
         const values=model.stationary_probabilities();
         result.textContent='Serang '+percent(values[0])+' · Bertahan '+percent(values[1])+' · Pπ = π, nilai eigen 1.';
       }),result);
+      root.append(button('Masuk Menara JTK',()=>{close();onTrials();}));
       selectPartner();journal(root);
     }else{
       page(encounter?'Pertemuan liar':'Mira · Pelataran Menara');

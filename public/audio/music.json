@@ -166,5 +166,29 @@
     "duration": 24.774,
     "src": "/audio/music/battle-league.ogg",
     "bpm": 155
+  },
+  {
+    "id": "menara-lab",
+    "name": "Roda di Bawah Menara",
+    "context": "Pelataran dan empat ruang Laboratorium Matriks",
+    "duration": 41.739,
+    "src": "/audio/music/menara-lab.ogg",
+    "bpm": 92
+  },
+  {
+    "id": "menara-langit",
+    "name": "Cahaya di Atas Kaldera",
+    "context": "Altar, Ruang Cermin dan puncak setelah kemenangan",
+    "duration": 34.286,
+    "src": "/audio/music/menara-langit.ogg",
+    "bpm": 112
+  },
+  {
+    "id": "menara-eigen",
+    "name": "Tiga Denyut Eigen",
+    "context": "Metagross di puncak Menara JTK",
+    "duration": 25.946,
+    "src": "/audio/music/menara-eigen.ogg",
+    "bpm": 148
   }
 ]

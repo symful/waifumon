@@ -246,5 +246,89 @@
     "context": "Penumpang jatuh ke air di samping tambatan",
     "duration": 0.84,
     "src": "/audio/sfx/pier-splash.wav"
+  },
+  {
+    "id": "mt-door",
+    "name": "Gerbang JTK",
+    "context": "Masuk atau berpindah ruang",
+    "duration": 0.62,
+    "src": "/audio/sfx/mt-door.wav"
+  },
+  {
+    "id": "mt-wrong",
+    "name": "Kalibrasi gagal",
+    "context": "Jawaban panel ditolak",
+    "duration": 0.6,
+    "src": "/audio/sfx/mt-wrong.wav"
+  },
+  {
+    "id": "mt-vault",
+    "name": "Kunci putar",
+    "context": "Brankas B1 terbuka",
+    "duration": 1.02,
+    "src": "/audio/sfx/mt-vault.wav"
+  },
+  {
+    "id": "mt-spl",
+    "name": "Tiga tabung",
+    "context": "Kalibrasi persamaan di B2",
+    "duration": 0.86,
+    "src": "/audio/sfx/mt-spl.wav"
+  },
+  {
+    "id": "mt-lift",
+    "name": "Lift kristal",
+    "context": "Gerakan lift B3",
+    "duration": 1.33,
+    "src": "/audio/sfx/mt-lift.wav"
+  },
+  {
+    "id": "mt-rank",
+    "name": "Arsip terbuka",
+    "context": "Gerbang menuju menara di B4",
+    "duration": 0.88,
+    "src": "/audio/sfx/mt-rank.wav"
+  },
+  {
+    "id": "mt-altar",
+    "name": "Sumbu kristal",
+    "context": "Kristal di altar sejajar",
+    "duration": 1.1,
+    "src": "/audio/sfx/mt-altar.wav"
+  },
+  {
+    "id": "mt-beam",
+    "name": "Cermin langit",
+    "context": "Laser mengenai reseptor",
+    "duration": 0.92,
+    "src": "/audio/sfx/mt-beam.wav"
+  },
+  {
+    "id": "mt-reflect",
+    "name": "Pantulan perisai",
+    "context": "Serangan biasa dipantulkan Metagross",
+    "duration": 1.04,
+    "src": "/audio/sfx/mt-reflect.wav"
+  },
+  {
+    "id": "mt-eigen",
+    "name": "Perisai retak",
+    "context": "Dua pasangan eigen terverifikasi",
+    "duration": 0.66,
+    "src": "/audio/sfx/mt-eigen.wav"
+  },
+  {
+    "id": "mt-hit",
+    "name": "Denyut Eigen",
+    "context": "Pukulan pada Guardian Eigen",
+    "duration": 0.52,
+    "src": "/audio/sfx/mt-hit.wav"
+  },
+  {
+    "id": "mt-win",
+    "name": "Puncak JTK",
+    "context": "Kemenangan atas Metagross",
+    "duration": 1.18,
+    "src": "/audio/sfx/mt-win.wav"
   }
 ]
