@@ -8,9 +8,9 @@ Dari Kebun Embun, ambil jalan utara ke Telaga Tirai. Pungut empat pelat kuningan
 
 Di Hutan Rimbun, periksa batang tumbang di depan mulut Gua Prisma. Potong dari ujung berdaun menuju pangkal dan tarik gergaji saat jarumnya masuk ke bagian bergaris. Di lantai 2, Galeri Fosil, ada katrol lain sebelum tangga ke lantai 3. Kedua katrol memakai isi tas yang sama dan menyimpan status jembatan masing-masing.
 
-### Menara JTK · Sprint 04 dan 05
+### Babel Tower · Sprint 04 dan 05
 
-Setelah turun di dermaga, tekan **F → Jelajah → Menara JTK** atau gunakan papan JTK di Distrik Liga. Dari pelataran, gunakan WASD, tombol panah, atau klik tujuan. Tekan **E** di dekat panel dan pintu. **Esc** menutup panel, kembali ke pelataran, lalu keluar. Tombol mengikuti pengaturan kontrol pemain.
+Setelah turun di dermaga, tekan **F → Jelajah → Babel Tower** atau gunakan papan Babel Tower di Distrik Liga. Dari pelataran, gunakan WASD, tombol panah, atau klik tujuan. Tekan **E** di dekat panel dan pintu. **Esc** menutup panel, kembali ke pelataran, lalu keluar. Tombol mengikuti pengaturan kontrol pemain.
 
 - **Sprint 04.** Turuni tangga barat. Buka brankas dengan determinan dan invers, kalibrasi tiga SPL, gerakkan lift dengan perkalian silang, lalu periksa rank, nulitas, dan transpos. Setelah B4, pilih **Naik ke menara**.
 - **Sprint 05.** Pintu utara juga bisa dimasuki langsung oleh akun baru. Selaraskan kristal dengan basis ortonormal, arahkan laser ke reseptor, lalu coba serangan biasa pada Metagross. Pecahkan perisainya dengan dua pasangan eigen untuk memicu tiga pukulan.

@@ -34,7 +34,7 @@ export function tower(root,{api,save,refresh,dex,profile,model,weather,onClose,o
       const dist=Math.hypot(x+4-col*8,y+9-row*8);
       if(dist<best){
         best=dist;
-        const title=index===0?'Papan JTK':index===1?'Tantang Mira':dex[info.opponents[index-1]].name+' liar';
+        const title=index===0?'Papan Babel Tower':index===1?'Tantang Mira':dex[info.opponents[index-1]].name+' liar';
         near={label:title,encounter:index-1};
       }
     });
@@ -78,7 +78,7 @@ export function tower(root,{api,save,refresh,dex,profile,model,weather,onClose,o
   function journal(host){
     const summary=el('div',null,'tower-history');
     const {date,weather:sky}=weather();
-    summary.append(el('strong','Catatan Pelataran Menara'),
+    summary.append(el('strong','Catatan Pelataran Babel Tower'),
       el('p',date.toLocaleDateString('id-ID',{dateStyle:'long',timeZone:'UTC'})+' · '+sky),
       el('p','Tangkapan · '+(info.catches.map(id=>dex[id].name).join(', ')||'Belum ada')));
     const table=el('table');
@@ -95,18 +95,18 @@ export function tower(root,{api,save,refresh,dex,profile,model,weather,onClose,o
   function intro(encounter){
     if(info.duel)return battle();
     if(encounter<0){
-      page('JTK · POLBAN ALIN MR');
-      root.append(el('p','Pelataran Menara · Pilih partner, lalu temui Mira di lingkaran perunggu. Ada tiga partner liar di tepi pelataran.'),
+      page('Babel Tower');
+      root.append(el('p','Pelataran Babel Tower · Pilih partner, lalu temui Mira di lingkaran perunggu. Ada tiga partner liar di tepi pelataran.'),
         el('p','Kalikan matriks P dengan peluang saat ini. Kolom menunjukkan aksi asal, baris menunjukkan aksi berikutnya. Tebakan persentase Serang yang tepat mendapat 1 poin.'));
       const result=el('p');
       root.append(button('Hitung peluang stasioner',()=>{
         const values=model.stationary_probabilities();
         result.textContent='Serang '+percent(values[0])+' · Bertahan '+percent(values[1])+' · Pπ = π, nilai eigen 1.';
       }),result);
-      root.append(button('Masuk Menara JTK',()=>{close();onTrials();}));
+      root.append(button('Masuk Babel Tower',()=>{close();onTrials();}));
       selectPartner();journal(root);
     }else{
-      page(encounter?'Pertemuan liar':'Mira · Pelataran Menara');
+      page(encounter?'Pertemuan liar':'Mira · Pelataran Babel Tower');
       root.append(el('p',encounter?'Kurangi HP '+dex[info.opponents[encounter]].name+' hingga setengah atau kurang. Jaga agar tetap hidup.':'“Bisa tebak peluang partnerku menyerang? Bertahan akan memangkas damage menjadi setengah.”'));
       selectPartner();
       root.append(button(encounter?'Dekati '+dex[info.opponents[encounter]].name:'Mulai duel',()=>request({op:'start',encounter,partner})));
@@ -115,7 +115,7 @@ export function tower(root,{api,save,refresh,dex,profile,model,weather,onClose,o
   function battle(message=''){
     const {state:s,id,max,score,attempts}=info.duel;
     const trainer=s.encounter===0,ongoing=s.outcome==='ongoing';
-    const title=trainer?'Mira · Pelataran Menara':'Pertemuan liar';
+    const title=trainer?'Mira · Pelataran Babel Tower':'Pertemuan liar';
     page(ongoing?title:label[s.outcome]);
     onBattle(ongoing);
     const stage=el('div',null,'practice-arena');

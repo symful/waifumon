@@ -1,7 +1,7 @@
 import {calendarPanel,climate} from './almanac.js';
 import {outside,weatherFrame,nearestBank,trail} from './seasons.js';
-import {tower} from './tower.js?v=jtk45';
-import {createTrials} from './trials.js';
+import {tower} from './tower.js?v=babel1';
+import {createTrials} from './trials.js?v=babel1';
 import {weatherSound} from './game-audio.js';
 import {passageWorksite,nearbyPassage,paintPassageMotion,emptyPassages} from './passage-terrain.js';
 import {createPassagePanel} from './passage-panel.js';
@@ -463,7 +463,7 @@ function openTrials(){
   trials.enter();
 }
 function fieldPanel(){
-  if(!counterMenu)panel.append(button('Menara JTK',openTrials));
+  if(!counterMenu)panel.append(button('Babel Tower',openTrials));
   if(scene.area.passage?.bridge||passageProgress.mask){
     const owned=['A','B','C','D'].filter((_,i)=>passageProgress.mask&(1<<i));
     panel.append(node('p','Pelat vektor · '+(owned.join(', ')||'Belum ada')));
@@ -662,7 +662,7 @@ function render(){
     else if(tab==='controls')bindings.panel(panel);
     else if(tab==='calendar'){
       calendarPanel(panel,almanac,sky,refreshWeather);
-      const journal=node('details');journal.append(node('summary','Riwayat Pelataran Menara'));
+      const journal=node('details');journal.append(node('summary','Riwayat Pelataran Babel Tower'));
       training.journal(journal);panel.append(journal);
     }
     else if(tab==='map')mapPanel();

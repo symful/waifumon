@@ -2,7 +2,7 @@ import {towerTheme} from './soundscape.js?v=jtk45';
 import {cue} from './game-audio.js';
 import {loadTemple,paintTemple} from './menara-art.js';
 
-const names=['Pelataran Menara JTK','B1 · Brankas matriks','B2 · Panel SPL','B3 · Lift vektor','B4 · Arsip rank dan nulitas',
+const names=['Pelataran Babel Tower','B1 · Brankas matriks','B2 · Panel SPL','B3 · Lift vektor','B4 · Arsip rank dan nulitas',
   'Lantai 1 · Altar Ortonormal','Lantai 2 · Ruang Cermin','Puncak · Guardian Eigen'];
 const result=['','Brankas terbuka. Determinan dan invers cocok.','Ketiga SPL terkalibrasi. Vektor homogen diterima.',
   'Lift bergerak mengikuti arah hasil perkalian silang.','Rank dan nulitas terverifikasi. Tangga menara terbuka.',

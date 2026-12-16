@@ -99,7 +99,7 @@ fn apply(db: &Connection, uid: i64, a: Action) -> Result<(), ApiError> {
                 )
                 .map_err(internal_error)?;
             if area != 11 || (px + 4.0 - (x * 8) as f64).hypot(py + 9.0 - (y * 8) as f64) > 25.0 {
-                return Err(bad("Dekati lawan di Pelataran Menara."));
+                return Err(bad("Dekati lawan di Pelataran Babel Tower."));
             }
             let slot = PARTNERS
                 .iter()

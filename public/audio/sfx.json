@@ -249,7 +249,7 @@
   },
   {
     "id": "mt-door",
-    "name": "Gerbang JTK",
+    "name": "Gerbang Babel Tower",
     "context": "Masuk atau berpindah ruang",
     "duration": 0.62,
     "src": "/audio/sfx/mt-door.wav"
@@ -326,7 +326,7 @@
   },
   {
     "id": "mt-win",
-    "name": "Puncak JTK",
+    "name": "Puncak Babel Tower",
     "context": "Kemenangan atas Metagross",
     "duration": 1.18,
     "src": "/audio/sfx/mt-win.wav"
