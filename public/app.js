@@ -17,7 +17,9 @@ import {accountEndpoint,lockAccount,setRegistration} from './entry.js';
 import {fieldKeyboard} from './field-input.js';
 import {syncClock,clockReading,clockOrigin,clockMinutes} from './world-clock.js?v=cast1';
 import {worldCast,sampleSpan} from './journeys.js?v=dermaga2';
-import {createControls} from './keybinds.js';
+import {createControls,fieldTabs} from './keybinds.js?v=hud1';
+import {createMinimap} from './minimap.js';
+import {bagPanel} from './bag.js';
 import {loadSleepingAtlas,furnishedPixels} from './sleepers.js?v=journey1';
 import {drawNightLights} from './town-art.js';
 import {battleBackdrop} from './arenas.js?v=layartimur1';
@@ -26,7 +28,7 @@ import {speciesPicker,fieldGuide} from './field-guide.js';
 import {switchScene} from './transitions.js';
 import {cue,playTheme,levels,setLevels,countStride,resetStride,footsteps,indexMoves} from './game-audio.js';
 import {themeFor,surfaceFor,travelCue} from './soundscape.js?v=layartimur1';
-import {createDialogue} from './dialogue.js?v=dermaga2';
+import {createDialogue} from './dialogue.js?v=classic1';
 import {playerSpeaker,trainerSpeaker,trainerConversation,residentConversation,clerkConversation} from './dialogue-content.js?v=dermaga2';
 
 const $ = id => document.getElementById(id);
@@ -447,7 +449,9 @@ function audioPanel(){
 }
 function updateMuteButtons(){
   for(const control of document.querySelectorAll('[data-sound-toggle]')){
-    control.textContent=levels.muted?'♪̸':'♫';
+    const speaker=control.querySelector('use');
+    if(speaker)speaker.setAttribute('href','/field-icons.svg#'+(levels.muted?'silent':'audio'));
+    (control.querySelector('.arena-symbol')||control).textContent=levels.muted?'♪̸':'♫';
     const label=levels.muted?'Aktifkan audio':'Senyapkan audio';
     control.setAttribute('aria-label',label);control.title=label;control.setAttribute('aria-pressed',String(levels.muted));
   }
@@ -617,6 +621,16 @@ function render(){
   screen.classList.toggle('menu-open',visible);
   menu.hidden=!visible;
   $('start-menu').setAttribute('aria-expanded',String(visible));
+  if(!visible){
+    const face=state.profile.avatar?'/art/dialogue/trainer-'+state.profile.avatar+'.webp':heroPortrait;
+    if($('menu-face').getAttribute('src')!==face)$('menu-face').src=face;
+    for(const b of document.querySelectorAll('[data-shortcut]')){
+      const key=bindings.label(b.dataset.shortcut);
+      b.querySelector('kbd').textContent=key;
+      b.title=b.getAttribute('aria-label')+' · '+key;
+    }
+    $('interact').querySelector('kbd').textContent=bindings.label('interact');
+  }
   $('area-title').textContent=state.battle?(state.battle.kind==='pvp'?'Arena liga':'Arena Kaldera'):areaName(area);
   $('wallet').textContent=state.profile.coins+' koin';
   $('tabs').hidden=Boolean(state.battle||state.league||fieldOptions);$('save').hidden=Boolean(fieldOptions);panel.replaceChildren();
@@ -655,6 +669,7 @@ function render(){
       panel.append(list);
     }else if(state.league) bracket(state.league);
     else if(tab==='team')teamPanel();
+    else if(tab==='bag')bagPanel(panel,{profile:state.profile,stock,gifts,dex,plates:passageProgress.mask,openTeam:()=>toggleMenu(true,'team')});
     else if(tab==='dex')fieldGuide(panel,dex,state.profile);
     else if(tab==='trainers')refreshAlbum=trainerDex(panel,{world:world.data,profile:state.profile,catalog:gifts,journeys:cast.data,minutes:minute,now:()=>minute,selected:albumTrainer,onSelect:id=>{albumTrainer=id;}});
     else if(tab==='give'&&giftTarget!=null)giftShelf(panel,{catalog:gifts,profile:state.profile,trainer:giftTarget,names:world.data.trainers,choose:g=>send({op:'give_gift',trainer:giftTarget,item:g.id})});
@@ -712,7 +727,7 @@ function moveFrame(){
   readout('coords',Math.round(x)+', '+Math.round(y));
   const opponent=npc<0?'':world.data.trainers[scene.patrols[npc][0]][0];
   if(slot>=0)engine.draw_actor_alert(slot,!reducedMotion.matches);
-  readout('interact',(obstacle?obstacle.label:exit?'Ke '+areaName(exit.to):board?'Baca · '+board:service?'Gunakan konter':bed?'Tempat tidur':npc>=0?'Bicara · '+opponent:resident?'Bicara · '+resident.name:nearSign()?'Periksa tanda !':'Interaksi')+' · '+bindings.label('interact'));
+  readout('interaction-label',(obstacle?obstacle.label:exit?'Ke '+areaName(exit.to):board?'Baca · '+board:service?'Gunakan konter':bed?'Tempat tidur':npc>=0?'Bicara · '+opponent:resident?'Bicara · '+resident.name:nearSign()?'Periksa tanda !':'Interaksi'));
   readout('hud',obstacle?obstacle.label:exit?exit.label+' · '+areaName(exit.to):service?(scene.area.clerk?.name||'Meja bungkus')+' · '+areaName(area):npc>=0?opponent+' · '+scene.area.activities[npc]:resident?resident.name:nearSign()?'Ada Pokémon di sekitar sini':
     ['Tanah','Dinding','Es · momentum','Arus →','Jalan','Konter','Tangga naik','Tangga turun','Rumput tinggi','Jembatan','Air','Tebing','Padang','Kebun','Lantai hutan','Pelataran','Pasir','Batu gunung','Tanah merah','Batu gua'][tile]||'Jalur gua');
 }
@@ -730,6 +745,7 @@ const cameraObserver=new ResizeObserver(resizeCamera);
 cameraObserver.observe(screen);
 let frameImage;
 const drawTrail=trail();
+const minimap=createMinimap($('minimap').querySelector('canvas'),$('compass'));
 function drawExploration(time){
     const {width,height}=canvas;
     const ptr=engine.get_buffer_ptr();
@@ -737,6 +753,7 @@ function drawExploration(time){
       frameImage=new ImageData(new Uint8ClampedArray(memory.buffer,ptr,width*height*4),width,height);
     }
     ctx.putImageData(frameImage,0,0);
+    if(!inScene&&!dialogue.active&&!state.league&&!menuOpen)minimap.draw(scene,engine,world.data.areas,time);
     if(outside(scene.area))drawTrail(ctx,scene,sky,time,engine.camera_x(),engine.camera_y(),engine.get_pos_x()+8,engine.get_pos_y()+13);
     if(scene.area.passage)paintPassageMotion(ctx,scene,passageProgress,engine.camera_x(),engine.camera_y(),time,passageEffect,reducedMotion.matches,world.fallenTree);
     if(area===41)traffic(ctx,engine.camera_x(),engine.camera_y(),clockMinutes(),time);
@@ -821,14 +838,14 @@ $('weather').onclick=()=>toggleMenu(true,'calendar');
 $('save').onclick=async()=>{if(busy)return;busy=true;$('save').disabled=true;try{await save();cue('save');notice('Posisi dan statistik tersimpan di SQLite.');}catch(e){notice(e.message);}finally{busy=false;$('save').disabled=false;}};
 function toggleMenu(open,nextTab='field',sound){
   if(inScene||dialogue.active||training?.active()||trials?.active()||passagePanel.active||state.battle||state.league)return;
-  bindings.cancel();$('start-menu').title='Menu · '+bindings.label('menu');
+  bindings.cancel();
   if(giftTarget!=null&&(!open||nextTab!=='give')){releaseSpeakers();giftTarget=null;}
   if(!open)counterMenu=null;
   cue(sound===undefined?(open?(menuOpen?'select':'menu-open'):'menu-close'):sound);
   fieldOptions=null;keyboardSequence?.reset();
   menuOpen=open;tab=open?nextTab:'field';mask=0;render();
   if(open){
-    panel.scrollTop=0;
+    menu.scrollTop=panel.scrollTop=0;
     menu.querySelector('[data-tab="'+tab+'"]')?.focus({preventScroll:true});
   }
   else $('start-menu').focus({preventScroll:true});
@@ -912,7 +929,11 @@ function interact(){
   else if(!service&&npc<0&&nearSign())send({op:'encounter',kind:'wild',format:mode});
 }
 $('interact').onclick=interact;
-$('start-menu').onclick=()=>toggleMenu(!menuOpen);
+function shortcut(id){
+  if(id==='menu')toggleMenu(!menuOpen);
+  else if(fieldTabs.has(id))toggleMenu(!(menuOpen&&tab===id),id);
+}
+for(const item of document.querySelectorAll('[data-shortcut]'))item.onclick=()=>shortcut(item.dataset.shortcut);
 $('close-menu').onclick=()=>toggleMenu(false);
 $('fullscreen').onclick=async()=>{
   try{if(document.fullscreenElement)await document.exitFullscreen();else await screen.requestFullscreen();}
@@ -971,9 +992,9 @@ window.addEventListener('keydown',e=>{
   }
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   if(menu.hidden&&keyboardSequence?.handle(e)){e.preventDefault();return;}
-  if(action==='menu'||action==='map'){
+  if(!state.battle&&!state.league&&(action==='menu'||fieldTabs.has(action))){
     e.preventDefault();
-    if(!e.repeat)toggleMenu(action==='map'?!(menuOpen&&tab==='map'):!menuOpen,action==='map'?'map':'field');
+    if(!e.repeat)shortcut(action);
     return;
   }
   if(!menu.hidden){

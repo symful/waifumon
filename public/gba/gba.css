@@ -1,4 +1,4 @@
-﻿/* ============================================================================
+/* ============================================================================
    Kaldera GBA — interface kit
    ---------------------------------------------------------------------------
    Every window, button, bar and cursor in WaifuMon is drawn from the Game Boy
@@ -67,6 +67,8 @@
   --gba-dither:repeating-conic-gradient(from 0deg,rgba(0,0,0,.055) 0% 25%,transparent 0% 50%);
 }
 
+/* The field and its menus use the classic theme. Keep tokens available to the sprint panels. */
+@scope (body:has(#game.in-battle)) {
 /* --- texture and type --------------------------------------------------- */
 body,
 #game,
@@ -250,4 +252,5 @@ body{
 @media(prefers-reduced-motion:reduce){
   .gba-list>button::before,.gba-arrow{animation:none}
   .gba-bar>i{transition:none}
+}
 }

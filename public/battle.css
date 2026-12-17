@@ -284,6 +284,7 @@
 /* The roster is a grid of cards. Without this the cards fall into normal block
    flow: one full-width card per line, so the roster height grows without bound
    (18 cards × ~75px ≈ 1.300px at 1366px wide) and pushes the battle window. */
+@scope (body:has(#game.in-battle)) {
 #game .dex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--gba-px) * 47),1fr));grid-auto-rows:max-content;gap:calc(var(--gba-px) * 3);margin:calc(var(--gba-px) * 4) 0}
 /* Card inside the cell: sprite over the number and the name, like the GBA
    Pokédex list. Without it the cards inherit the command belt's flex row, so
@@ -309,6 +310,7 @@
 #game .dex-pages span{font-size:calc(var(--gba-px) * 8)}
 #game .dex-grid .unknown img{filter:brightness(0);opacity:.78}
 #game .dex-detail{display:grid;gap:calc(var(--gba-px) * 2);font-size:calc(var(--gba-px) * 8);line-height:1.35}
+}
 
 /* Layar mulai pertarungan: tirai iris khas GBA. */
 #game.encounter-start:after{

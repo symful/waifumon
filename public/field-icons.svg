@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Siluet khusus Kaldera. Garis dalam mengikuti warna latar ikon. -->
+  <symbol id="trainers" viewBox="0 0 48 48">
+    <path fill="currentColor" d="M4 42c1-9 6-12 13-14C9 27 8 22 8 22c4-2 1-8 5-13C18 2 31 1 35 12l-5 1c-5 1-7-4-7-4 1 7-4 10-9 10 0 7 5 11 10 11 6 0 9-5 9-10l3 3 4 2-9 4c8 2 11 7 12 13H29l-5-7-5 7Z"/>
+    <path fill="currentColor" d="M16 20q6-1 8-6 2 3 7 3 1 10-7 10-6 0-8-7Z"/>
+    <path fill="#ffdb83" d="m38 3 2.5 6.5L47 12l-6.5 2.5L38 21l-2.5-6.5L29 12l6.5-2.5Z"/>
+  </symbol>
+  <symbol id="bag" viewBox="0 0 48 48">
+    <path stroke="currentColor" stroke-width="3.5" fill="none" d="M17 11V8q0-4 7-4t7 4v3"/>
+    <path fill="currentColor" d="M8 20q0-10 9-10h14q9 0 9 10v2l-11 3-5-5-5 5-11-3Zm0 5 10 3 6 6 6-6 10-3v13q0 5-6 5H14q-6 0-6-5ZM5 26v14q-4 0-4-4v-6q0-4 4-4Zm38 0v14q4 0 4-4v-6q0-4-4-4Z"/>
+    <path fill="#ffda7b" d="m24 24 3.5 3.5L24 31l-3.5-3.5Z"/>
+  </symbol>
+  <symbol id="team" viewBox="0 0 48 48">
+    <g fill="currentColor" transform="rotate(-22 24 24)">
+      <path d="M4 22a20 20 0 0 1 40 0H34a10.2 10.2 0 0 0-20 0Zm0 4h10a10.2 10.2 0 0 0 20 0h10a20 20 0 0 1-40 0Z"/>
+      <circle cx="24" cy="24" r="6.4" fill="#ffdb83"/>
+    </g>
+  </symbol>
+  <symbol id="dex" viewBox="0 0 48 48">
+    <path fill="currentColor" fill-rule="evenodd" d="M5 12 14 5h27v31H14q-6 0-5 4h31v4H8q-4-1-4-6V13Zm9-2v22h2V10Zm14 1-3 7-6 2 6 3 3 7 3-7 7-3-7-2Z"/>
+    <path fill="#ffda7b" d="m28 15 3 5-3 5-3-5Z"/>
+  </symbol>
+  <symbol id="audio" viewBox="0 0 48 48">
+    <path fill="currentColor" d="M4 18h8L24 8v32L12 30H4Z"/>
+    <path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M31 16q8 8 0 16m5-23q15 15 0 30"/>
+  </symbol>
+  <symbol id="silent" viewBox="0 0 48 48">
+    <path fill="currentColor" d="M4 18h8L24 8v32L12 30H4Z"/>
+    <path fill="none" stroke="#ffdb83" stroke-width="4" stroke-linecap="round" d="m30 18 12 12m0-12L30 30"/>
+  </symbol>
+  <symbol id="fullscreen" viewBox="0 0 48 48">
+    <path stroke="currentColor" stroke-width="4" fill="none" d="M7 19V7h12m10 0h12v12m0 10v12H29m-10 0H7V29"/>
+  </symbol>
+  <symbol id="compass" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="19" stroke="currentColor" fill="#20444c" stroke-width="2.5"/>
+    <path fill="#ffdb83" d="m35 10-5 20-12-11Z"/>
+    <path fill="currentColor" d="m13 38 5-19 12 11Z"/>
+    <circle cx="24" cy="24" r="3" fill="#23434b"/>
+  </symbol>
+  <symbol id="menu" viewBox="0 0 48 48">
+    <path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" d="M8 12h32M8 24h32M8 36h22"/>
+  </symbol>
+  <symbol id="medicine" viewBox="0 0 48 48">
+    <path fill="currentColor" fill-rule="evenodd" d="M13 4h22v7H13Zm4 10h14v4a14 14 0 1 1-14 0Zm4 8v6h-6v5h6v6h6v-6h6v-5h-6v-6Z"/>
+  </symbol>
+  <symbol id="held" viewBox="0 0 48 48">
+    <path fill="currentColor" d="M11 6h9l-6 12H2Zm14 0 8 12H17Zm4 0h8l9 12h-9ZM2 21h12l7 19Zm16 0h14l-8 22Zm17 0h11L28 40Z"/>
+  </symbol>
+</svg>

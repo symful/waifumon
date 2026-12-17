@@ -1,5 +1,4 @@
 import {continueConversation} from './dialogue-stories.js?v=emotes1';
-import {printText} from './gba/gba.js';
 const portraitRevision=new URL(import.meta.url).search;
 function portraitUrl(actor,mood){
   if(actor.customPortrait&&!mood)return actor.customPortrait;
@@ -15,7 +14,6 @@ export function createDialogue(element,{onLine,onClose}) {
   const next=element.querySelector('.dialogue-next');
   let scene, line=0, choices=[];
   let firstPartner,partner;
-  let printCancel=null, printing=false;
   const visits=new Map();
   const loaded=new Map();
 
@@ -84,11 +82,6 @@ export function createDialogue(element,{onLine,onClose}) {
       }
     }
     text.textContent=words;
-    // GBA dialogue prints a glyph every other frame, and the first A press
-    // completes the line instead of skipping it.
-    printCancel?.();
-    printing=true;
-    printCancel=printText(text,words,{done(){printing=false;}});
     actions.replaceChildren();
     const last=line===scene.lines.length-1;
     if(last)for(const choice of choices){
@@ -111,7 +104,6 @@ export function createDialogue(element,{onLine,onClose}) {
   }
   function advance(){
     if(!element.open)return;
-    if(printing){printCancel?.();printing=false;return;}
     if(line+1===scene.lines.length)close();
     else {line++;present();}
   }

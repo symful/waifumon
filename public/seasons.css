@@ -1,13 +1,3 @@
-#game #weather {
-  display:flex; align-items:center; gap:6px;
-  padding:4px 8px; min-height:40px; max-width:158px;
-  background:#173e35ed; color:#fffbe6; border:2px solid #f2c464;
-  line-height:1; white-space:normal;
-}
-#weather canvas {flex:none;width:30px;height:25px;image-rendering:pixelated}
-#game #weather span {font:16px/1 'Kaldera GBA',monospace}
-#game #weather:is(:hover,:focus-visible){background:#295f57}
-#game .tabs button[aria-pressed=true]{background:#f2c464;color:#383838}
 #menu:has(.calendar-layout){width:min(800px,calc(100% - 2 * var(--edge)))}
 .calendar-layout {display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start}
 .month-bar,.festival-edit,.forecast-row,#tower header,.practice-actions {
@@ -18,7 +8,6 @@
 #game .month-days button{min-width:0;min-height:34px;padding:4px 0;height:34px;font:16px/1 'Kaldera GBA',monospace}
 #game .calendar-layout button:not(.month-days button){min-height:38px;padding:6px 12px}
 #game .calendar-layout h2{margin:4px 0}
-#game:is(.in-league,.in-battle) #weather{display:none}
 #game .month-days .festival-day{box-shadow:inset 0 -5px #c95d38}
 #game .month-days button[aria-current]{border-color:#22604c;border-width:3px}
 #game .month-days button[aria-pressed=true],#game #tower button[aria-pressed=true]{background:#225c4d;color:#fffbe6}
@@ -77,14 +66,9 @@
   .forecast{border-left:0;border-top:2px solid #a19471;padding:8px 0 0}
   #game .system-buttons{position:relative;gap:3px;justify-content:flex-end}
   #game .system-buttons button:not(#weather){min-height:38px;width:36px;min-width:36px;padding:3px}
-  #game #weather{position:absolute;top:100%;right:0;min-height:28px;max-width:168px}
-  #game .location{min-width:0;max-width:calc(100% - 180px)}
   #game #menu:has(.calendar-layout) :is(.tabs button,#save,#close-menu){min-height:36px;padding:6px 8px}
-  #game #weather canvas{width:24px;height:20px}
 }
 @media(max-width:510px){
-  #game #area-title{font-size:16px}
-  #game .location{padding:6px}
   .prediction{grid-template-columns:1fr;gap:6px}
   #tower{padding:6px;border-width:10px}
   #game #tower button{padding:5px 6px}

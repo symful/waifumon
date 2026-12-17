@@ -1,7 +1,10 @@
+// Pertahankan pilihan lama jika huruf bawaan pintasan baru sudah dipakai.
+const added={trainers:['Karakter','KeyC'],bag:['Tas','KeyB'],team:['Tim','KeyT'],dex:['Pokédex','KeyK']};
+export const fieldTabs=new Set(['map',...Object.keys(added)]);
 export const controls={
   up:['Atas','KeyW','ArrowUp'],down:['Bawah','KeyS','ArrowDown'],left:['Kiri','KeyA','ArrowLeft'],right:['Kanan','KeyD','ArrowRight'],
   interact:['Interaksi','KeyE'],menu:['Menu','KeyF'],map:['Peta','KeyM'],run:['Jalan / lari','ShiftLeft','ShiftRight'],
-  confirm:['Pilih / lanjut','KeyZ','Enter'],back:['Kembali','KeyX','Escape']
+  confirm:['Pilih / lanjut','KeyZ','Enter'],back:['Kembali','KeyX','Escape'],...added
 };
 const storageKey='kaldera.controls.v1';
 const allowed=code=>/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Shift(Left|Right)|Space|Enter|Escape|Numpad[0-9]|Bracket(Left|Right)|Comma|Period|Slash|Minus|Equal|Semicolon|Quote|Backslash|Backquote)$/.test(code);
@@ -12,9 +15,17 @@ export function createControls(storage){
   try{
     const saved=JSON.parse(storage.getItem(storageKey)),seen=new Set();
     const own=id=>typeof saved==='object'&&saved!==null&&Object.hasOwn(saved,id);
-    if(saved&&Object.keys(keys).every(id=>own(id)&&Array.isArray(saved[id])&&saved[id].length===2&&saved[id][0]&&saved[id].every(k=>{
+    const known=Object.keys(keys).filter(id=>own(id)||!Object.hasOwn(added,id));
+    if(saved&&known.every(id=>own(id)&&Array.isArray(saved[id])&&saved[id].length===2&&saved[id][0]&&saved[id].every(k=>{
       if(k===null)return true;if(typeof k!=='string'||!allowed(k)||seen.has(k))return false;seen.add(k);return true;
-    })))keys=Object.fromEntries(Object.keys(keys).map(id=>[id,[saved[id][0],saved[id][1]]]));
+    }))){
+      for(const id of known)keys[id]=[...saved[id]];
+      for(const id of Object.keys(added)){
+        if(own(id))continue;
+        const fallback=[keys[id][0],...Array.from('1234567890',n=>'Digit'+n),...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ',n=>'Key'+n)].find(k=>!seen.has(k));
+        keys[id]=[fallback,null];seen.add(fallback);
+      }
+    }
   }catch{}
   const action=code=>Object.keys(keys).find(id=>keys[id].includes(code));
   const save=()=>{try{storage.setItem(storageKey,JSON.stringify(keys));}catch{}};

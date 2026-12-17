@@ -2,7 +2,7 @@
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.46 'Trebuchet MS',Arial,sans-serif} button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #cd7d34;outline-offset:2px}
 .mast{display:flex;justify-content:space-between;align-items:center;padding:16px max(5vw,calc((100vw - 1200px)/2));background:#193d37;color:#fff5db;border-bottom:4px solid #d89b57}.brand{display:flex;align-items:center;gap:11px;font:bold 22px Georgia,serif}.edition,.kicker,.cover-type p,.screen-status,.tag{font:700 11px/1.4 Consolas,monospace;letter-spacing:.13em}.edition{color:#ebd6ab}.ball-mark{display:inline-block;width:24px;height:24px;border:2px solid #f7d99b;border-radius:50%;position:relative;background:linear-gradient(150deg,#f1a576 0 45%,#21463e 46% 55%,#fff0c5 56%)}.ball-mark:after{content:"";position:absolute;left:7px;top:7px;background:#fff2c9;border:2px solid #21463e;border-radius:50%;width:4px;height:4px}
 main{max-width:1280px;margin:auto;padding:24px clamp(14px,4vw,40px) 40px}.cover{height:clamp(240px,33vw,390px);position:relative;overflow:hidden;border:2px solid #374e41;border-radius:12px;box-shadow:0 4px 0 #d2cbb0}.landscape{display:block;width:100%;height:100%;object-fit:cover;object-position:center 46%;image-rendering:pixelated}.cover:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#10392cea)}.cover-type{position:absolute;bottom:8%;left:4.5%;z-index:1;color:#fff4ce}.cover-type p{margin:0 0 5px;color:#ffe5ad;text-transform:uppercase}.cover h1{font:bold clamp(44px,6vw,82px)/1 Georgia,serif;letter-spacing:-.055em;margin:0;text-shadow:2px 3px #244d3a}
-.entry-row{display:grid;grid-template-columns:1.5fr 1fr;gap:5%;margin:30px 0}.entry-row h2,.console h2{font:700 clamp(22px,2.3vw,30px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:0 0 6px}.entry-row p,.console p{color:var(--muted);margin:5px 0 15px}.register{padding-top:5px}form label,.console label{font-weight:bold;font-size:13px;display:block}input,select{width:100%;padding:9px 10px;line-height:1.3;border:1px solid #a2ada0;border-radius:5px;color:var(--ink);background:var(--white)}form input{margin-top:4px}#login-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.primary,.console button,.touch button,.quiet{border:1px solid #98aa99;color:var(--ink);border-radius:6px;background:var(--white);padding:8px 12px;font-weight:700;font-size:14px}.primary,.console .primary{background:var(--jade);color:#fff7df;border-color:#164839;box-shadow:0 2px 0 #153f32}.primary:hover,.console .primary:hover{background:#174d40}.primary b{margin-left:14px}#login-form button{justify-self:start}.starter{padding:6px 0 0 7%;border-left:1px solid var(--line)}.partners{display:flex;gap:20px}.partners figure{margin:0;display:flex;align-items:center;gap:3px;font-weight:bold;font-size:14px}.partners img{width:62px;height:62px;image-rendering:pixelated}.partners small{display:block;color:var(--muted);font:12px Consolas,monospace}.starter p{font-size:14px;margin-top:8px}#login-error{color:var(--orange);font:700 16px/1.4 'Kaldera GBA',monospace}
+.entry-row{display:grid;grid-template-columns:1.5fr 1fr;gap:5%;margin:30px 0}.entry-row h2,.console h2{font:700 clamp(22px,2.3vw,30px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:0 0 6px}.entry-row p,.console p{color:var(--muted);margin:5px 0 15px}.register{padding-top:5px}form label,.console label{font-weight:bold;font-size:13px;display:block}input,select{width:100%;padding:9px 10px;line-height:1.3;border:1px solid #a2ada0;border-radius:5px;color:var(--ink);background:var(--white)}form input{margin-top:4px}#login-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.primary,.console button,.touch button,.quiet{border:1px solid #98aa99;color:var(--ink);border-radius:6px;background:var(--white);padding:8px 12px;font-weight:700;font-size:14px}.primary,.console .primary{background:var(--jade);color:#fff7df;border-color:#164839;box-shadow:0 2px 0 #153f32}.primary:hover,.console .primary:hover{background:#174d40}.primary b{margin-left:14px}#login-form button{justify-self:start}.starter{padding:6px 0 0 7%;border-left:1px solid var(--line)}.partners{display:flex;gap:20px}.partners figure{margin:0;display:flex;align-items:center;gap:3px;font-weight:bold;font-size:14px}.partners img{width:62px;height:62px;image-rendering:pixelated}.partners small{display:block;color:var(--muted);font:12px Consolas,monospace}.starter p{font-size:14px;margin-top:8px}#login-error,#notice{color:var(--orange);font-size:14px}
 #battlefield{height:100%;position:absolute;inset:0;background:#82ba88 url('/art/kaldera.png') center/cover;isolation:isolate}.fighter{position:absolute;width:32%;height:48%;display:flex;align-items:center;justify-content:end;flex-direction:column;transition:opacity .3s}.fighter img{width:90%;height:80%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(2px 4px 0 #34464044);animation:breathe 1.6s steps(3) infinite}.fighter.near img{scale:-1 1}.fighter.far{right:4%;top:4%}.fighter.near{left:5%;bottom:3%}.fighter.double{width:25%;height:41%}.fighter.far.slot1{right:25%;top:13%}.fighter.near.slot1{left:26%;bottom:12%}.fighter.out{opacity:.35}.health{background:#fff9deed;border:2px solid #355344;border-radius:5px;padding:2px 6px;color:#21463c;width:100%;font:bold clamp(9px,1.15vw,14px) Consolas,monospace;white-space:nowrap}.health progress{width:100%;height:6px;accent-color:#428969;display:block}.move-fx{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;image-rendering:pixelated}.fighter.lunge{animation:lunge .28s ease-in-out}.fighter.flash img{animation:flash .3s steps(2)}@keyframes lunge{50%{translate:8% -4%}}@keyframes flash{50%{filter:brightness(3)}}@keyframes breathe{50%{transform:translateY(-3%)}}
 #battlefield:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 59%,#fff4b6 0 1px,transparent 2px),radial-gradient(ellipse at 61% 48%,#fff5c4 0 1px,transparent 2px),radial-gradient(ellipse at 85% 72%,#ffddaa 0 2px,transparent 3px);animation:pollen 5s linear infinite}@keyframes pollen{0%{translate:-3% 1%;opacity:0}35%,70%{opacity:.8}100%{translate:4% -2%;opacity:0}}
 @media(prefers-reduced-motion:reduce){#battlefield:before{animation:none}}
@@ -20,42 +20,27 @@ body.playing {overflow:hidden;background:#24483b}
 #hud {display:block;font-size:clamp(10px,1.5vmin,14px)}
 .system-buttons {pointer-events:auto;display:flex;gap:6px}
 .console {position:absolute;z-index:4;top:calc(var(--edge) + 48px);right:var(--edge);width:min(430px,calc(100% - 2 * var(--edge)));max-height:calc(100% - var(--edge) * 2 - 50px);overflow:auto;overscroll-behavior:contain;background:#fff7dfee;border:3px solid #264e44;border-radius:8px;box-shadow:inset 0 0 0 2px #e0d6ad,0 4px 0 #152f3444;padding:clamp(10px,2.2vmin,22px);scrollbar-width:thin}
-#menu {display:flex;flex-direction:column;overflow:hidden;bottom:var(--edge);max-height:none}
-#menu > #menu-header,#menu > .tabs,#menu > #save {flex:0 0 auto}
-#menu > .tabs {border-bottom:1px solid #bfbb9c;padding-bottom:6px}
-#menu > #panel {flex:1 1 auto;min-height:0;overflow:auto;margin-top:6px}
 .console h2,.console h3 {font:bold clamp(16px,2.4vmin,23px)/1.2 Consolas,monospace;letter-spacing:0;margin:6px 0}
 .console p {margin:5px 0 12px;font-size:clamp(12px,1.85vmin,16px);line-height:1.35}
 #menu-header,.tabs,.actions,.row,.touch,#field-foot {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 #menu-header {border-bottom:1px solid #bfbb9c;padding-bottom:7px;margin-bottom:8px}
-#menu-header strong {margin-right:auto}#wallet {font-size:calc(var(--gba-px) * 8)}
+#menu-header strong {margin-right:auto}#wallet {font-size:13px}
 .tabs,.actions,.row {margin:8px 0}
 #game .primary {background:#23634f;color:#fff5d2}
 #save {margin-top:10px}
 #field-foot {position:absolute;inset:auto var(--edge) var(--edge);justify-content:space-between;pointer-events:none}
-#coords {font-size:calc(var(--gba-px) * 8);background:#153930bb;color:#fff4d2;padding:3px 6px}
+#coords {font-size:12px;background:#153930bb;color:#fff4d2;padding:3px 6px}
 #interact {pointer-events:auto}
 .touch {display:none;position:absolute;bottom:var(--edge);left:var(--edge)}
 .touch button {touch-action:none}
 #game.menu-open #field-foot,#game.menu-open .touch {display:none}
 .console select,.console input {display:block;margin:4px 0 8px}
 .picker,.battle-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-#game .picker button {display:flex;align-items:center;padding:4px;text-align:left;font-size:calc(var(--gba-px) * 8)}.picker img{width:44px;image-rendering:pixelated}
-#game .notes {font-size:calc(var(--gba-px) * 8);border-top:1px solid #c9bf9c;padding-top:7px;margin-top:12px}
-#game #notice{
-  position:absolute;z-index:6;top:var(--gba-edge);left:50%;transform:translateX(-50%);
-  max-width:min(70%,480px);margin:0;pointer-events:none;
-  font-family:'Kaldera GBA',monospace;
-  font-size:calc(var(--gba-px) * 8);
-  line-height:1.35;
-  color:var(--gba-paper);
-  background:rgba(20,54,48,.94);
-  border:calc(var(--gba-px)) solid var(--gba-gold);
-  border-radius:0;
-  padding:calc(var(--gba-px) * 3) calc(var(--gba-px) * 7);
-}#notice:empty{display:none}
+#game .picker button {display:flex;align-items:center;padding:4px;text-align:left;font-size:12px}.picker img{width:44px;image-rendering:pixelated}
+#game .notes {font-size:12px;border-top:1px solid #c9bf9c;padding-top:7px;margin-top:12px}
+#game #notice {position:absolute;z-index:6;top:var(--edge);left:50%;transform:translateX(-50%);max-width:min(70%,480px);color:#fff1ca;background:#24493cf2;margin:0;padding:6px 10px;border-radius:4px;font-size:13px;pointer-events:none}#notice:empty{display:none}
 #game.in-battle .console {inset:auto var(--edge) var(--edge);width:auto;max-height:42%;padding:clamp(7px,1.7vmin,18px);background:#fff6de}
-#game.in-battle .system-buttons #start-menu,#game.in-battle #menu-header,#game.in-battle #save,#game.in-league #menu-header,#game.in-league #save,#game.in-league #start-menu {display:none}
+#game.in-battle #menu-header,#game.in-battle #save,#game.in-league #menu-header,#game.in-league #save {display:none}
 #game.in-battle #panel {display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,1fr);align-items:center;gap:clamp(12px,3vw,48px)}
 .battle-copy {min-width:0}.battle-copy h2{margin:0 0 3px}.battle-copy p {margin:3px 0}.battle-copy small {color:#84633b}
 .battle-copy details {font-size:calc(var(--gba-px) * 8);max-height:12vh;overflow:auto}.battle-copy summary {cursor:pointer}
@@ -95,9 +80,9 @@ body.playing {overflow:hidden;background:#24483b}
 #game[data-outside="true"][data-phase="night"]::before{content:'';position:absolute;inset:0;pointer-events:none;background:#414d9033;z-index:1}
 #game.in-battle::before{display:none}
 @media(max-width:480px){.location{min-width:0;max-width:48%}.system-buttons{gap:3px}#world-clock{min-width:48px;padding:3px 4px}}
-#game .wardrobe button{display:flex;align-items:center;text-align:left;padding:3px;line-height:1.15;font-size:calc(var(--gba-px) * 8)}
+#game .wardrobe button{display:flex;align-items:center;text-align:left;padding:3px;line-height:1.15;font-size:12px}
 #game .wardrobe button:disabled{opacity:.78}
-.wardrobe small{display:block;font-weight:normal;font-size:calc(var(--gba-px) * 8);margin-top:4px}
+.wardrobe small{display:block;font-weight:normal;font-size:10px;margin-top:4px}
 .trainer-portrait,.battle-trainer i{background-image:url('/art/trainers.png');background-repeat:no-repeat;image-rendering:pixelated}
 .trainer-portrait{width:66px;height:64px;flex:none;background-size:800px 4096px}
 .battle-trainer{position:absolute;width:clamp(65px,14vmin,135px);aspect-ratio:40/32;pointer-events:none;z-index:2}
@@ -116,11 +101,41 @@ body.playing {overflow:hidden;background:#24483b}
 
 .binding-grid{display:grid;grid-template-columns:minmax(6rem,1.25fr) repeat(2,minmax(4rem,1fr));gap:.4rem;align-items:center;margin:1rem 0}.binding-grid button{min-height:2.35rem;padding:.35rem;overflow-wrap:anywhere}
 
-/* ==========================================================================
-   GBA pass — appended for the GBA interface.
-   The rules above built a web dashboard. These rules put the GBA back:
-   nine-slice window frames, bitmap type, dithered translucency, hard edges.
-   ========================================================================== */
+/* Tim dan Pokédex di luar pertarungan */
+@scope (body:has(#game:not(.in-battle))) {
+.dex-tools,.dex-pages{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dex-tools input{min-width:0;flex:1}
+.dex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:5px;margin:8px 0}
+#game .dex-grid button{position:relative;display:grid;justify-items:center;align-content:start;text-align:center;min-width:0;padding:4px 3px;background:#f3ecd5;border:1px solid #9aab91;border-radius:3px;box-shadow:none;color:#254239}
+#game .dex-grid button.selected{background:#d7ead4;border:2px solid #267058;padding:3px 2px}
+.dex-grid strong{font:700 12px/1.2 Consolas,monospace;overflow-wrap:anywhere}
+.dex-grid small{font:11px Consolas,monospace;color:#516950}
+.dex-grid i{position:absolute;left:3px;top:2px;background:#285d50;color:white;min-width:1.3em;font-style:normal}
+.dex-grid img{height:46px;width:100%;object-fit:contain;image-rendering:pixelated}
+.dex-grid .unknown img{filter:brightness(0);opacity:.78}
+.dex-pages{justify-content:space-between}.dex-pages span{font-size:12px}
+.field-options form{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.field-options label{flex:1}.field-options select{max-width:100%}
+}
+
+/* Tema arena dan panel perintah */
+@scope (body:has(#game.in-battle)) {
+#menu {display:flex;flex-direction:column;overflow:hidden;bottom:var(--edge);max-height:none}
+#menu > #menu-header,#menu > .tabs,#menu > #save {flex:0 0 auto}
+#menu > .tabs {border-bottom:1px solid #bfbb9c;padding-bottom:6px}
+#menu > #panel {flex:1 1 auto;min-height:0;overflow:auto;margin-top:6px}
+#game #notice{
+  position:absolute;z-index:6;top:var(--gba-edge);left:50%;transform:translateX(-50%);
+  max-width:min(70%,480px);margin:0;pointer-events:none;
+  font-family:'Kaldera GBA',monospace;
+  font-size:calc(var(--gba-px) * 8);
+  line-height:1.35;
+  color:var(--gba-paper);
+  background:rgba(20,54,48,.94);
+  border:calc(var(--gba-px)) solid var(--gba-gold);
+  border-radius:0;
+  padding:calc(var(--gba-px) * 3) calc(var(--gba-px) * 7);
+}
 #game{
   color:var(--gba-ink);
   font-family:'Kaldera GBA',monospace;
@@ -128,6 +143,7 @@ body.playing {overflow:hidden;background:#24483b}
 }
 #game button{
   font-family:'Kaldera GBA',monospace;
+  line-height:1.2;
   font-size:calc(var(--gba-px) * 8);
   border:calc(var(--gba-px)) solid var(--gba-outline);
   border-radius:0;
@@ -139,22 +155,6 @@ body.playing {overflow:hidden;background:#24483b}
 }
 #game button:hover,#game button:focus-visible{background:var(--gba-gold);color:var(--gba-ink);outline:calc(var(--gba-px)) solid var(--gba-outline)}
 #game button[aria-pressed="true"],#game button.selected{background:var(--gba-teal);color:var(--gba-paper)}
-
-/* HUD: name plate + clock, both hard-edged GBA surfaces. */
-.location{
-  background:rgba(20,54,48,.9);
-  color:var(--gba-paper);
-  border-left:calc(var(--gba-px) * 3) solid var(--gba-gold);
-  box-shadow:inset 0 0 0 calc(var(--gba-px)) rgba(255,255,255,.25);
-  padding:calc(var(--gba-px) * 4) calc(var(--gba-px) * 8);
-}
-#area-title{font-family:'Kaldera GBA',monospace;font-size:calc(var(--gba-px) * 16);text-shadow:calc(var(--gba-px)) calc(var(--gba-px)) 0 rgba(0,0,0,.35)}
-#hud{font-family:'Kaldera GBA',monospace;font-size:calc(var(--gba-px) * 8);color:#ffe9b3}
-#world-clock{background:rgba(20,54,48,.9);border-bottom:calc(var(--gba-px) * 2) solid var(--gba-gold);border-radius:0;box-shadow:none}
-#world-clock time{font-family:'Kaldera GBA',monospace;font-size:calc(var(--gba-px) * 16)}
-#clock-phase{font-family:'Kaldera GBA',monospace;font-size:calc(var(--gba-px) * 8);color:#ffd98b}
-#field-foot #coords{font-family:'Kaldera GBA',monospace;background:rgba(16,40,36,.82);font-size:calc(var(--gba-px) * 8);padding:calc(var(--gba-px) * 2) calc(var(--gba-px) * 3)}
-#coords:empty{display:none}
 
 /* Menu: one GBA window (frame 04) with a translucent body. */
 .console{
@@ -189,31 +189,8 @@ body.playing {overflow:hidden;background:#24483b}
   color:var(--gba-ink);
 }
 .console strong{font-family:'Kaldera GBA',monospace}
-#menu-header{border-bottom:calc(var(--gba-px)) solid rgba(56,56,56,.35);padding-bottom:calc(var(--gba-px) * 2)}
-#menu-header strong{font-size:calc(var(--gba-px) * 16);color:var(--gba-teal-deep)}
-#wallet{font-family:'Kaldera GBA',monospace;font-size:calc(var(--gba-px) * 8);color:var(--gba-rust)}
-#close-menu{border:0;background:transparent;box-shadow:none;font-size:calc(var(--gba-px) * 16);padding:calc(var(--gba-px)) calc(var(--gba-px) * 4)}
-
-/* Tabs behave like a GBA list: no pills, ▶ on the active entry. */
-.tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:calc(var(--gba-px)) solid rgba(56,56,56,.25);margin:calc(var(--gba-px) * 3) 0}
-#game .tabs button{
-  background:transparent;border:0;box-shadow:none;
-  font-family:'Kaldera GBA',monospace;
-  font-size:calc(var(--gba-px) * 8);
-  padding:calc(var(--gba-px) * 3) calc(var(--gba-px) * 6);
-  color:var(--gba-ink-soft);
-  position:relative;
-}
-#game .tabs button[aria-selected="true"],#game .tabs button.selected,#game .tabs button:focus-visible{
-  background:rgba(242,196,100,.4);color:var(--gba-ink);
-}
-#game .tabs button[aria-selected="true"]::after{
-  content:"";position:absolute;left:50%;bottom:calc(var(--gba-px) * -1);translate:-50% 0;
-  width:calc(var(--gba-px) * 8);height:calc(var(--gba-px) * 2);background:var(--gba-rust);
-}
-
 /* Inputs follow the GBA option screens: boxed, flat, no rounding. */
-.console input,.console select,#entry input{
+.console input,.console select{
   font-family:'Kaldera GBA',monospace;
   font-size:calc(var(--gba-px) * 8);
   border:calc(var(--gba-px)) solid var(--gba-outline);
@@ -222,33 +199,5 @@ body.playing {overflow:hidden;background:#24483b}
   color:var(--gba-ink);
   padding:calc(var(--gba-px) * 4);
 }
-.console input:focus-visible,.console select:focus-visible,#entry input:focus-visible{outline:calc(var(--gba-px) * 2) solid var(--gba-gold);outline-offset:0}
-
-/* Region map, pickers, gift racks: keep the layout, drop the softness. */
-#game .region-map button,.picker button,.gift-card,.trainer-sheet,.wardrobe button{
-  border-radius:0;
-  border:calc(var(--gba-px)) solid var(--gba-outline);
-  box-shadow:none;
-  background:var(--gba-paper);
-  font-family:'Kaldera GBA',monospace;
+.console input:focus-visible,.console select:focus-visible{outline:calc(var(--gba-px) * 2) solid var(--gba-gold);outline-offset:0}
 }
-#game .region-map button{font-size:calc(var(--gba-px) * 8);padding:calc(var(--gba-px) * 2)}
-#game .region-map button:is([aria-current],:hover,:focus-visible){background:var(--gba-teal);color:var(--gba-paper)}
-
-/* The 3D-ish glow of the old HUD is gone; night tint stays. */
-#game[data-outside="true"][data-phase="night"] #gba{filter:brightness(.66) saturate(.7) contrast(1.04)}
-#game[data-outside="true"][data-phase="evening"] #gba{filter:sepia(.3) saturate(1.1) brightness(.94) hue-rotate(-8deg)}
-
-/* Touch controls: chunky GBA D-pad buttons. */
-.touch button{border-radius:0;background:rgba(255,251,230,.86);border:calc(var(--gba-px)) solid var(--gba-outline);box-shadow:inset 0 0 0 calc(var(--gba-px)) #fff}
-
-/* Petunjuk kunci di kaki layar. */
-#field-foot .hint{
-  font-family:'Kaldera GBA',monospace;
-  font-size:calc(var(--gba-px) * 8);
-  color:var(--gba-ink);
-  background:rgba(255,251,230,.88);
-  border:calc(var(--gba-px)) solid var(--gba-outline);
-  padding:calc(var(--gba-px)) calc(var(--gba-px) * 4);
-}
-#field-foot{display:flex;align-items:center;gap:calc(var(--gba-px) * 4)}
