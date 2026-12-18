@@ -1,24 +1,43 @@
-import {motionView} from './motion-heading.js?v=pesisir1';
+// The atlas uses the same 8 px world cells as the other interiors.
+export function paintBabelRoom(c,scene,atlas,stairs){
+  const slot=scene.area.babel,w=atlas.width/3,h=atlas.height/3;
+  c.save();
+  c.imageSmoothingEnabled=true;
+  c.drawImage(atlas,w*(slot%3)+1,h*Math.floor(slot/3)+1,w-2,h-2,0,0,scene.width,scene.height);
+  const tile=stairs.width/3;
+  for(const {point:[col,row],sign,lift,label} of scene.exits){
+    if(!sign)continue;
+    const x=col*8+4,y=row*8+4,frame=lift?2:label==='Naik'?1:0;
+    c.fillStyle='#30162655';c.beginPath();c.ellipse(x,y+9,22,6,0,0,Math.PI*2);c.fill();
+    c.drawImage(stairs,frame*tile,0,tile,stairs.height,x-22,y-17,44,33);
+    const half=Math.max(13,sign.length*3+2);
+    c.fillStyle='#462a23';c.fillRect(x-half-1,y-30,half*2+2,14);
+    c.fillStyle='#e2ab54';c.fillRect(x-half,y-29,half*2,12);
+    c.fillStyle='#192c40';c.fillRect(x-half+1,y-28,half*2-2,10);
+    c.textAlign='center';c.fillStyle='#fff3c8';c.font='bold 9px monospace';
+    c.fillText(sign,x,y-20,half*2-3);
+  }
+  c.restore();
+}
 
-export async function loadTemple(){
-  return Promise.all(['menara/laboratorium','menara/menara','pokemon/metagross'].map(async path=>{
-    const image=new Image();
-    image.src='/art/'+path+'.png';
-    await image.decode();
-    return image;
-  }));
+// A small status lamp is attached to the stair, not to the viewport.
+export function paintLocks(c,scene,dx,dy,done){
+  for(const door of scene.exits){
+    if(!door.requires)continue;
+    const x=door.point[0]*8+4-dx,y=door.point[1]*8+4-dy;
+    for(const side of [-16,16]){
+      c.fillStyle='#3f251e';c.fillRect(x+side-3,y+6,7,7);
+      c.fillStyle=done(door.requires)?'#2efc9e':'#ff5035';c.fillRect(x+side-2,y+7,5,5);
+      c.fillStyle='#fffad0';c.fillRect(x+side-1,y+8,2,1);
+    }
+  }
 }
 
 const ink='#202342',gold='#ffc25c',light='#fff3c8',sea='#2af8cf',iris='#bfa3ff';
 const clamp=x=>Math.min(1,Math.max(0,x));
 
-export function paintTemple(c,art,hero,room,p,time,solved,elapsed,shots,beam){
-  const [lab,tower,boss]=art;
-  const tile=room?(room-1)%4:3, bg=room&&room<=4?lab:tower;
-  const w=bg.width/2,h=bg.height/2;
-  c.imageSmoothingEnabled=true;
-  c.drawImage(bg,w*(tile%2)+2,h*Math.floor(tile/2)+2,w-4,h-4,0,0,384,216);
-  c.imageSmoothingEnabled=false;
+// Keep the old effect coordinates local to each altar, anchored at its base.
+export function paintAltar(c,boss,room,p,time,solved,elapsed,shots,beam){
   function rect(x,y,w,h,col){
     c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));
   }
@@ -41,31 +60,15 @@ export function paintTemple(c,art,hero,room,p,time,solved,elapsed,shots,beam){
   function spark(x,y,col){
     rect(x-2,y,5,1,col);rect(x,y-2,1,5,col);rect(x,y,1,1,light);
   }
-  function post(x,y,open){
-    disc(x,y+2,12,'#17172f80',3);
-    rect(x-8,y-14,16,15,ink);rect(x-6,y-13,12,12,'#634540');
-    rect(x-9,y-15,18,3,gold);rect(x-9,y-1,18,2,gold);
-    jewel(x,y-8,5,open?sea:'#ff706c');
-    if(!open){
-      rect(x-4,y-25,8,7,ink);rect(x-2,y-23,4,3,gold);
-      rect(x-6,y-22,12,7,ink);rect(x-5,y-21,10,5,gold);rect(x-1,y-20,2,3,ink);
-    }
-  }
   function marker(x,y,col){
     y+=Math.sin(time*4)*1.6;
     for(let k=0;k<6;k++){rect(x-6+k,y+k,13-2*k,1,ink);if(k>0)rect(x-5+k,y+k,11-2*k,1,col);}
   }
   const glow=solved?sea:gold, t=solved?clamp(elapsed/1.2):0;
-  if(room){
-    post(17,132,true);post(367,132,solved);
-    if(solved)marker(367,100,sea);
-    if(room<=6){
-      disc(192,81,35,'#19182a80',6);
-      rect(164,73,56,9,ink);rect(165,73,54,3,gold);rect(163,80,58,2,gold);
-      for(let i=0;i<4;i++)rect(173+i*12,77,3,2,glow);
-    }
-  }else{
-    marker(48,145,gold);marker(192,52,sea);
+  if(room<=6){
+    disc(192,81,35,'#19182a80',6);
+    rect(164,73,56,9,ink);rect(165,73,54,3,gold);rect(163,80,58,2,gold);
+    for(let i=0;i<4;i++)rect(173+i*12,77,3,2,glow);
   }
   if(room===1){
     rect(169,33,46,40,ink);rect(171,35,42,36,gold);rect(173,37,38,32,ink);
@@ -89,7 +92,6 @@ export function paintTemple(c,art,hero,room,p,time,solved,elapsed,shots,beam){
     }
   }
   // Proyeksikan perpindahan lift (x, y, z) ke lantai dan ketinggian layar.
-  let liftX=0,liftY=0;
   if(room===3){
     for(const x of [169,215]){
       rect(x-2,29,5,45,ink);rect(x,30,1,44,iris);
@@ -100,9 +102,9 @@ export function paintTemple(c,art,hero,room,p,time,solved,elapsed,shots,beam){
     jewel(192,y-10,9,glow);
     if(p.lift&&t>0&&t<1){
       const [u,v,w]=p.lift;
-      const scale=21*Math.sin(t*Math.PI)/Math.hypot(u,v,w);
-      liftX=(u-v*.45)*scale;liftY=-(w+v*.5)*scale;
-      const x=p.x+liftX,y=p.y+liftY;
+      const scale=21*Math.sin(t*Math.PI)/(Math.hypot(u,v,w)||1);
+      const liftX=(u-v*.45)*scale,liftY=-(w+v*.5)*scale;
+      const x=192+liftX,y=68+liftY;
       disc(x,y,19,ink,6);disc(x,y,17,iris,4);arc(x,y,14,light,3);
     }
   }
@@ -166,10 +168,4 @@ export function paintTemple(c,art,hero,room,p,time,solved,elapsed,shots,beam){
     const x=192+Math.sin(i*11.7+time*.6)*52,y=92-step*64;
     if(i%4===0)spark(x,y,light);else rect(x,y,2,2,sea);
   }
-  const {row,mirror}=motionView(p.dx,p.dy);
-  const frame=p.walk?1+Math.floor(p.stride)%8+(p.run?8:0):0;
-  disc(p.x,p.y,9,'#17152f70',3);
-  c.save();c.translate(Math.round(p.x+liftX),Math.round(p.y+liftY));c.scale(mirror?-1:1,1);
-  c.drawImage(hero,frame*40,row*32,40,32,-20,-28,40,32);
-  c.restore();
 }

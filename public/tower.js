@@ -17,7 +17,7 @@ function art(mon,back=false){
   return img;
 }
 
-export function tower(root,{api,save,refresh,dex,profile,model,weather,onClose,onBattle,onTrials}){
+export function tower(root,{api,save,refresh,dex,profile,model,weather,onClose,onBattle}){
   let info,partner,waiting=false;
   const pictures=new Map();
   const active=()=>root.open;
@@ -95,7 +95,7 @@ export function tower(root,{api,save,refresh,dex,profile,model,weather,onClose,o
   function intro(encounter){
     if(info.duel)return battle();
     if(encounter<0){
-      page('Babel Tower');
+      page('Latihan Distrik Liga');
       root.append(el('p','Pelataran Babel Tower · Pilih partner, lalu temui Mira di lingkaran perunggu. Ada tiga partner liar di tepi pelataran.'),
         el('p','Kalikan matriks P dengan peluang saat ini. Kolom menunjukkan aksi asal, baris menunjukkan aksi berikutnya. Tebakan persentase Serang yang tepat mendapat 1 poin.'));
       const result=el('p');
@@ -103,7 +103,7 @@ export function tower(root,{api,save,refresh,dex,profile,model,weather,onClose,o
         const values=model.stationary_probabilities();
         result.textContent='Serang '+percent(values[0])+' · Bertahan '+percent(values[1])+' · Pπ = π, nilai eigen 1.';
       }),result);
-      root.append(button('Masuk Babel Tower',()=>{close();onTrials();}));
+      root.append(el('p','Pintu Babel Tower ada di utara papan ini, tepat di belakang Mira.'));
       selectPartner();journal(root);
     }else{
       page(encounter?'Pertemuan liar':'Mira · Pelataran Babel Tower');

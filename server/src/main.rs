@@ -656,6 +656,9 @@ async fn save_progress(
     let Some(area) = expedition::world().areas.get(id as usize) else {
         return Err(api_error(StatusCode::BAD_REQUEST, "Lokasi tidak dikenal."));
     };
+    if area.babel.is_some() {
+        trials::check_entrance(&conn, user_id, id as usize)?;
+    }
     if !(0.0..(area.size[0] * 8 - 16) as f32).contains(&req.pos_x)
         || !(0.0..(area.size[1] * 8 - 16) as f32).contains(&req.pos_y)
     {

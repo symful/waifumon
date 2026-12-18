@@ -10,12 +10,14 @@ Di Hutan Rimbun, periksa batang tumbang di depan mulut Gua Prisma. Potong dari u
 
 ### Babel Tower · Sprint 04 dan 05
 
-Setelah turun di dermaga, tekan **F → Jelajah → Babel Tower** atau gunakan papan Babel Tower di Distrik Liga. Dari pelataran, gunakan WASD, tombol panah, atau klik tujuan. Tekan **E** di dekat panel dan pintu. **Esc** menutup panel, kembali ke pelataran, lalu keluar. Tombol mengikuti pengaturan kontrol pemain.
+Dari Pusat Kota Kaldera, ambil jalan timur ke **Distrik Liga**. Lewati papan latihan dan lingkaran Mira ke utara. Cari menara beratap biru dengan jam emas di sebelah barat Balai Liga. Dekati pintu dan tekan **E**. Gunakan kontrol eksplorasi biasa di dalam menara. **E** mengaktifkan tangga, panel, atau lift. **Esc** menutup soal. Tombol mengikuti pengaturan kontrol pemain.
 
-- **Sprint 04.** Turuni tangga barat. Buka brankas dengan determinan dan invers, kalibrasi tiga SPL, gerakkan lift dengan perkalian silang, lalu periksa rank, nulitas, dan transpos. Setelah B4, pilih **Naik ke menara**.
-- **Sprint 05.** Pintu utara juga bisa dimasuki langsung oleh akun baru. Selaraskan kristal dengan basis ortonormal, arahkan laser ke reseptor, lalu coba serangan biasa pada Metagross. Pecahkan perisainya dengan dua pasangan eigen untuk memicu tiga pukulan.
+- **Sprint 04.** Gunakan tangga **LAB B1** di kiri lobi. Buka brankas dengan determinan dan invers, kalibrasi tiga SPL, gerakkan lift dengan perkalian silang, lalu periksa rank, nulitas, dan transpos. Setelah B4, gunakan lift ke lobi.
+- **Sprint 05.** Tangga **LT 1** di kanan lobi bisa diakses sejak awal. Selaraskan kristal dengan basis ortonormal, arahkan laser ke reseptor, lalu coba serangan biasa pada Metagross. Pecahkan perisainya dengan dua pasangan eigen untuk memicu tiga pukulan.
 
-Masukkan nilai matriks per baris dan gunakan titik desimal. Modul di `game_wasm/src/matrix_lab.rs` dan `game_wasm/src/tower.rs` dipakai bersama oleh WebAssembly dan server. Kedua jalur memakai satu akun WaifuMon. Periksa status **4/4 panel** dan **3/3 tingkat** di pelataran setelah login ulang. Progres ini terpisah dari duel Mira.
+Selesaikan panel tengah untuk membuka tangga atau lift di kanan. Lampu berubah dari merah ke hijau. Untuk kembali ke ruangan sebelumnya atau keluar dari lobi, berjalanlah ke pintu selatan.
+
+Masukkan nilai matriks per baris dan gunakan titik desimal. Modul di `game_wasm/src/matrix_lab.rs` dan `game_wasm/src/tower.rs` dipakai bersama oleh WebAssembly dan server. Kedua jalur memakai satu akun WaifuMon. Periksa status **4/4 panel** dan **3/3 tingkat** di lobi setelah login ulang. Progres ini terpisah dari duel Mira.
 
 ### Bermain di Windows
 

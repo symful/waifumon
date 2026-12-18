@@ -4,7 +4,9 @@ export function battleBackdrop(areaId,battleId,area){
   let group=area?.type;
   if(group==='lodge')return '/art/arenas/home-15-'+(1+Math.abs(battleId||0)%2)+'.webp';
   let variants=2;
-  if(group==='cave'&&areaId>=2&&areaId<=7){
+  if(group==='babel'){
+    group='babel-'+area.babel;
+  }else if(group==='cave'&&areaId>=2&&areaId<=7){
     group='prisma-'+(areaId-1);
     variants=4;
   }else if(group==='home'&&Number.isInteger(area.owner)&&area.owner>=0&&area.owner<16){

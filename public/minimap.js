@@ -8,6 +8,7 @@ const pinArt={
   shop:'M-6 -2 -4 -5H4L6 -2V0H-6ZM-5 1H-3V4H0V1H5V5H-5Z',
   giftshop:'M-6 -2H-1V0H-6ZM1 -2H6V0H1ZM-5 1H-1V5H-5ZM1 1H5V5H1ZM0 -3Q-7 -3 -4 -6Q-2 -7 0 -3Q2 -7 4 -6Q7 -3 0 -3',
   boutique:'M-6 -3 -3 -5Q0 0 3 -5L6 -3 5 0 3 -1V5H-3V-1L-5 0Z',
+  babel:'M0 -7 6 -1H4V5H1V2H-1V5H-4V-1H-6ZM-1 -2V0H1V-2Z',
   hall:'M-6 -4 -3 -1 0 -6 3 -1 6 -4 4 3H-4ZM-4 4H4V5H-4Z',
   cave:'M-6 4 -1 -5 1 -5 6 4H2L0 0 -2 4Z',
   stairs:'M-6 3H-3V0H0V-3H3V-6H6V5H-6Z',
@@ -19,7 +20,7 @@ export function minimapPins(scene,areas,x,y,scale,rotation){
     const dx=(point[0]*8+4-x)*scale,dy=(point[1]*8+4-y)*scale;
     const distance=Math.hypot(dx,dy);
     const route=edge||scene.area.parent===to||(scene.area.type==='cave'&&areas[to].type!=='cave');
-    const type=route?'route':scene.area.type==='cave'?'stairs':areas[to].type;
+    const type=route?'route':['cave','babel'].includes(scene.area.type)?'stairs':areas[to].type;
     if(distance>radius&&!route&&type!=='stairs')continue;
     const angle=Math.atan2(dy,dx)+rotation;
     // Beri ruang untuk huruf utara di sisi cincin.

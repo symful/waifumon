@@ -25,6 +25,7 @@ export function themeFor(kind,area,phase,battle){
 
 export function travelCue(from,to,teleport){
   if(teleport)return 'teleport';
+  if(from==='babel'||to==='babel')return 'mt-door';
   if(indoor.has(from)||indoor.has(to))return 'door';
   if(from==='cave'||to==='cave')return 'stairs';
   return null;

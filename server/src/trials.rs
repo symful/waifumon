@@ -50,6 +50,39 @@ fn load(db: &Connection, id: i64, accepted: Option<bool>) -> Result<Progress, Ap
     .map_err(internal_error)
 }
 
+pub(crate) fn check_entrance(
+    db: &Connection,
+    id: i64,
+    to: usize,
+) -> Result<(), ApiError> {
+    let from: usize = db
+        .query_row(
+            "SELECT CAST(map_id AS INTEGER) FROM player_saves WHERE user_id=?1",
+            [id],
+            |r| r.get(0),
+        )
+        .map_err(internal_error)?;
+    if from == to {
+        return Ok(());
+    }
+    let door = super::expedition::world()
+        .areas
+        .get(from)
+        .and_then(|area| area.exits.iter().find(|exit| exit.to == to))
+        .ok_or_else(|| api_error(StatusCode::BAD_REQUEST, "Masuk lewat pintu Babel Tower."))?;
+    if let Some(n) = door.requires {
+        let progress = load(db, id, None)?;
+        let mut flags = progress.lab.iter().chain(&progress.summit);
+        if n == 0 || flags.nth(n - 1) != Some(&true) {
+            return Err(api_error(
+                StatusCode::BAD_REQUEST,
+                "Pintu ini masih terkunci.",
+            ));
+        }
+    }
+    Ok(())
+}
+
 pub async fn progress(
     State(state): State<Arc<AppState>>,
     headers: HeaderMap,
@@ -207,6 +240,42 @@ fn persist(db: &mut Connection, id: i64, req: &Attempt, upper: bool) -> Result<P
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn babel_requires_a_connected_door_and_the_correct_progress() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch(include_str!("../../migrations/01_init.sql"))
+            .unwrap();
+        passages::migrate(&db).unwrap();
+        migrate(&db).unwrap();
+        db.execute_batch(
+            "INSERT INTO users(username,password_hash) VALUES ('a','x');
+             INSERT INTO player_saves (user_id,map_id) VALUES(1,0);",
+        )
+        .unwrap();
+        let set_area = |area: usize| {
+            db.execute("UPDATE player_saves SET map_id=?1 WHERE user_id=1", [area])
+                .unwrap();
+        };
+        let enter = |to| check_entrance(&db, 1, to);
+        assert!(enter(43).is_err());
+        set_area(11);
+        enter(43).unwrap();
+        assert!(enter(44).is_err());
+        set_area(43);
+        enter(44).unwrap();
+        enter(48).unwrap();
+        assert!(enter(47).is_err());
+        assert!(enter(50).is_err());
+        set_area(44);
+        enter(44).unwrap();
+        enter(43).unwrap();
+        assert!(enter(45).is_err());
+        db.execute("UPDATE player_saves SET vault_unlocked=1", [])
+            .unwrap();
+        enter(45).unwrap();
+        assert!(enter(46).is_err());
+    }
+
     #[test]
     fn restart_order_account_isolation_and_retries() {
         let mut db = Connection::open_in_memory().unwrap();

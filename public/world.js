@@ -1,7 +1,7 @@
 import {emptyPassages} from './passage-terrain.js';
-import {layout} from './terrain.js?v=pesisir1';
-import {paint,resources} from './landscape.js?v=dermaga2';
-export {layout,interaction,outward,playerAt} from './terrain.js?v=pesisir1';
+import {layout} from './terrain.js?v=babel2';
+import {paint,resources} from './landscape.js?v=babel2';
+export {layout,interaction,outward,playerAt} from './terrain.js?v=babel2';
 
 async function spriteBytes(url){
   const image=new Image();
@@ -20,12 +20,12 @@ async function loadMotionSprites(){
   pixels.set(regular);pixels.set(locals,regular.length);return pixels;
 }
 export async function loadWorld(withMotion=false){
-  const response=await fetch('/world.json?v=pesisir1');
+  const response=await fetch('/world.json?v=babel2');
   if(!response.ok)throw new Error('Atlas kepulauan gagal dimuat.');
   const data=await response.json(),cache=new Map();
   const [assets,motionSprites]=await Promise.all([resources(data),withMotion?loadMotionSprites():null]);
   let progress=emptyPassages,sky;
-  return {data,fallenTree:assets.fallenTree,setClimate(next){
+  return {data,guardian:assets.guardian,fallenTree:assets.fallenTree,setClimate(next){
     if(next.key===sky?.key)return;
     sky=next;
     for(const [id,s] of cache)if(s.area.grid)cache.delete(id);

@@ -13,7 +13,7 @@ export const errands=[
   ]},
   {name:"Danu, kurir", style:5, start:420, end:1140, legs:[
     {"area":1,"points":[[53,25,40],[66,22,15],[63,27],[62,44],[61,50]],"line":"Aku menunggu surat untuk liga di tikungan Kenanga. Setelah itu aku turun ke selatan."},
-    {"area":11,"points":[[52,2],[41,10],[39,11],[26,19],[22,30],[36,32,36],[48,27],[51,18]],"line":"Lewat jalan batu biru lalu ke pintu Balai Liga. Daftar tanding ini ditunggu Reno."},
+    {"area":11,"points":[[52,2],[46,5],[29,5],[26,10],[26,19],[22,30],[36,32,36],[48,27],[51,18]],"line":"Lewat jalan batu biru lalu ke pintu Balai Liga. Daftar tanding ini ditunggu Reno."},
     {"area":17,"points":[[28,30],[24,24],[17,26],[14,27,116],[27,29],[28,30]],"line":"Reno sedang memeriksa daftar tanding. Aku menunggu tanda tangannya di sisi meja."},
     {"area":11,"points":[[51,18],[48,27],[36,32],[22,30],[15,23],[2,20]],"line":"Bukti pendaftaran ini harus kembali ke kantor pos. Aku akan keluar dari gerbang barat."},
     {"area":0,"points":[[73,20],[61,24,48],[52,24],[43,36,35],[32,34],[27,27],[33,19],[29,17]],"line":"Aji mengurus jalur kapal hari ini. Aku mengantar salinan bagan liga dan mengembalikan tas ke kantor."},

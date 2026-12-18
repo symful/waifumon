@@ -3,6 +3,7 @@ import {shapePassage} from './passage-terrain.js';
 export const CELL=8;
 export const playerAt=([x,y])=>[x*CELL-4,y*CELL-9];
 export const PROPS={
+  babel:['babel',0,1.5],
   giftfront:['civic',2,.82],boutique:['town',0,0.85],hall:['town',1,.82],fountain:['town',5,.83],tree:['town',8,1],pine:['town',9,1.25],cart:['town',11,.88],rock:['town',12,.7],crystal:['town',13,.9],mooring:['town',14,.85],cave:['town',15,.74],shop:['shop',0,.84],
   falls:['land',0,.85],peak:['land',1,.95],arch:['land',2,.77],palm:['land',3,1],tidepool:['land',4,.6],wharf:['land',5,.68],hotspring:['land',6,.7],crop:['land',7,.63],banyan:['land',8,.95],blossom:['land',9,1],bridge:['land',10,.8],canopy:['land',11,.85],amber:['land',12,1],acacia:['land',13,.87],shrine:['land',14,.92],hedge:['land',15,.55]
 };
@@ -87,6 +88,10 @@ export function layout(world,id,progress,sky){
         // Only the stone base is solid. The taller sprite occludes actors walking behind it.
         const cx=p[1],cy=p[2];
         rect(tiles,cx-1,cy,3,1,1);
+        continue;
+      }
+      if(kind==='babel'){
+        rect(tiles,p[1]-4,p[2]-5,9,6,1);
         continue;
       }
       const canopy=['pine','tree','banyan','acacia','palm','blossom'].includes(kind);

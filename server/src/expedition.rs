@@ -67,7 +67,14 @@ pub(crate) struct World {
     trainers: Vec<(String, usize)>,
 }
 #[derive(Deserialize)]
+pub(crate) struct AreaExit {
+    pub to: usize,
+    pub requires: Option<usize>,
+}
+#[derive(Deserialize)]
 pub(crate) struct Area {
+    pub babel: Option<usize>,
+    pub exits: Vec<AreaExit>,
     pub passage: Option<crate::passages::Site>,
     name: String,
     #[serde(rename = "type")]

@@ -1,7 +1,7 @@
 import {calendarPanel,climate} from './almanac.js';
 import {outside,weatherFrame,nearestBank,trail} from './seasons.js';
-import {tower} from './tower.js?v=babel1';
-import {createTrials} from './trials.js?v=babel1';
+import {tower} from './tower.js?v=babel2';
+import {createTrials} from './trials.js?v=babel2';
 import {weatherSound} from './game-audio.js';
 import {passageWorksite,nearbyPassage,paintPassageMotion,emptyPassages} from './passage-terrain.js';
 import {createPassagePanel} from './passage-panel.js';
@@ -11,23 +11,23 @@ import {sailing} from './dock-schedule.js?v=pesisir1';
 import {fieldSheet,dialogueBust} from './appearance.js?v=dermaga2';
 import {makePassport,playArrival} from './voyage.js?v=dermaga2';
 import {giftShelf,trainerDex} from './trainer-album.js?v=layartimur1';
-import {loadWorld, interaction, outward, playerAt} from './world.js?v=dermaga2';
+import {loadWorld, interaction, outward, playerAt} from './world.js?v=babel2';
 import {drawField, clearField, battlePanel,setMegaArt} from './battle.js?v=dermaga2';
 import {accountEndpoint,lockAccount,setRegistration} from './entry.js';
 import {fieldKeyboard} from './field-input.js';
 import {syncClock,clockReading,clockOrigin,clockMinutes} from './world-clock.js?v=cast1';
 import {worldCast,sampleSpan} from './journeys.js?v=dermaga2';
 import {createControls,fieldTabs} from './keybinds.js?v=hud1';
-import {createMinimap} from './minimap.js';
+import {createMinimap} from './minimap.js?v=babel2';
 import {bagPanel} from './bag.js';
 import {loadSleepingAtlas,furnishedPixels} from './sleepers.js?v=journey1';
 import {drawNightLights} from './town-art.js';
-import {battleBackdrop} from './arenas.js?v=layartimur1';
+import {battleBackdrop} from './arenas.js?v=babel2';
 import {encounterTile} from './habitat.js';
 import {speciesPicker,fieldGuide} from './field-guide.js';
 import {switchScene} from './transitions.js';
 import {cue,playTheme,levels,setLevels,countStride,resetStride,footsteps,indexMoves} from './game-audio.js';
-import {themeFor,surfaceFor,travelCue} from './soundscape.js?v=layartimur1';
+import {themeFor,surfaceFor,travelCue} from './soundscape.js?v=babel2';
 import {createDialogue} from './dialogue.js?v=classic1';
 import {playerSpeaker,trainerSpeaker,trainerConversation,residentConversation,clerkConversation} from './dialogue-content.js?v=dermaga2';
 
@@ -74,6 +74,7 @@ const dialogue=createDialogue($('dialogue'),{
 });
 let passageProgress=emptyPassages, passageEffect=null, lastPickupTry=0;
 function fieldObstacle(){
+  if(scene.area.type==='babel')return trials.nearby(engine.get_pos_x(),engine.get_pos_y());
   if(area===11){
     const post=training.nearby(engine.get_pos_x(),engine.get_pos_y());
     if(post)return {...post,kind:'tower'};
@@ -178,7 +179,7 @@ function accept(s){
 }
 function syncTheme(){
   if(!scene||!state)return;
-  if(trials?.active()){playTheme(trials.theme());return;}
+  if(scene.area.type==='babel'&&!state.battle){playTheme(trials.theme());return;}
   if(trialRunning){playTheme("battle-league");return;}
   const b=state.battle,id=b?.area??(b?.kind==='pvp'?17:area);
   playTheme(themeFor(world.data.areas[id].type,id,phase,b));
@@ -385,10 +386,16 @@ function loadArea(id,x,y){
   engine.set_scenery_depth(scene.depth||new Uint16Array());
   if(!engine.can_stand(x,y))[x,y]=playerAt(scene.spawn);
   engine.load_area(id,x,y);
+  trials.visit(scene);
   resizeCamera();
 }
 async function travel(exit,walking=false){
   if(!exit||busy||state.battle||state.league)return;
+  if(exit.requires&&!trials.done(exit.requires)){
+    mask=0;cue('mt-wrong');
+    notice(scene.area.babel===0?'Lift terkunci. Selesaikan '+areaName(exit.to)+' terlebih dahulu.':'Selesaikan tantangan di tengah ruangan dulu.');
+    return;
+  }
   const gate=scene.area.passage;
   if(!(menuOpen&&tab==='map')&&gate?.destination===exit.to&&((gate.tree&&passageProgress.cuts<3)||(area===3&&!passageProgress.cave)||(area===21&&!passageProgress.lake))){
     notice(gate.tree?'Pohon tumbang menutup mulut gua. Periksa batangnya.':'Turunkan jembatan untuk melanjutkan.');return;
@@ -400,6 +407,9 @@ async function travel(exit,walking=false){
   try{
     await save(exit.to,x,y);
     const arrive=()=>{
+      if(scene.area.type==='babel'){
+        clearTimeout(noticeTimer);$('notice').textContent='';
+      }
       cue(travelCue(scene.area.type,world.data.areas[exit.to].type,fromMap));
       loadArea(exit.to,x,y);
       menuOpen=false;tab='field';
@@ -460,14 +470,8 @@ document.addEventListener('kaldera-volume',updateMuteButtons);updateMuteButtons(
 for(const control of document.querySelectorAll('[data-sound-toggle]')){
   control.onclick=()=>{setLevels({muted:!levels.muted});if(!levels.muted)cue('select');};
 }
-function openTrials(){
-  if(busy||state.battle||state.league||dialogue.active||inScene)return;
-  if(menuOpen)toggleMenu(false);
-  mask=0;heldDirections.clear();heldBits.clear();
-  trials.enter();
-}
 function fieldPanel(){
-  if(!counterMenu)panel.append(button('Babel Tower',openTrials));
+  if(scene.area.type==='babel')panel.append(node('p',trials.score()));
   if(scene.area.passage?.bridge||passageProgress.mask){
     const owned=['A','B','C','D'].filter((_,i)=>passageProgress.mask&(1<<i));
     panel.append(node('p','Pelat vektor · '+(owned.join(', ')||'Belum ada')));
@@ -507,7 +511,7 @@ function fieldPanel(){
     const desc=node('p'),buy=button('Beli',()=>send({op:'buy',item:select.value}),true);
     const show=()=>{const it=stock.find(i=>i.id===select.value);desc.textContent=it.effect;buy.disabled=it.price>state.profile.coins;};
     select.onchange=show;show();panel.append(select,desc,buy);
-  }else if(exit){
+  }else if(exit&&scene.area.type!=='babel'&&world.data.areas[exit.to].type!=='babel'){
     panel.append(node('h2',areaName(exit.to)),button('Ke '+areaName(exit.to)+' →',()=>travel(exit),true));
   }else{
     panel.append(node('h2',areaName(area)));
@@ -728,7 +732,7 @@ function moveFrame(){
   const opponent=npc<0?'':world.data.trainers[scene.patrols[npc][0]][0];
   if(slot>=0)engine.draw_actor_alert(slot,!reducedMotion.matches);
   readout('interaction-label',(obstacle?obstacle.label:exit?'Ke '+areaName(exit.to):board?'Baca · '+board:service?'Gunakan konter':bed?'Tempat tidur':npc>=0?'Bicara · '+opponent:resident?'Bicara · '+resident.name:nearSign()?'Periksa tanda !':'Interaksi'));
-  readout('hud',obstacle?obstacle.label:exit?exit.label+' · '+areaName(exit.to):service?(scene.area.clerk?.name||'Meja bungkus')+' · '+areaName(area):npc>=0?opponent+' · '+scene.area.activities[npc]:resident?resident.name:nearSign()?'Ada Pokémon di sekitar sini':
+  readout('hud',obstacle?obstacle.label:exit?exit.label+' · '+areaName(exit.to):service?(scene.area.clerk?.name||'Meja bungkus')+' · '+areaName(area):npc>=0?opponent+' · '+scene.area.activities[npc]:resident?resident.name:nearSign()?'Ada Pokémon di sekitar sini':scene.area.type==='babel'?trials.score():
     ['Tanah','Dinding','Es · momentum','Arus →','Jalan','Konter','Tangga naik','Tangga turun','Rumput tinggi','Jembatan','Air','Tebing','Padang','Kebun','Lantai hutan','Pelataran','Pasir','Batu gunung','Tanah merah','Batu gua'][tile]||'Jalur gua');
 }
 function resizeCamera(){
@@ -736,7 +740,7 @@ function resizeCamera(){
   if(!engine||!scene||!width||!height)return;
   // Show 30 tiles along the shorter edge, with a bounded framebuffer on ultrawide screens.
   let scale=Math.min(240/Math.min(width,height),640/Math.max(width,height));
-  if(scene.area.grid)scale=Math.min(scale,scene.width/width,scene.height/height);
+  if(scene.area.grid||scene.area.type==='babel')scale=Math.min(scale,scene.width/width,scene.height/height);
   const viewWidth=Math.max(1,Math.round(width*scale)),viewHeight=Math.max(1,Math.round(height*scale));
   if(canvas.width===viewWidth&&canvas.height===viewHeight)return;
   engine.set_viewport(viewWidth,viewHeight);canvas.width=viewWidth;canvas.height=viewHeight;
@@ -757,6 +761,7 @@ function drawExploration(time){
     if(outside(scene.area))drawTrail(ctx,scene,sky,time,engine.camera_x(),engine.camera_y(),engine.get_pos_x()+8,engine.get_pos_y()+13);
     if(scene.area.passage)paintPassageMotion(ctx,scene,passageProgress,engine.camera_x(),engine.camera_y(),time,passageEffect,reducedMotion.matches,world.fallenTree);
     if(area===41)traffic(ctx,engine.camera_x(),engine.camera_y(),clockMinutes(),time);
+    if(scene.area.type==='babel')trials.draw(ctx,engine,time);
     if(area===11)training.draw(ctx,engine.camera_x(),engine.camera_y(),time);
     if(outside(scene.area))weatherFrame(ctx,sky,time,engine.camera_x(),engine.camera_y(),reducedMotion.matches,phase==='night',scene);
     drawNightLights(ctx,scene,engine.camera_x(),engine.camera_y(),phase,time);
@@ -767,7 +772,7 @@ function loop(time){
   while(carry>=1000/60){moveFrame();carry-=1000/60;}
   requestAnimationFrame(loop);
   if(!advanced)return;
-  if(!state.battle&&!trials?.active())drawExploration(time);
+  if(!state.battle)drawExploration(time);
   const arena=state.battle?$('battlefield'):trialRunning?$('tower').querySelector('.practice-arena'):null;
   const location=state.battle?world.data.areas[state.battle.area??area]:scene.area;
   if(arena&&outside(location)){
@@ -775,7 +780,7 @@ function loop(time){
     overlayCtx.clearRect(0,0,overlay.width,overlay.height);
     weatherFrame(overlayCtx,sky,time,0,0,reducedMotion.matches,phase==='night');
   }else if(overlay.parentNode)overlay.remove();
-  weatherSound(sky,trials?.active()?'room':outside(location)?'field':location.type==='cave'?'cave':'room',phase==='night');
+  weatherSound(sky,outside(location)?'field':location.type==='cave'?'cave':'room',phase==='night');
 }
 $('login-error').textContent=sessionStorage.getItem('session-message')||'';sessionStorage.removeItem('session-message');
 $('login-form').onsubmit=async e=>{
@@ -789,7 +794,7 @@ $('login-form').onsubmit=async e=>{
     keyboardSequence=fieldKeyboard(data.field_input,openFieldOptions);
     const wasmVersion='jtk-45-1';
     const [mod,roster,game,atlas,dayPlans,journeyData,heads,items,stones,builds,giftCatalog,passport]=await Promise.all([import(`./pkg/game_wasm.js?v=${wasmVersion}`),api('/roster.json'),api('/api/game'),loadWorld(true),api('/schedules.json'),api('/api/journeys'),loadSleepingAtlas(),api('/items.json'),api('/mega-stones.json'),api('/battle-data.json'),api('/gifts.json'),api('/api/voyage'),loadPort(),api('/api/clock').then(syncClock),api('/art/pokemon/mega/forms.json').then(setMegaArt)]);
-    const [passages,calendar,practice]=await Promise.all([api('/api/passages'),api('/api/almanac'),api('/api/tower')]);
+    const [passages,calendar,practice,progress]=await Promise.all([api('/api/passages'),api('/api/almanac'),api('/api/tower'),api('/api/trials')]);
     passageProgress=passages;atlas.setPassages(passageProgress);
     identity=passport;visited.clear();for(const id of passport.visited||[])visited.add(chartRegion(atlas.data,id));
     if(identity.stage===0){
@@ -807,8 +812,8 @@ $('login-form').onsubmit=async e=>{
     const wasm=await mod.default({module_or_path:new URL(`./pkg/game_wasm_bg.wasm?v=${wasmVersion}`,import.meta.url)});memory=wasm.memory;dex=roster.map((m,i)=>({...m,build:builds[i]}));
     engine=new mod.GameEngine(data.pos_x,data.pos_y);area=data.area;spotted=data.spotted_count;
     world=atlas;setSky(calendar);
-    trials=createTrials($('trials'),{api,mod,hero:hero.canvas,bindings,syncTheme,running:()=>running,toggleRun});
-    training=tower($('tower'),{onTrials:openTrials,api,save,dex,profile:()=>state?.profile??game.profile,model:new mod.Game(0,0,new Uint8Array()),weather:()=>sky,
+    trials=createTrials($('trials'),{api,mod,bindings,syncTheme,notice,progress,boss:atlas.guardian});
+    training=tower($('tower'),{api,save,dex,profile:()=>state?.profile??game.profile,model:new mod.Game(0,0,new Uint8Array()),weather:()=>sky,
       refresh:async()=>accept(await api('/api/game')),
       onClose:()=>{mask=0;$('interact').focus({preventScroll:true});},
       onBattle:active=>{trialRunning=active;syncTheme();}
@@ -917,7 +922,9 @@ function interact(){
   const obstacle=fieldObstacle();
   if(obstacle){
     mask=0;
-    if(obstacle.kind==='tower')training.intro(obstacle.encounter);
+    if(obstacle.kind==='altar'){
+      heldDirections.clear();heldBits.clear();trials.use();
+    }else if(obstacle.kind==='tower')training.intro(obstacle.encounter);
     else if(obstacle.kind==='item')pickup(obstacle.item);
     else passagePanel[obstacle.kind](areaName(area));
     return;
@@ -1013,7 +1020,6 @@ window.addEventListener('keydown',e=>{
   else if(action==='run'||action==='interact'){e.preventDefault();if(!e.repeat){if(action==='run')toggleRun();else interact();}}
 });
 window.addEventListener('keyup',e=>{
-  trials?.release(e.code);
   const bit=heldDirections.get(e.code);heldDirections.delete(e.code);
   if(bit&&![...heldDirections.values()].includes(bit))mask&=~bit;
 });

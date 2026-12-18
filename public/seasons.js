@@ -16,7 +16,7 @@ export function nearestBank(scene,x,y,canStand){
 const sea=new Set(['dock','beach','harbor']);
 const path=new Set([4,9,15]);
 const soil=new Set([0,8,12,13,14,17,18]);
-const roofs=/^(?:home|civic|terminal|hall|giftfront|boutique|shop|stall|shrine|canopy|cart)/;
+const roofs=/^(?:home|civic|terminal|hall|babel|giftfront|boutique|shop|stall|shrine|canopy|cart)/;
 const leafy=/^(?:tree|pine|blossom|banyan|acacia|hedge|palm|crop)/;
 const shores=new Set([3,10]);
 const ornament={Natal:'wreath',Halloween:'ghost',Hanami:'lantern','Tahun Baru':'bells',Panen:'apple','Festival Laut':'ring'};
