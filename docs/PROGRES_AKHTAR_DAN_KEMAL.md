@@ -118,3 +118,12 @@ dibuat setinggi tetap 168 px, kotak kiri melebar sementara kotak kanan 400 px di
 sudut, bingkai kedua kotak disamakan, latar arena berhenti berulang, penanda fokus
 tidak lagi terpotong menjadi garis, dan navigasi panah kembali satu langkah.
 Rinciannya ada di `docs/GBA_UI.md`.
+
+## Sprint 04 dan 05
+
+Pembagian pekerjaan mengikuti jobsheet individu masing-masing anggota.
+
+- Muhammad Akhtar Khawarizmi: B1 (brankas: `multiply`, `det_obe`, `inverse_gauss_jordan`), B3 (lift: `cross_product_3d`), L1 (subruang dan kristal: `is_subspace_under_samples`, `gram_schmidt_3d`), dan L2 (laser: `apply_linear_transform`, `apply_matrix_operator`).
+- Kemal Ardian: B2 (kalibrasi SPL: `solve_spl_non_homogen`, `solve_spl_homogen`), B4 (rank, nulitas, transpos: `rank_and_nullity`, `transpose`), dan L3 (Guardian Eigen: `eigenvalues_2x2`, `eigenspace_basis_2x2`, `verify_eigenvector`).
+
+Implementasi tiap anggota ada di `game_wasm/src/akhtar/` dan `game_wasm/src/kemal/`. Modul `game_wasm/src/matrix_lab.rs` dan `game_wasm/src/tower.rs` mengekspor ulang fungsi sesuai pembagian di atas. Jobsheet individu ada di `docs/Akhtar/` dan `docs/Kemal/`.
