@@ -58,7 +58,7 @@ fn matches_values(fields: &[String], expected: &[f64]) -> bool {
         && numbers(fields).is_some_and(|v| v.iter().zip(expected).all(|(&x, &y)| near(x, y)))
 }
 fn safe(room_fields: &[String]) -> bool {
-    let a = Matrix::new(3, 3, vec![0., 2., 0., 1., 3., 0., 0., 1., 1.]);
+    let a = SafeMatrix::new(3, 3, vec![0., 2., 0., 1., 3., 0., 0., 1., 1.]);
     let (Some(det), Some(inv)) = (a.det_obe(), a.inverse_gauss_jordan()) else {
         return false;
     };
