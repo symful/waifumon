@@ -127,3 +127,5 @@ Pembagian pekerjaan mengikuti jobsheet individu masing-masing anggota.
 - Kemal Ardian: B2 (kalibrasi SPL: `solve_spl_non_homogen`, `solve_spl_homogen`), B4 (rank, nulitas, transpos: `rank_and_nullity`, `transpose`), dan L3 (Guardian Eigen: `eigenvalues_2x2`, `eigenspace_basis_2x2`, `verify_eigenvector`).
 
 Implementasi tiap anggota ada di `game_wasm/src/akhtar/` dan `game_wasm/src/kemal/`. Modul `game_wasm/src/matrix_lab.rs` dan `game_wasm/src/tower.rs` mengekspor ulang fungsi sesuai pembagian di atas. Jobsheet individu ada di `docs/Akhtar/` dan `docs/Kemal/`.
+
+Jobsheet gabungan tersimpan di `docs/JOBSHEET_SPRINT04_VECTOR_VALLEY_053_055.docx` dan `docs/JOBSHEET_SPRINT05_VECTOR_VALLEY_053_055.docx`. Bagian Panel dan perhitungan manual memuat jawaban Akhtar lalu Kemal di bawahnya; bagian lain tetap mengikuti jobsheet asli.
